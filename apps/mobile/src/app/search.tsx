@@ -55,7 +55,7 @@ export default function Search() {
       </View>
 
       {sugg.length > 0 ? (
-        <ScrollView keyboardShouldPersistTaps="handled">
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: insets.bottom }}>
           {sugg.map((s, i) => (
             <View key={s.kind + s.id}>
               {i > 0 && <Divider style={{ marginLeft: 56 }} />}
@@ -81,7 +81,7 @@ export default function Search() {
       ) : query ? (
         <ProductGrid query={{ q: query }} />
       ) : (
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: S.lg, gap: S.xl }}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: S.lg, gap: S.xl, paddingBottom: insets.bottom + S.lg }}>
           {searches.length > 0 && (
             <View style={{ gap: S.sm }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>

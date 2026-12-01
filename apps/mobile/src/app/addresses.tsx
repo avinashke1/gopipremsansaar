@@ -1,11 +1,13 @@
 import { router } from 'expo-router';
 import { FlatList, Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppBar, Button, EmptyState, Icon, IconButton, Txt } from '@/components/ui';
 import { useApp } from '@/store/app';
 import { C, R, S } from '@/theme';
 
 export default function Addresses() {
+  const insets = useSafeAreaInsets();
   const addresses = useApp((s) => s.addresses);
   const def = useApp((s) => s.defaultAddressId);
   const setDefault = useApp((s) => s.setDefaultAddress);
@@ -16,7 +18,7 @@ export default function Addresses() {
       <FlatList
         data={addresses}
         keyExtractor={(a) => a.id}
-        contentContainerStyle={{ padding: S.lg, gap: S.md }}
+        contentContainerStyle={{ padding: S.lg, gap: S.md, paddingBottom: insets.bottom + S.lg }}
         ListEmptyComponent={<EmptyState motif="rosette" title="No saved addresses" body="Add one now and checkout will be quicker next time." />}
         ListFooterComponent={<Button title="Add new address" icon="plus" kind="tonal" style={{ marginTop: S.sm }} onPress={() => router.push('/address-new')} />}
         renderItem={({ item: a }) => {

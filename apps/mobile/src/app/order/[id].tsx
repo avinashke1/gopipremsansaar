@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 
 import { BlockBorder, Motif } from '@/components/Motif';
@@ -11,6 +12,7 @@ import { mockStage, TRACKING_STAGES, useApp } from '@/store/app';
 import { C, R, S } from '@/theme';
 
 export default function OrderScreen() {
+  const insets = useSafeAreaInsets();
   const { id, placed } = useLocalSearchParams<{ id: string; placed?: string }>();
   const order = useApp((s) => s.orders.find((o) => o.id === id));
   const whatsapp = useApp((s) => s.whatsappOptIn);
@@ -27,7 +29,7 @@ export default function OrderScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: C.cotton }}>
       <AppBar title={placed ? 'Order placed' : 'Order details'} right={placed ? undefined : null} />
-      <ScrollView contentContainerStyle={{ padding: S.lg, gap: S.lg, paddingBottom: S.xxl }}>
+      <ScrollView contentContainerStyle={{ padding: S.lg, gap: S.lg, paddingBottom: insets.bottom + S.xxl }}>
         {placed && (
           <Animated.View entering={FadeIn.duration(400)} style={{ backgroundColor: C.leaf, borderRadius: R.lg, overflow: 'hidden' }}>
             <View style={{ padding: S.xl, alignItems: 'center', gap: S.sm }}>

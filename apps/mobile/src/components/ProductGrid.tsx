@@ -1,5 +1,6 @@
 import { useState, type ReactElement } from 'react';
 import { FlatList, ScrollView, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Product } from '@/data/catalog';
 import { rupees } from '@/lib/pricing';
@@ -23,6 +24,7 @@ const PRICES: [string, [number, number]][] = [
 /** Filterable, sortable 2-column product list. */
 export function ProductGrid({ query, header }: { query: ProductQuery; header?: ReactElement }) {
   const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const [sort, setSort] = useState<Sort>('popular');
   const [inStock, setInStock] = useState(false);
   const [price, setPrice] = useState<number | null>(null);
@@ -36,7 +38,7 @@ export function ProductGrid({ query, header }: { query: ProductQuery; header?: R
       numColumns={2}
       keyExtractor={(p) => p.id}
       columnWrapperStyle={{ gap: S.md, paddingHorizontal: S.lg }}
-      contentContainerStyle={{ gap: S.md, paddingBottom: S.xxl }}
+      contentContainerStyle={{ gap: S.md, paddingBottom: insets.bottom + S.xxl }}
       keyboardShouldPersistTaps="handled"
       ListHeaderComponent={
         <View style={{ gap: S.sm, paddingTop: S.sm }}>

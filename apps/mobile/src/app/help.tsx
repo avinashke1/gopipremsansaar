@@ -1,4 +1,5 @@
 import { ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppBar, Divider, Icon, type IconName, Notice, Txt } from '@/components/ui';
 import { STORE } from '@/config/store';
@@ -12,6 +13,7 @@ const POLICIES: [IconName, string][] = [
 ];
 
 export default function Help() {
+  const insets = useSafeAreaInsets();
   const contact: [IconName, string, string | null][] = [
     ['phone-outline', 'Call us', STORE.supportPhone],
     ['email-outline', 'Email', STORE.supportEmail],
@@ -20,7 +22,7 @@ export default function Help() {
   return (
     <View style={{ flex: 1, backgroundColor: C.cotton }}>
       <AppBar title="Help & policies" />
-      <ScrollView contentContainerStyle={{ padding: S.lg, gap: S.lg }}>
+      <ScrollView contentContainerStyle={{ padding: S.lg, gap: S.lg, paddingBottom: insets.bottom + S.lg }}>
         <Txt v="title">Contact {STORE.name}</Txt>
         <View style={{ backgroundColor: C.card, borderRadius: R.lg, borderWidth: 1, borderColor: C.line }}>
           {contact.map(([icon, label, value], i) => (

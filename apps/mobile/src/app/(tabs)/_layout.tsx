@@ -1,5 +1,6 @@
 import { Tabs } from 'expo-router';
 import type { ColorValue } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@/components/ui';
 import { cartCount, useApp } from '@/store/app';
@@ -12,13 +13,14 @@ const tab = (title: string, icon: IconName, active: IconName) => ({
 
 export default function TabLayout() {
   const count = useApp((s) => cartCount(s.cart));
+  const insets = useSafeAreaInsets();
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: C.leaf,
         tabBarInactiveTintColor: C.inkMute,
-        tabBarStyle: { backgroundColor: C.card, borderTopColor: C.line, height: undefined, paddingTop: 6 },
+        tabBarStyle: { backgroundColor: C.card, borderTopColor: C.line, paddingTop: 6, height: 64 + insets.bottom },
         tabBarLabelStyle: { fontFamily: F.semibold, fontSize: 12 },
         tabBarBadgeStyle: { backgroundColor: C.madder, fontFamily: F.bold, fontSize: 11 },
         sceneStyle: { backgroundColor: C.cotton },

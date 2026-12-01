@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { FlatList, Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppBar, Button, EmptyState, Icon, Txt } from '@/components/ui';
 import { rupees } from '@/lib/pricing';
@@ -7,6 +8,7 @@ import { mockStage, TRACKING_STAGES, useApp } from '@/store/app';
 import { C, R, S, shadow } from '@/theme';
 
 export default function Orders() {
+  const insets = useSafeAreaInsets();
   const orders = useApp((s) => s.orders);
   return (
     <View style={{ flex: 1, backgroundColor: C.cotton }}>
@@ -14,7 +16,7 @@ export default function Orders() {
       <FlatList
         data={orders}
         keyExtractor={(o) => o.id}
-        contentContainerStyle={{ padding: S.lg, gap: S.md }}
+        contentContainerStyle={{ padding: S.lg, gap: S.md, paddingBottom: insets.bottom + S.lg }}
         ListEmptyComponent={<EmptyState motif="sprig" title="No orders yet" body="When you place an order it will appear here with live tracking." action={<Button title="Start shopping" kind="tonal" onPress={() => router.replace('/home')} />} />}
         renderItem={({ item: o }) => {
           const st = mockStage(o);
