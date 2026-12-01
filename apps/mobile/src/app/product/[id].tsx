@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { FlatList, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { LotusBorder, Motif, PondField } from '@/components/Motif';
+import { Motif } from '@/components/Motif';
 import { Packshot } from '@/components/Packshot';
 import { DeliveryEstimate } from '@/components/Pin';
 import { ProductCard, QtyStepper, WishHeart } from '@/components/ProductCard';
@@ -64,18 +64,17 @@ export default function ProductScreen() {
           keyExtractor={(s) => s}
           onMomentumScrollEnd={(e) => setSlide(Math.round(e.nativeEvent.contentOffset.x / width))}
           renderItem={({ item }) => (
-            <View style={{ width, height: width * 0.86, backgroundColor: item === 'pack' ? C.pond : d.tint, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-              {item !== 'pack' && <PondField color={d.ink} />}
+            <View style={{ width, height: width * 0.86, backgroundColor: d.tint, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
               {item === 'ingredients' ? (
                 <View style={{ backgroundColor: C.card, borderRadius: R.lg, padding: S.xl, width: width * 0.72, gap: S.md, alignItems: 'center' }}>
-                  <Motif kind="bud" size={56} color={d.ink} />
+                  <Motif size={56} />
                   <Txt v="title">Key ingredients</Txt>
                   <Txt v="body" style={{ textAlign: 'center', color: C.inkSoft }}>
                     {p.ingredients.join(' · ')}
                   </Txt>
                 </View>
               ) : (
-                <Packshot form={p.form} dye={cat?.dye ?? 'leaf'} size={width * 0.5} motif={item === 'dye' ? 'pad' : 'lotus'} />
+                <Packshot form={p.form} dye={cat?.dye ?? 'leaf'} size={width * 0.5} motif={item === 'dye' ? 'leaf' : 'sprig'} />
               )}
             </View>
           )}
@@ -89,9 +88,9 @@ export default function ProductScreen() {
               {p.brand} · {cat?.name} · {p.pack}
             </Txt>
             <DemoTag />
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: C.marigoldTint, borderRadius: R.xs, paddingHorizontal: 6 }}>
-              <Icon name="star" size={14} color={C.marigoldInk} />
-              <Txt v="labelSm" style={{ color: C.marigoldInk }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: C.accentTint, borderRadius: R.xs, paddingHorizontal: 6 }}>
+              <Icon name="star" size={14} color={C.accentInk} />
+              <Txt v="labelSm" style={{ color: C.accentInk }}>
                 {p.rating.toFixed(1)} · {p.ratingCount} sample ratings
               </Txt>
             </View>
@@ -104,7 +103,7 @@ export default function ProductScreen() {
             </Txt>
           </View>
 
-          <Txt v="label" style={{ color: out ? C.sindoor : p.stock <= 3 ? C.marigoldInk : C.lotus }}>
+          <Txt v="label" style={{ color: out ? C.danger : p.stock <= 3 ? C.accentInk : C.success }}>
             {out ? 'Out of stock' : p.stock <= 3 ? `Only ${p.stock} left in stock` : 'In stock'}
           </Txt>
 
@@ -130,7 +129,7 @@ export default function ProductScreen() {
           <DeliveryEstimate itemTotal={p.price * qty} />
         </View>
 
-        <LotusBorder color={C.line} cut={C.ground} height={14} style={{ marginHorizontal: S.lg }} />
+        <Divider style={{ marginHorizontal: S.lg }} />
 
         <View style={{ padding: S.lg, gap: S.lg }}>
           <Block title="About this product">{p.shortDescription} Full description, approved usage and claims will be supplied by the brand after regulatory review.</Block>
@@ -180,7 +179,7 @@ export default function ProductScreen() {
             Added to cart
           </Txt>
           <Pressable onPress={() => router.push('/cart')} style={{ minHeight: 48, paddingHorizontal: S.lg, justifyContent: 'center' }} accessibilityRole="button">
-            <Txt v="label" style={{ color: C.marigoldTint }}>
+            <Txt v="label" style={{ color: C.accentTint }}>
               View cart
             </Txt>
           </Pressable>

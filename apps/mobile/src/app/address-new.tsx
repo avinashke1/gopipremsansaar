@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { KeyboardAvoidingView, ScrollView, type TextInputInstance, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AuthShell, validPhone } from '@/components/AuthShell';
@@ -20,6 +20,14 @@ export default function AddressNew() {
   const save = useApp((s) => s.saveAddress);
   const [f, setF] = useState({ label: 'Home', name: user?.name ?? '', phone: user?.phone ?? '', line1: '', locality: '', city: '', state: '', pin: knownPin ?? '', instructions: '' });
   const [tried, setTried] = useState(false);
+  // Keyboard "next" walks the form in order, so the keyboard never has to be closed between fields.
+  const pinR = useRef<TextInputInstance>(null);
+  const line1R = useRef<TextInputInstance>(null);
+  const localityR = useRef<TextInputInstance>(null);
+  const cityR = useRef<TextInputInstance>(null);
+  const stateR = useRef<TextInputInstance>(null);
+  const nameR = useRef<TextInputInstance>(null);
+  const phoneR = useRef<TextInputInstance>(null);
   const set = (k: keyof typeof f) => (v: string) =>
     setF((o) => {
       if (k === 'phone') return { ...o, phone: v.replace(/\D/g, '').slice(0, 10) };
@@ -52,19 +60,19 @@ export default function AddressNew() {
 
   const fields = (
     <>
-      <Field label="PIN code" value={f.pin} onChangeText={set('pin')} keyboardType="number-pad" autoComplete="postal-code" error={e('pin')} hint="We fill in the state from it." />
-      <Field label="House / flat, street" value={f.line1} onChangeText={set('line1')} autoComplete="street-address" error={e('line1')} />
-      <Field label="Locality / area" value={f.locality} onChangeText={set('locality')} error={e('locality')} />
+      <Field ref={pinR} returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => line1R.current?.focus()} label="PIN code" value={f.pin} onChangeText={set('pin')} keyboardType="number-pad" autoComplete="postal-code" error={e('pin')} hint="We fill in the state from it." />
+      <Field ref={line1R} returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => localityR.current?.focus()} label="House / flat, street" value={f.line1} onChangeText={set('line1')} autoComplete="address-line1" error={e('line1')} />
+      <Field ref={localityR} returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => cityR.current?.focus()} label="Locality / area" value={f.locality} onChangeText={set('locality')} autoComplete="address-line2" error={e('locality')} />
       <View style={{ flexDirection: 'row', gap: S.md }}>
         <View style={{ flex: 1 }}>
-          <Field label="City" value={f.city} onChangeText={set('city')} error={e('city')} />
+          <Field ref={cityR} returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => stateR.current?.focus()} label="City" value={f.city} onChangeText={set('city')} autoComplete="postal-address-locality" error={e('city')} />
         </View>
         <View style={{ flex: 1 }}>
-          <Field label="State" value={f.state} onChangeText={set('state')} error={e('state')} />
+          <Field ref={stateR} returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => nameR.current?.focus()} label="State" value={f.state} onChangeText={set('state')} autoComplete="postal-address-region" error={e('state')} />
         </View>
       </View>
-      <Field label="Recipient name" value={f.name} onChangeText={set('name')} autoComplete="name" error={e('name')} />
-      <Field label="Mobile number" value={f.phone} onChangeText={set('phone')} keyboardType="phone-pad" prefix="+91" error={e('phone')} />
+      <Field ref={nameR} returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => phoneR.current?.focus()} label="Recipient name" value={f.name} onChangeText={set('name')} autoComplete="name" error={e('name')} />
+      <Field ref={phoneR} returnKeyType="done" onSubmitEditing={() => phoneR.current?.blur()} label="Mobile number" value={f.phone} onChangeText={set('phone')} keyboardType="phone-pad" prefix="+91" autoComplete="tel" error={e('phone')} />
       <View style={{ gap: S.sm }}>
         <Txt v="labelSm" style={{ color: C.inkSoft }}>
           Save as
@@ -80,7 +88,7 @@ export default function AddressNew() {
   );
 
   if (next) {
-    // Second step of sign-up: same night shell as the register screen, actions pinned above the nav bar.
+    // Second step of sign-up: same shell as the register screen, actions pinned above the nav bar.
     return (
       <AuthShell
         title="Where should we deliver?"
@@ -98,7 +106,7 @@ export default function AddressNew() {
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.ground }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.ground }} behavior="padding">
       <AppBar title="New address" />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: S.lg, gap: S.lg, paddingBottom: insets.bottom + S.xl }}>
         {fields}

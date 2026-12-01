@@ -63,7 +63,7 @@ export function ProductGrid({ query, header }: { query: ProductQuery; header?: R
           <Loading />
         ) : (
           <EmptyState
-            motif="bud"
+            motif="seed"
             title="Nothing matches yet"
             body={filtered ? 'Try removing a filter or widening the price range.' : 'Try another word, a herb name or a range.'}
             action={
@@ -102,7 +102,7 @@ export function ProductGrid({ query, header }: { query: ProductQuery; header?: R
                   setSortOpen(false);
                 }}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: S.lg, paddingHorizontal: S.xl, minHeight: 56 }}>
-                <Icon name={sort === k ? 'radiobox-marked' : 'radiobox-blank'} color={sort === k ? C.rani : C.inkMute} />
+                <Icon name={sort === k ? 'radiobox-marked' : 'radiobox-blank'} color={sort === k ? C.primary : C.inkMute} />
                 <Txt v="body">{l}</Txt>
               </Pressable>
             ))}

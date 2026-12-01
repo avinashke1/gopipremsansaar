@@ -37,7 +37,7 @@ A new brand, not a marketplace. It wins on trust and calm: honest pricing breakd
 ## Brand Commitments
 
 - Name: **Ojasvya Care** (owner-supplied). Logo not yet supplied.
-- Visual direction: modern Indian, attractive and engaging (owner, 2026-12-01: the brief's botanical green / cream / muted gold looked boring). Owner chose the Pichwai lotus-pond world: night indigo, rani pink, marigold, lotus-leaf green. Still trustworthy and premium; not a dated pharmacy look.
+- Visual direction: modern, calm, sattvic (owner, 2026-12-01). Approved system: Tulsi & Kesar palette (tulsi green primary, kesar accent, herb-tinted white ground, chandan/haldi/kumkum/neel product stages), Hind headings with Mukta body, light mode, tulsi sprig as the single motif and animation herb. Rejected earlier: botanical green/cream/gold (boring), Pichwai lotus-pond (not sleek).
 
 ## Evidence on Hand
 

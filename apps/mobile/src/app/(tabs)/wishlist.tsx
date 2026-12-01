@@ -17,7 +17,7 @@ export default function Wishlist() {
     <View style={{ flex: 1, backgroundColor: C.ground }}>
       <TabHeader title="Wishlist">
         {items.length > 0 && (
-          <Txt v="bodySm" style={{ color: C.onNightSoft }}>
+          <Txt v="bodySm">
             {items.length} saved {items.length === 1 ? 'item' : 'items'}
           </Txt>
         )}
@@ -31,7 +31,7 @@ export default function Wishlist() {
         renderItem={({ item }) => <ProductCard product={item} width={w} />}
         ListEmptyComponent={
           <EmptyState
-            motif="pad"
+            motif="leaf"
             title="Nothing saved yet"
             body="Tap the heart on any product to keep it here for later."
             action={<Button title="Explore ranges" kind="tonal" onPress={() => router.push('/categories')} />}

@@ -1,6 +1,6 @@
 import { Link, router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
-import { Pressable } from 'react-native';
+import { useRef, useState } from 'react';
+import { Pressable, type TextInputInstance } from 'react-native';
 
 import { AuthShell, validPhone } from '@/components/AuthShell';
 import { Button, Field, Notice, Txt } from '@/components/ui';
@@ -13,6 +13,7 @@ export default function Login() {
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [tried, setTried] = useState(false);
+  const pass = useRef<TextInputInstance>(null);
   const phoneErr = tried && !validPhone(phone) ? 'Enter a 10-digit Indian mobile number' : null;
   const passErr = tried && password.length < 6 ? 'Password must be at least 6 characters' : null;
 
@@ -25,11 +26,11 @@ export default function Login() {
 
   return (
     <AuthShell title="Welcome back" sub="Sign in to see your orders, saved addresses and wishlist.">
-      <Field label="Mobile number" value={phone} onChangeText={(t) => setPhone(t.replace(/\D/g, '').slice(0, 10))} keyboardType="phone-pad" prefix="+91" autoComplete="tel" placeholder="98XXXXXXXX" error={phoneErr} />
-      <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" error={passErr} />
+      <Field returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => pass.current?.focus()} label="Mobile number" value={phone} onChangeText={(t) => setPhone(t.replace(/\D/g, '').slice(0, 10))} keyboardType="phone-pad" prefix="+91" autoComplete="tel" placeholder="98XXXXXXXX" error={phoneErr} />
+      <Field ref={pass} returnKeyType="go" onSubmitEditing={submit} label="Password" value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" error={passErr} />
       <Link href="/forgot-password" asChild>
         <Pressable style={{ alignSelf: 'flex-end', minHeight: 48, justifyContent: 'center' }} accessibilityRole="link">
-          <Txt v="label" style={{ color: C.raniDeep }}>
+          <Txt v="label" style={{ color: C.accentInk }}>
             Forgot password?
           </Txt>
         </Pressable>

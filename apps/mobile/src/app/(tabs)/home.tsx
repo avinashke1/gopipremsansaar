@@ -1,13 +1,14 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { FlatList, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { FlatList, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { LotusBorder, BrandMark, PondField } from '@/components/Motif';
+import { BrandMark } from '@/components/Motif';
 import { Packshot } from '@/components/Packshot';
 import { PinSheet } from '@/components/Pin';
 import { ProductCard } from '@/components/ProductCard';
-import { Dots, Icon, Loading, SectionTitle, Txt } from '@/components/ui';
+import { Divider, Dots, Icon, Loading, SectionTitle, Txt } from '@/components/ui';
 import { STORE } from '@/config/store';
 import type { Form, Product } from '@/data/catalog';
 import { rupees } from '@/lib/pricing';
@@ -44,34 +45,33 @@ export default function Home() {
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.ground }} contentContainerStyle={{ paddingBottom: S.xxl }}>
-      <View style={{ backgroundColor: C.night, paddingTop: insets.top + S.sm }}>
-        <View style={{ paddingHorizontal: S.lg, gap: S.md, paddingBottom: S.lg }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm, minHeight: 48 }}>
-            <BrandMark size={36} ground={C.nightMid} />
-            <Txt v="headline" style={{ color: C.onNight, flex: 1 }}>
-              {STORE.name}
-            </Txt>
-          </View>
-          <Pressable onPress={() => setPinOpen(true)} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 32 }}>
-            <Icon name="map-marker-outline" size={18} color={C.marigoldTint} />
-            <Txt v="label" style={{ color: C.onNight }}>
-              {pin ? `Deliver to ${pin}` : 'Set your delivery PIN code'}
-            </Txt>
-            <Icon name="chevron-down" size={18} color={C.onNightSoft} />
-          </Pressable>
-          <Pressable
-            onPress={() => router.push('/search')}
-            accessibilityRole="search"
-            accessibilityLabel="Search products"
-            style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm, height: 50, borderRadius: R.md, backgroundColor: C.card, paddingHorizontal: S.md }}>
-            <Icon name="magnify" color={C.inkSoft} />
-            <Txt v="body" style={{ color: C.inkMute }}>
-              Search oils, churna, teas, herbs
-            </Txt>
-          </Pressable>
+      <StatusBar style="dark" />
+      <View style={{ paddingTop: insets.top + S.sm, paddingHorizontal: S.lg, gap: S.md }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm, minHeight: 48 }}>
+          <BrandMark size={36} />
+          <Txt v="title" style={{ color: C.primary, flex: 1, fontSize: 22, lineHeight: 28 }}>
+            {STORE.name}
+          </Txt>
         </View>
-        <LotusBorder color={C.zari} cut={C.night} height={16} />
-        <View style={{ height: 4 }} />
+        <Pressable onPress={() => setPinOpen(true)} accessibilityRole="button" hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 32 }}>
+          <Icon name="map-marker-outline" size={18} color={C.inkSoft} />
+          <Txt v="body" style={{ color: C.inkSoft }}>
+            {pin ? 'Deliver to ' : 'Set your delivery PIN code'}
+            {pin && <Txt v="label">{pin}</Txt>}
+          </Txt>
+          <Icon name="chevron-down" size={18} color={C.inkSoft} />
+        </Pressable>
+        <Pressable
+          onPress={() => router.push('/search')}
+          accessibilityRole="search"
+          accessibilityLabel="Search products"
+          android_ripple={{ color: C.ripple }}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm, height: 48, borderRadius: R.md, backgroundColor: C.sunk, paddingHorizontal: S.md, overflow: 'hidden' }}>
+          <Icon name="magnify" color={C.inkSoft} />
+          <Txt v="body" style={{ color: C.inkMute }}>
+            Search oils, churna, teas, herbs
+          </Txt>
+        </Pressable>
       </View>
 
       <FlatList
@@ -80,17 +80,16 @@ export default function Home() {
         snapToInterval={offerW + S.sm}
         decelerationRate="fast"
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: S.lg, gap: S.sm, paddingTop: S.lg }}
+        contentContainerStyle={{ paddingHorizontal: S.lg, gap: S.sm, paddingTop: S.xl }}
         keyExtractor={(o) => o.title}
         onMomentumScrollEnd={(e) => setSlide(Math.round(e.nativeEvent.contentOffset.x / (offerW + S.sm)))}
         renderItem={({ item }) => {
           const d = DYES[item.dye];
           return (
-            <Pressable onPress={() => router.push(item.to as '/search')} accessibilityRole="link" style={{ width: offerW, height: 176, borderRadius: R.lg, backgroundColor: d.tint, overflow: 'hidden', flexDirection: 'row' }}>
-              <PondField color={d.ink} />
-              <View style={{ flex: 1.25, padding: S.lg, justifyContent: 'space-between', backgroundColor: d.tint }}>
+            <Pressable onPress={() => router.push(item.to as '/search')} accessibilityRole="link" android_ripple={{ color: C.ripple }} style={{ width: offerW, height: 168, borderRadius: R.lg, backgroundColor: d.tint, overflow: 'hidden', flexDirection: 'row' }}>
+              <View style={{ flex: 1.25, padding: S.lg, justifyContent: 'space-between' }}>
                 <View style={{ gap: 4 }}>
-                  <Txt v="title" style={{ color: d.deep }}>
+                  <Txt v="title" style={{ color: d.deep, fontSize: 20, lineHeight: 26 }}>
                     {item.title}
                   </Txt>
                   <Txt v="bodySm" style={{ color: C.ink }}>
@@ -127,10 +126,9 @@ export default function Home() {
             .map((c) => {
               const d = DYES[c.dye];
               return (
-                <Pressable key={c.id} onPress={() => router.push(`/category/${c.id}`)} accessibilityRole="link" style={{ width: 84, gap: 6 }}>
-                  <View style={{ width: 84, height: 84, borderRadius: R.lg, backgroundColor: d.tint, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' }}>
-                    <PondField color={d.ink} />
-                    <Packshot form={c.form} dye={c.dye} size={58} />
+                <Pressable key={c.id} onPress={() => router.push(`/category/${c.id}`)} accessibilityRole="link" style={{ width: 76, gap: 6 }}>
+                  <View style={{ width: 76, height: 76, borderRadius: 38, backgroundColor: d.tint, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' }}>
+                    <Packshot form={c.form} dye={c.dye} size={54} />
                   </View>
                   <Txt v="labelSm" numberOfLines={2} style={{ color: C.ink, textAlign: 'center' }}>
                     {c.name}
@@ -143,44 +141,38 @@ export default function Home() {
 
       <Rail title="Bestsellers" data={best.data} loading={best.isLoading} cardW={cardW} />
 
-      <View style={{ marginTop: S.xl, backgroundColor: C.night }}>
-        <LotusBorder color={C.zari} cut={C.night} height={14} />
-        <View style={{ padding: S.lg, gap: S.md }}>
-          <View>
-            <Txt v="headline" style={{ color: C.onNight }}>
-              A daily ritual
-            </Txt>
-            <Txt v="bodySm" style={{ color: C.onNightSoft }}>
-              One product for each part of the day, from our team’s picks.
-            </Txt>
-          </View>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: S.sm }}>
-            {RITUAL.map(([when, id]) => {
-              const p = productById(id);
-              if (!p) return null;
-              return (
-                <Pressable
-                  key={id}
-                  onPress={() => router.push(`/product/${id}`)}
-                  accessibilityRole="link"
-                  style={{ width: (width - S.lg * 2 - S.sm) / 2, flexDirection: 'row', alignItems: 'center', gap: S.sm, backgroundColor: C.card, borderRadius: R.md, padding: S.sm }}>
-                  <View style={{ backgroundColor: C.pond, borderRadius: R.sm }}>
-                    <Packshot form={p.form} dye={categoryById(p.categoryId)?.dye ?? 'leaf'} size={44} />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Txt v="labelMd" numberOfLines={2}>
-                      {p.name}
-                    </Txt>
-                    <Txt v="labelSm" style={{ color: C.marigoldInk }}>
-                      {when}
-                    </Txt>
-                  </View>
-                </Pressable>
-              );
-            })}
-          </View>
+      <View style={{ marginTop: S.xl, paddingHorizontal: S.lg, gap: S.md }}>
+        <View style={{ gap: 2 }}>
+          <Txt v="title">A daily ritual</Txt>
+          <Txt v="bodySm">One product for each part of the day, from our team’s picks.</Txt>
         </View>
-        <LotusBorder color={C.zari} cut={C.night} height={14} />
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: S.sm }}>
+          {RITUAL.map(([when, id]) => {
+            const p = productById(id);
+            if (!p) return null;
+            const d = DYES[categoryById(p.categoryId)?.dye ?? 'leaf'];
+            return (
+              <Pressable
+                key={id}
+                onPress={() => router.push(`/product/${id}`)}
+                accessibilityRole="link"
+                android_ripple={{ color: C.ripple }}
+                style={{ width: (width - S.lg * 2 - S.sm) / 2, flexDirection: 'row', alignItems: 'center', gap: S.sm, backgroundColor: C.card, borderRadius: R.md, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, padding: S.sm, overflow: 'hidden' }}>
+                <View style={{ backgroundColor: d.tint, borderRadius: R.sm }}>
+                  <Packshot form={p.form} dye={categoryById(p.categoryId)?.dye ?? 'leaf'} size={44} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Txt v="labelSm" style={{ color: C.accentInk }}>
+                    {when}
+                  </Txt>
+                  <Txt v="labelMd" numberOfLines={2}>
+                    {p.name}
+                  </Txt>
+                </View>
+              </Pressable>
+            );
+          })}
+        </View>
       </View>
 
       <Rail title="New arrivals" data={fresh.data} loading={fresh.isLoading} cardW={cardW} />
@@ -194,7 +186,7 @@ export default function Home() {
       </View>
 
       <View style={{ marginTop: S.xxl, paddingHorizontal: S.lg, gap: S.sm }}>
-        <LotusBorder color={C.line} cut={C.ground} height={14} />
+        <Divider />
         <Txt v="bodySm" style={{ textAlign: 'center', color: C.inkMute }}>
           Demo catalogue: products, prices and ratings are sample data, not real medicines. Nothing here is medical advice.
         </Txt>

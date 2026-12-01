@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { STORE } from '@/config/store';
@@ -25,7 +25,7 @@ export function PinSheet({ visible, onClose }: { visible: boolean; onClose: () =
   const ok = isValidPin(pin);
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1, justifyContent: 'flex-end' }}>
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1, justifyContent: 'flex-end' }}>
         <Pressable style={{ flex: 1, backgroundColor: C.scrim }} onPress={onClose} accessibilityLabel="Close" />
         <View style={{ backgroundColor: C.ground, borderTopLeftRadius: R.xl, borderTopRightRadius: R.xl, padding: S.xl, paddingBottom: insets.bottom + S.xl, gap: S.lg }}>
           <View style={{ alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: C.line }} />
@@ -64,7 +64,7 @@ export function DeliveryEstimate({ itemTotal }: { itemTotal: number }) {
   return (
     <View style={{ borderWidth: 1, borderColor: C.line, borderRadius: R.md, backgroundColor: C.card }}>
       <Pressable onPress={() => setOpen(true)} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, padding: S.md, minHeight: 56 }}>
-        <Icon name="truck-delivery-outline" color={C.rani} />
+        <Icon name="truck-delivery-outline" color={C.primary} />
         {pin && zone ? (
           <View style={{ flex: 1 }}>
             <Txt v="label">
@@ -80,7 +80,7 @@ export function DeliveryEstimate({ itemTotal }: { itemTotal: number }) {
             Check delivery to your PIN code
           </Txt>
         )}
-        <Txt v="label" style={{ color: C.raniDeep }}>
+        <Txt v="label" style={{ color: C.accentInk }}>
           {pin ? 'Change' : 'Check'}
         </Txt>
       </Pressable>

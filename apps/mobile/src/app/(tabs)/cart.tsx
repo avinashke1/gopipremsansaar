@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Packshot } from '@/components/Packshot';
 import { DeliveryEstimate } from '@/components/Pin';
@@ -10,7 +10,7 @@ import { STORE } from '@/config/store';
 import { rupees } from '@/lib/pricing';
 import { categoryById } from '@/services/api';
 import { cartCount, useApp } from '@/store/app';
-import { C, R, S, shadow } from '@/theme';
+import { C, R, S } from '@/theme';
 
 export default function Cart() {
   const cart = useApp((s) => s.cart);
@@ -36,25 +36,25 @@ export default function Cart() {
   return (
     <View style={{ flex: 1, backgroundColor: C.ground }}>
       <TabHeader title="Cart">
-        <Txt v="bodySm" style={{ color: C.onNightSoft }}>
+        <Txt v="bodySm">
           {n} {n === 1 ? 'item' : 'items'}
         </Txt>
       </TabHeader>
       <ScrollView contentContainerStyle={{ padding: S.lg, gap: S.md, paddingBottom: 120 }}>
-        <View style={{ backgroundColor: C.marigoldTint, borderRadius: R.md, padding: S.md, gap: S.sm }}>
-          <Txt v="label" style={{ color: C.marigoldInk }}>
+        <View style={{ backgroundColor: C.accentTint, borderRadius: R.md, padding: S.md, gap: S.sm }}>
+          <Txt v="label" style={{ color: C.accentInk }}>
             {q.toFreeShipping > 0 ? `Add ${rupees(q.toFreeShipping)} more for free delivery` : 'You have free delivery on this order'}
           </Txt>
-          <View style={{ height: 6, borderRadius: 3, backgroundColor: C.marigoldLine }} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(progress * 100) }}>
-            <View style={{ height: 6, borderRadius: 3, width: `${progress * 100}%`, backgroundColor: C.marigold }} />
+          <View style={{ height: 6, borderRadius: 3, backgroundColor: C.sunk }} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(progress * 100) }}>
+            <View style={{ height: 6, borderRadius: 3, width: `${progress * 100}%`, backgroundColor: C.accent }} />
           </View>
         </View>
 
         {lines.map(({ product: p, qty }) => {
           const short = qty > p.stock;
           return (
-            <View key={p.id} style={[{ backgroundColor: C.card, borderRadius: R.lg, padding: S.md, flexDirection: 'row', gap: S.md }, shadow]}>
-              <Pressable onPress={() => router.push(`/product/${p.id}`)} style={{ width: 84, height: 96, borderRadius: R.md, backgroundColor: C.pond, alignItems: 'center', justifyContent: 'flex-end' }} accessibilityRole="link" accessibilityLabel={p.name}>
+            <View key={p.id} style={{ backgroundColor: C.card, borderRadius: R.lg, padding: S.md, flexDirection: 'row', gap: S.md, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line }}>
+              <Pressable onPress={() => router.push(`/product/${p.id}`)} style={{ width: 84, height: 96, borderRadius: R.md, backgroundColor: C.stage, alignItems: 'center', justifyContent: 'flex-end' }} accessibilityRole="link" accessibilityLabel={p.name}>
                 <Packshot form={p.form} dye={categoryById(p.categoryId)?.dye ?? 'leaf'} size={70} />
               </Pressable>
               <View style={{ flex: 1, gap: 4 }}>
@@ -64,7 +64,7 @@ export default function Cart() {
                 <Txt v="bodySm">{p.pack}</Txt>
                 <Price price={p.price} mrp={p.mrp} />
                 {short && (
-                  <Txt v="bodySm" style={{ color: C.sindoor }}>
+                  <Txt v="bodySm" style={{ color: C.danger }}>
                     {p.stock ? `Only ${p.stock} available. Reduce quantity to continue.` : 'Out of stock. Remove to continue.'}
                   </Txt>
                 )}

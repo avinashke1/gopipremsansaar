@@ -3,12 +3,11 @@ import { useRef, useState } from 'react';
 import { FlatList, Pressable, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { LotusBorder, PondField } from '@/components/Motif';
 import { Packshot } from '@/components/Packshot';
 import { Button, Dots, Txt } from '@/components/ui';
 import type { Form } from '@/data/catalog';
 import { useApp } from '@/store/app';
-import { C, DYES, type Dye, S } from '@/theme';
+import { C, DYES, type Dye, R, S } from '@/theme';
 
 type Slide = { title: string; body: string; dye: Dye; packs: [Form, Dye][] };
 const SLIDES: Slide[] = [
@@ -58,8 +57,7 @@ export default function Onboarding() {
           const d = DYES[item.dye];
           return (
             <View style={{ width }}>
-              <View style={{ height: art + insets.top, backgroundColor: d.tint, justifyContent: 'flex-end', overflow: 'hidden' }}>
-                <PondField color={d.ink} />
+              <View style={{ height: art + insets.top, backgroundColor: d.tint, justifyContent: 'flex-end', overflow: 'hidden', borderBottomLeftRadius: R.xl, borderBottomRightRadius: R.xl }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-end', paddingBottom: 18 }}>
                   {item.packs.map(([f, dy], k) => (
                     <View key={k} style={{ marginHorizontal: -10, marginBottom: k === 1 ? 0 : -4 }}>
@@ -67,7 +65,6 @@ export default function Onboarding() {
                     </View>
                   ))}
                 </View>
-                <LotusBorder color={d.ink} cut={d.tint} height={18} />
               </View>
               <View style={{ padding: S.xl, gap: S.md }}>
                 <Txt v="display">{item.title}</Txt>
@@ -87,7 +84,7 @@ export default function Onboarding() {
           <Button title="Sign in or create account" onPress={() => finish('/login')} />
         )}
         <Pressable onPress={() => finish('/home')} style={{ minHeight: 48, alignItems: 'center', justifyContent: 'center' }} accessibilityRole="button">
-          <Txt v="label" style={{ color: C.raniDeep }}>
+          <Txt v="label" style={{ color: C.accentInk }}>
             Browse as guest
           </Txt>
         </Pressable>

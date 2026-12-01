@@ -19,17 +19,17 @@ export default function Addresses() {
         data={addresses}
         keyExtractor={(a) => a.id}
         contentContainerStyle={{ padding: S.lg, gap: S.md, paddingBottom: insets.bottom + S.lg }}
-        ListEmptyComponent={<EmptyState motif="pad" title="No saved addresses" body="Add one now and checkout will be quicker next time." />}
+        ListEmptyComponent={<EmptyState motif="leaf" title="No saved addresses" body="Add one now and checkout will be quicker next time." />}
         ListFooterComponent={<Button title="Add new address" icon="plus" kind="tonal" style={{ marginTop: S.sm }} onPress={() => router.push('/address-new')} />}
         renderItem={({ item: a }) => {
           const isDef = a.id === def;
           return (
-            <View style={{ backgroundColor: C.card, borderRadius: R.lg, borderWidth: isDef ? 1.5 : 1, borderColor: isDef ? C.rani : C.line, padding: S.lg, paddingRight: S.xs, flexDirection: 'row' }}>
+            <View style={{ backgroundColor: C.card, borderRadius: R.lg, borderWidth: isDef ? 1.5 : 1, borderColor: isDef ? C.primary : C.line, padding: S.lg, paddingRight: S.xs, flexDirection: 'row' }}>
               <View style={{ flex: 1, gap: 2 }}>
                 <View style={{ flexDirection: 'row', gap: S.sm, alignItems: 'center' }}>
                   <Txt v="label">{a.label}</Txt>
                   {isDef && (
-                    <Txt v="labelSm" style={{ color: C.rani, backgroundColor: C.raniTint, paddingHorizontal: 6, borderRadius: R.xs }}>
+                    <Txt v="labelSm" style={{ color: C.primary, backgroundColor: C.primaryTint, paddingHorizontal: 6, borderRadius: R.xs }}>
                       Default
                     </Txt>
                   )}
@@ -43,8 +43,8 @@ export default function Addresses() {
                 {!isDef && (
                   <Pressable onPress={() => setDefault(a.id)} style={{ minHeight: 44, justifyContent: 'center' }} accessibilityRole="button">
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                      <Icon name="check-circle-outline" size={18} color={C.raniDeep} />
-                      <Txt v="label" style={{ color: C.raniDeep }}>
+                      <Icon name="check-circle-outline" size={18} color={C.accentInk} />
+                      <Txt v="label" style={{ color: C.accentInk }}>
                         Make default
                       </Txt>
                     </View>

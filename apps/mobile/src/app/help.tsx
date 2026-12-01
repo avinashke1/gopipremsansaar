@@ -29,7 +29,7 @@ export default function Help() {
             <View key={label}>
               {i > 0 && <Divider style={{ marginLeft: 56 }} />}
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.lg, padding: S.lg }}>
-                <Icon name={icon} color={C.peacock} />
+                <Icon name={icon} color={C.inkSoft} />
                 <View style={{ flex: 1 }}>
                   <Txt v="label">{label}</Txt>
                   <Txt v="bodySm">{value ?? 'Not configured yet'}</Txt>
@@ -44,7 +44,7 @@ export default function Help() {
             <View key={label}>
               {i > 0 && <Divider style={{ marginLeft: 56 }} />}
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.lg, padding: S.lg }}>
-                <Icon name={icon} color={C.peacock} />
+                <Icon name={icon} color={C.inkSoft} />
                 <Txt v="label" style={{ flex: 1 }}>
                   {label}
                 </Txt>

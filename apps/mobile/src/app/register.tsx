@@ -1,9 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
-import { Switch, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Switch, type TextInputInstance, View } from 'react-native';
 
 import { AuthShell, validPhone } from '@/components/AuthShell';
-import { Button, Field, Txt } from '@/components/ui';
+import { Button, Field, Icon, Txt } from '@/components/ui';
 import { useApp } from '@/store/app';
 import { C, S } from '@/theme';
 
@@ -14,6 +14,9 @@ export default function Register() {
   const [f, setF] = useState({ name: '', phone: '', email: '', password: '' });
   const [wa, setWa] = useState(true);
   const [tried, setTried] = useState(false);
+  const phoneR = useRef<TextInputInstance>(null);
+  const emailR = useRef<TextInputInstance>(null);
+  const passR = useRef<TextInputInstance>(null);
   const set = (k: keyof typeof f) => (v: string) => setF((o) => ({ ...o, [k]: k === 'phone' ? v.replace(/\D/g, '').slice(0, 10) : v }));
 
   const errs = {
@@ -34,16 +37,17 @@ export default function Register() {
 
   return (
     <AuthShell title="Create your account" sub="Takes a minute. We only ask for what delivery needs." step={[1, 2]}>
-      <Field label="Full name" value={f.name} onChangeText={set('name')} autoComplete="name" error={e('name')} />
-      <Field label="Mobile number" value={f.phone} onChangeText={set('phone')} keyboardType="phone-pad" prefix="+91" autoComplete="tel" error={e('phone')} />
-      <Field label="Email (optional)" value={f.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" autoComplete="email" error={e('email')} hint="For invoices and password reset" />
-      <Field label="Password" value={f.password} onChangeText={set('password')} secureTextEntry autoComplete="new-password" error={e('password')} />
+      <Field returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => phoneR.current?.focus()} label="Full name" value={f.name} onChangeText={set('name')} autoComplete="name" error={e('name')} />
+      <Field ref={phoneR} returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => emailR.current?.focus()} label="Mobile number" value={f.phone} onChangeText={set('phone')} keyboardType="phone-pad" prefix="+91" autoComplete="tel" error={e('phone')} />
+      <Field ref={emailR} returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => passR.current?.focus()} label="Email (optional)" value={f.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" autoComplete="email" error={e('email')} hint="For invoices and password reset" />
+      <Field ref={passR} returnKeyType="done" label="Password" value={f.password} onChangeText={set('password')} secureTextEntry autoComplete="new-password" error={e('password')} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 48 }}>
+        <Icon name="whatsapp" color={C.whatsapp} size={26} />
         <View style={{ flex: 1 }}>
           <Txt v="label">Order updates on WhatsApp</Txt>
           <Txt v="bodySm">Confirmation, dispatch and delivery messages. You can change this later.</Txt>
         </View>
-        <Switch value={wa} onValueChange={setWa} trackColor={{ true: C.rani, false: C.line }} thumbColor={C.card} accessibilityLabel="Order updates on WhatsApp" />
+        <Switch value={wa} onValueChange={setWa} trackColor={{ true: C.whatsapp, false: C.line }} thumbColor={C.card} accessibilityLabel="Order updates on WhatsApp" />
       </View>
       <Button title="Create account" onPress={submit} />
       <Button title="I already have an account" kind="text" onPress={() => router.back()} />

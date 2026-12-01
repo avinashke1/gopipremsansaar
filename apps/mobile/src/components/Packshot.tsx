@@ -12,7 +12,7 @@ const KRAFT = '#C9A776';
 const KRAFT_DEEP = '#A9875A';
 const WHITE = '#FAF6EE';
 
-export function Packshot({ form, dye, size = 120, motif = 'lotus' }: { form: Form; dye: Dye; size?: number; motif?: MotifKind }) {
+export function Packshot({ form, dye, size = 120, motif = 'sprig' }: { form: Form; dye: Dye; size?: number; motif?: MotifKind }) {
   const d = DYES[dye];
   return (
     <Svg width={size} height={size * 1.2} viewBox="0 0 100 120">
@@ -24,7 +24,7 @@ export function Packshot({ form, dye, size = 120, motif = 'lotus' }: { form: For
           <Rect x={33} y={56} width={34} height={40} rx={2} fill={C.card} />
           <Rect x={33} y={56} width={34} height={7} fill={d.ink} />
           <Rect x={33} y={91} width={34} height={2.5} fill={d.ink} />
-          <MotifG kind={motif} color={d.ink} cut={C.card} x={50} y={77} s={0.42} />
+          <MotifG kind={motif} color={d.ink} tip={d.ink} x={50} y={77} s={0.42} />
           <Rect x={63} y={44} width={3} height={58} rx={1.5} fill="#fff" opacity={0.16} />
         </G>
       )}
@@ -35,7 +35,7 @@ export function Packshot({ form, dye, size = 120, motif = 'lotus' }: { form: For
           <Rect x={41} y={35} width={18} height={12} rx={2} fill={d.deep} />
           <Rect x={38} y={68} width={24} height={30} rx={2} fill={C.card} />
           <Rect x={38} y={68} width={24} height={5} fill={d.ink} />
-          <MotifG kind={motif} color={d.ink} cut={C.card} x={50} y={86} s={0.32} />
+          <MotifG kind={motif} color={d.ink} tip={d.ink} x={50} y={86} s={0.32} />
           <Rect x={58} y={60} width={2.5} height={42} rx={1.2} fill="#fff" opacity={0.16} />
         </G>
       )}
@@ -46,7 +46,7 @@ export function Packshot({ form, dye, size = 120, motif = 'lotus' }: { form: For
           <Rect x={22} y={62} width={56} height={34} fill={d.tint} />
           <Rect x={22} y={62} width={56} height={3} fill={d.ink} />
           <Rect x={22} y={93} width={56} height={3} fill={d.ink} />
-          <MotifG kind={motif} color={d.ink} cut={d.tint} x={50} y={79} s={0.46} />
+          <MotifG kind={motif} color={d.ink} tip={d.ink} x={50} y={79} s={0.46} />
           <Rect x={24} y={38} width={52} height={16} rx={3} fill={d.deep} />
           {[30, 38, 46, 54, 62, 70].map((x) => (
             <Line key={x} x1={x} x2={x} y1={40} y2={52} stroke="#000" strokeOpacity={0.15} strokeWidth={1.2} />
@@ -60,7 +60,7 @@ export function Packshot({ form, dye, size = 120, motif = 'lotus' }: { form: For
           <Line x1={27} x2={73} y1={39} y2={39} stroke={KRAFT_DEEP} strokeWidth={1.4} />
           <Rect x={32} y={48} width={36} height={46} rx={2} fill={C.card} />
           <Rect x={32} y={48} width={36} height={7} fill={d.ink} />
-          <MotifG kind={motif} color={d.ink} cut={C.card} x={50} y={75} s={0.46} />
+          <MotifG kind={motif} color={d.ink} tip={d.ink} x={50} y={75} s={0.46} />
           <Path d="M25 103 Q50 97 75 103" stroke={KRAFT_DEEP} strokeWidth={1.2} fill="none" />
         </G>
       )}
@@ -70,7 +70,7 @@ export function Packshot({ form, dye, size = 120, motif = 'lotus' }: { form: For
           <Path d="M26 30 L38 23 L78 23 L66 30 Z" fill={d.ink} />
           <Rect x={26} y={30} width={40} height={78} fill={d.tint} />
           <Rect x={26} y={30} width={40} height={13} fill={d.ink} />
-          <MotifG kind={motif} color={d.ink} cut={d.tint} x={46} y={68} s={0.5} />
+          <MotifG kind={motif} color={d.ink} tip={d.ink} x={46} y={68} s={0.5} />
           <Rect x={26} y={94} width={40} height={3} fill={d.ink} />
           <Rect x={26} y={99} width={40} height={1.5} fill={d.ink} />
         </G>
@@ -84,7 +84,7 @@ export function Packshot({ form, dye, size = 120, motif = 'lotus' }: { form: For
             <Line key={x} x1={x} x2={x} y1={16} y2={23} stroke="#000" strokeOpacity={0.12} strokeWidth={1} />
           ))}
           <Rect x={33} y={36} width={34} height={6} fill={d.ink} />
-          <MotifG kind={motif} color={d.ink} cut={WHITE} x={50} y={63} s={0.42} />
+          <MotifG kind={motif} color={d.ink} tip={d.ink} x={50} y={63} s={0.42} />
           <Rect x={40} y={95} width={20} height={13} rx={2} fill={d.deep} />
         </G>
       )}
@@ -93,7 +93,7 @@ export function Packshot({ form, dye, size = 120, motif = 'lotus' }: { form: For
           <Rect x={12} y={60} width={76} height={46} rx={7} fill={WHITE} />
           <Path d="M12 67 L22 60 M88 67 L78 60 M12 99 L22 106 M88 99 L78 106" stroke="#000" strokeOpacity={0.08} strokeWidth={1.2} />
           <Rect x={38} y={60} width={24} height={46} fill={d.ink} />
-          <MotifG kind={motif} color={C.card} cut={d.ink} x={50} y={83} s={0.5} />
+          <MotifG kind={motif} color={C.card} tip={C.card} x={50} y={83} s={0.5} />
         </G>
       )}
     </Svg>

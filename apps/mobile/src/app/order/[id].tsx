@@ -2,9 +2,9 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
-import { LotusBorder, Motif } from '@/components/Motif';
+import { Grow, Motif } from '@/components/Motif';
 import { AppBar, Button, DemoTag, Divider, EmptyState, Notice, Txt } from '@/components/ui';
 import { rupees } from '@/lib/pricing';
 import { etaText } from '@/components/Pin';
@@ -31,20 +31,21 @@ export default function OrderScreen() {
       <AppBar title={placed ? 'Order placed' : 'Order details'} right={placed ? undefined : null} />
       <ScrollView contentContainerStyle={{ padding: S.lg, gap: S.lg, paddingBottom: insets.bottom + S.xxl }}>
         {placed && (
-          <Animated.View entering={FadeIn.duration(400)} style={{ backgroundColor: C.night, borderRadius: R.lg, overflow: 'hidden' }}>
+          <Animated.View entering={FadeIn.duration(400)} style={{ backgroundColor: C.primaryTint, borderRadius: R.lg, overflow: 'hidden' }}>
             <View style={{ padding: S.xl, alignItems: 'center', gap: S.sm }}>
-              <Animated.View entering={ZoomIn.springify().damping(14)}>
-                <Motif size={72} color={C.petal} cut={C.night} />
-              </Animated.View>
-              <Txt v="headline" style={{ color: C.onNight, textAlign: 'center' }}>
+              <View style={{ height: 80, justifyContent: 'flex-end' }}>
+                <Grow height={80} delay={200} duration={800}>
+                  <Motif size={80} />
+                </Grow>
+              </View>
+              <Txt v="headline" style={{ color: C.primaryDeep, textAlign: 'center' }}>
                 Thank you, your order is in
               </Txt>
-              <Txt v="body" style={{ color: C.onNightSoft, textAlign: 'center' }}>
+              <Txt v="body" style={{ color: C.inkSoft, textAlign: 'center' }}>
                 {order.number} · {rupees(order.total)}
               </Txt>
-              <DemoTag text="DEMO ORDER · NO PAYMENT TAKEN" style={{ borderColor: C.marigoldTint, alignSelf: 'center' }} />
+              <DemoTag text="DEMO ORDER · NO PAYMENT TAKEN" style={{ alignSelf: 'center', borderColor: C.primary }} />
             </View>
-            <LotusBorder color={C.zari} cut={C.night} height={14} />
           </Animated.View>
         )}
 
@@ -56,7 +57,7 @@ export default function OrderScreen() {
           <Txt v="bodySm">
             Placed {created.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} · Courier: Demo Courier · AWB {order.number.slice(-6)}DM
           </Txt>
-          <Txt v="label" style={{ color: C.lotus, marginTop: 4 }}>
+          <Txt v="label" style={{ color: C.success, marginTop: 4 }}>
             {stage === TRACKING_STAGES.length - 1 ? 'Delivered' : `Arriving ${etaText(order.address.pin)}`}
           </Txt>
         </View>
@@ -69,8 +70,8 @@ export default function OrderScreen() {
             return (
               <View key={s} style={{ flexDirection: 'row', gap: S.md }} accessibilityLabel={`${s}: ${done ? (current ? 'current' : 'done') : 'pending'}`}>
                 <View style={{ alignItems: 'center', width: 28 }}>
-                  <Motif kind={done ? 'lotus' : 'bud'} size={28} color={current ? C.marigold : done ? C.rani : C.petal} cut={C.card} />
-                  {!last && <View style={{ width: 2, flex: 1, minHeight: 18, backgroundColor: i < stage ? C.lotus : C.line }} />}
+                  <Motif kind={done ? 'leaf' : 'seed'} size={28} color={current ? C.accent : done ? C.primary : C.line} />
+                  {!last && <View style={{ width: 2, flex: 1, minHeight: 18, backgroundColor: i < stage ? C.primary : C.line }} />}
                 </View>
                 <View style={{ flex: 1, paddingBottom: last ? 0 : S.md, paddingTop: 3 }}>
                   <Txt v={current ? 'label' : 'body'} style={{ color: done ? C.ink : C.inkMute }}>
@@ -83,7 +84,7 @@ export default function OrderScreen() {
           })}
         </View>
 
-        <Notice icon="whatsapp" tone={whatsapp ? 'success' : 'info'} title={whatsapp ? 'WhatsApp updates on' : 'WhatsApp updates off'}>
+        <Notice icon="whatsapp" iconColor={C.whatsapp} tone={whatsapp ? 'success' : 'info'} title={whatsapp ? 'WhatsApp updates on' : 'WhatsApp updates off'}>
           {whatsapp
             ? 'You will get order updates on WhatsApp once our messaging account is connected. No message has been sent for this demo order.'
             : 'Turn on WhatsApp order updates from Profile to get confirmation and delivery messages.'}

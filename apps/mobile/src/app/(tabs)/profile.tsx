@@ -18,7 +18,7 @@ export default function Profile() {
   return (
     <View style={{ flex: 1, backgroundColor: C.ground }}>
       <TabHeader title={user ? `Namaste, ${user.name.split(' ')[0]}` : 'Your account'}>
-        <Txt v="bodySm" style={{ color: C.onNightSoft }}>
+        <Txt v="bodySm">
           {user ? `+91 ${user.phone}${user.email ? ` · ${user.email}` : ''}` : 'Sign in to track orders and save addresses.'}
         </Txt>
       </TabHeader>
@@ -36,16 +36,16 @@ export default function Profile() {
         </Group>
         <Group>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.lg, paddingHorizontal: S.lg, minHeight: 64 }}>
-            <Icon name="whatsapp" color={C.peacock} />
+            <Icon name="whatsapp" color={C.whatsapp} />
             <View style={{ flex: 1 }}>
               <Txt v="label">WhatsApp order updates</Txt>
               <Txt v="bodySm">Confirmation, dispatch and delivery</Txt>
             </View>
-            <Switch value={wa} onValueChange={setWa} trackColor={{ true: C.rani, false: C.line }} thumbColor={C.card} accessibilityLabel="WhatsApp order updates" />
+            <Switch value={wa} onValueChange={setWa} trackColor={{ true: C.whatsapp, false: C.line }} thumbColor={C.card} accessibilityLabel="WhatsApp order updates" />
           </View>
           <Divider style={{ marginLeft: 56 }} />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.lg, paddingHorizontal: S.lg, minHeight: 56 }}>
-            <Icon name="translate" color={C.peacock} />
+            <Icon name="translate" color={C.inkSoft} />
             <Txt v="label" style={{ flex: 1 }}>
               Language
             </Txt>
@@ -72,7 +72,7 @@ function Group({ children }: { children: React.ReactNode }) {
 function Row({ icon, label, value, to }: { icon: IconName; label: string; value?: string; to: Href }) {
   return (
     <Pressable onPress={() => router.push(to)} accessibilityRole="link" android_ripple={{ color: C.sunk }} style={{ flexDirection: 'row', alignItems: 'center', gap: S.lg, paddingHorizontal: S.lg, minHeight: 56 }}>
-      <Icon name={icon} color={C.peacock} />
+      <Icon name={icon} color={C.inkSoft} />
       <Txt v="label" style={{ flex: 1 }}>
         {label}
       </Txt>
