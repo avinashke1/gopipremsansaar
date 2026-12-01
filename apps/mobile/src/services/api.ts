@@ -1,0 +1,57 @@
+// Catalogue API used by every screen. Today it serves the bundled DEMO seed;
+// shortcut: in-memory mock, swap the fetchers for HTTP calls to the NestJS API in the backend milestone (hooks stay the same).
+import { useQuery } from '@tanstack/react-query';
+
+import { CATEGORIES, PRODUCTS, type Product } from '@/data/catalog';
+
+export type Sort = 'popular' | 'priceAsc' | 'priceDesc';
+export type ProductQuery = {
+  categoryId?: string;
+  q?: string;
+  sort?: Sort;
+  inStock?: boolean;
+  price?: [number, number] | null; // paise
+  ids?: string[];
+  flag?: 'bestseller' | 'new';
+};
+
+const delay = <T,>(v: T) => new Promise<T>((r) => setTimeout(() => r(v), 180));
+
+function listProducts(p: ProductQuery): Product[] {
+  const q = p.q?.trim().toLowerCase();
+  const cats = q ? CATEGORIES.filter((c) => c.name.toLowerCase().includes(q)).map((c) => c.id) : [];
+  let out = PRODUCTS.filter(
+    (x) =>
+      (!p.categoryId || x.categoryId === p.categoryId) &&
+      (!p.ids || p.ids.includes(x.id)) &&
+      (!q || x.name.toLowerCase().includes(q) || x.brand.toLowerCase().includes(q) || cats.includes(x.categoryId) || x.ingredients.some((i) => i.toLowerCase().includes(q))) &&
+      (!p.inStock || x.stock > 0) &&
+      (!p.price || (x.price >= p.price[0] && x.price <= p.price[1])) &&
+      (p.flag !== 'new' || x.isNew),
+  );
+  if (p.ids) out.sort((a, b) => p.ids!.indexOf(a.id) - p.ids!.indexOf(b.id));
+  if (p.sort === 'priceAsc') out = [...out].sort((a, b) => a.price - b.price);
+  if (p.sort === 'priceDesc') out = [...out].sort((a, b) => b.price - a.price);
+  if (p.sort === 'popular' || p.flag === 'bestseller') out = [...out].sort((a, b) => b.popularity - a.popularity);
+  return p.flag ? out.slice(0, 10) : out;
+}
+
+export const productCount = (categoryId: string) => PRODUCTS.filter((p) => p.categoryId === categoryId).length;
+
+export const useCategories = () => useQuery({ queryKey: ['categories'], queryFn: () => delay(CATEGORIES) });
+export const useCategory = (id: string) => useQuery({ queryKey: ['category', id], queryFn: () => delay(CATEGORIES.find((c) => c.id === id) ?? null) });
+export const useProducts = (p: ProductQuery) => useQuery({ queryKey: ['products', p], queryFn: () => delay(listProducts(p)) });
+export const useProduct = (id: string) => useQuery({ queryKey: ['product', id], queryFn: () => delay(PRODUCTS.find((x) => x.id === id) ?? null) });
+
+// Synchronous lookups for persisted cart/wishlist ids (the backend will return expanded lines instead).
+export const productById = (id: string) => PRODUCTS.find((x) => x.id === id);
+export const categoryById = (id: string) => CATEGORIES.find((c) => c.id === id);
+
+export function suggestions(q: string) {
+  const s = q.trim().toLowerCase();
+  if (!s) return [];
+  return [
+    ...CATEGORIES.filter((c) => c.name.toLowerCase().includes(s)).map((c) => ({ kind: 'category' as const, id: c.id, label: c.name })),
+    ...PRODUCTS.filter((p) => p.name.toLowerCase().includes(s)).map((p) => ({ kind: 'product' as const, id: p.id, label: p.name })),
+  ].slice(0, 8);
+}

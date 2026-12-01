@@ -1,0 +1,45 @@
+{
+  "expo": {
+    "name": "Ojasvya Care",
+    "slug": "ojasvya-care",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "ojasvyacare",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F6F0E3",
+    "ios": {
+      "bundleIdentifier": "com.ojasvyacare.app",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "com.ojasvyacare.app",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#1F4D3A",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": true
+    },
+    "web": {
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#1F4D3A",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 120
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

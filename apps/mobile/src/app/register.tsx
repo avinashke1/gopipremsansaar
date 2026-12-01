@@ -1,0 +1,51 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { Switch, View } from 'react-native';
+
+import { AuthShell, validPhone } from '@/components/AuthShell';
+import { Button, Field, Txt } from '@/components/ui';
+import { useApp } from '@/store/app';
+import { C, S } from '@/theme';
+
+export default function Register() {
+  const { next } = useLocalSearchParams<{ next?: string }>();
+  const signIn = useApp((s) => s.signIn);
+  const setWhatsapp = useApp((s) => s.setWhatsapp);
+  const [f, setF] = useState({ name: '', phone: '', email: '', password: '' });
+  const [wa, setWa] = useState(true);
+  const [tried, setTried] = useState(false);
+  const set = (k: keyof typeof f) => (v: string) => setF((o) => ({ ...o, [k]: k === 'phone' ? v.replace(/\D/g, '').slice(0, 10) : v }));
+
+  const errs = {
+    name: f.name.trim().length < 2 ? 'Enter your full name' : null,
+    phone: !validPhone(f.phone) ? 'Enter a 10-digit Indian mobile number' : null,
+    email: f.email && !/^\S+@\S+\.\S+$/.test(f.email) ? 'Enter a valid email or leave it blank' : null,
+    password: f.password.length < 6 ? 'Use at least 6 characters' : null,
+  };
+  const submit = () => {
+    setTried(true);
+    if (Object.values(errs).some(Boolean)) return;
+    signIn({ name: f.name.trim(), phone: f.phone, email: f.email || undefined });
+    setWhatsapp(wa);
+    router.replace((next as '/checkout') ?? '/home');
+  };
+  const e = (k: keyof typeof errs) => (tried ? errs[k] : null);
+
+  return (
+    <AuthShell title="Create your account" sub="Takes a minute. We only ask for what delivery needs.">
+      <Field label="Full name" value={f.name} onChangeText={set('name')} autoComplete="name" error={e('name')} />
+      <Field label="Mobile number" value={f.phone} onChangeText={set('phone')} keyboardType="phone-pad" autoComplete="tel" error={e('phone')} />
+      <Field label="Email (optional)" value={f.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" autoComplete="email" error={e('email')} hint="For invoices and password reset" />
+      <Field label="Password" value={f.password} onChangeText={set('password')} secureTextEntry autoComplete="new-password" error={e('password')} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 48 }}>
+        <View style={{ flex: 1 }}>
+          <Txt v="label">Order updates on WhatsApp</Txt>
+          <Txt v="bodySm">Confirmation, dispatch and delivery messages. You can change this later.</Txt>
+        </View>
+        <Switch value={wa} onValueChange={setWa} trackColor={{ true: C.leafMid, false: C.line }} thumbColor={C.card} accessibilityLabel="Order updates on WhatsApp" />
+      </View>
+      <Button title="Create account" onPress={submit} />
+      <Button title="I already have an account" kind="text" onPress={() => router.back()} />
+    </AuthShell>
+  );
+}

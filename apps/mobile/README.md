@@ -1,0 +1,45 @@
+# Ojasvya Care — mobile app (frontend preview)
+
+Expo SDK 58 · React Native 0.88 · Expo Router · TypeScript. One codebase for Android and iOS.
+
+All catalogue data is **synthetic DEMO data** (`src/data/catalog.ts`), served through `src/services/api.ts`,
+which is the only file to change when the NestJS backend arrives. Payments, WhatsApp, courier tracking and
+sign-in are clearly labelled demo/mock in the UI.
+
+## Run on a phone during development
+
+```bash
+npm install
+npx expo start          # scan the QR with Expo Go (Android) or the Camera app (iOS)
+```
+
+## Build an installable Android APK (no Play Store needed)
+
+Needs a full JDK 17 (javac), not just a JRE. On this machine: `~/.jdks/jdk-17*`.
+
+```bash
+export ANDROID_HOME=~/Android/Sdk JAVA_HOME=$(ls -d ~/.jdks/jdk-17*)
+npx expo prebuild --platform android --clean
+cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64
+# → android/app/build/outputs/apk/release/app-release.apk
+```
+
+The release APK is signed with the debug key: fine for sharing with testers, not for the Play Store.
+For store builds use `npx eas-cli@latest build -p android` (AAB) and `-p ios` (needs an Apple developer account).
+
+## Checks
+
+```bash
+npx tsc --noEmit && npx expo lint && node src/lib/pricing.test.ts
+```
+
+## Where things live
+
+| Path | What |
+| --- | --- |
+| `src/app/` | Screens (file-based routes). `(tabs)/` holds Home, Categories, Wishlist, Cart, Profile. |
+| `src/theme.ts` | Colours, type roles, spacing. Brand colours change here. |
+| `src/config/store.ts` | Store name, support contacts, origin PIN, shipping rates, GST mode, merchant QR. |
+| `src/lib/pricing.ts` | Paise-based quote: discount, taxable value, CGST/SGST vs IGST, zone shipping. |
+| `src/components/Motif.tsx`, `Packshot.tsx` | Hand-block print motifs and illustrated demo packshots. |
+| `src/store/app.ts` | On-device state (cart, wishlist, addresses, demo orders). |

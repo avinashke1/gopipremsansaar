@@ -1,0 +1,16 @@
+// Store identity and commerce settings. Admin-configurable once the backend exists.
+// Anything marked null is not supplied yet and must not be invented.
+export const STORE = {
+  name: 'Ojasvya Care',
+  tagline: 'Ayurveda for every day',
+  supportPhone: null as string | null,
+  supportEmail: null as string | null,
+  address: null as string | null,
+  gstin: null as string | null,
+  merchantQr: null as number | null, // require('@/assets/payments/phonepe-merchant-qr.png') when supplied
+
+  originPin: '110001', // demo origin (New Delhi)
+  pricesIncludeGst: true,
+  // Demo fallback rates in paise, not carrier prices.
+  shipping: { local: 4000, sameState: 6000, otherState: 9000, freeAbove: 99900 },
+} as const;

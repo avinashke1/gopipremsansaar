@@ -1,0 +1,31 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { View } from 'react-native';
+
+import { ProductGrid } from '@/components/ProductGrid';
+import { AppBar, IconButton, Notice, Txt } from '@/components/ui';
+import { useCategory } from '@/services/api';
+import { C, S } from '@/theme';
+
+export default function CategoryScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const cat = useCategory(id).data;
+  const sensitive = id === 'diabetes' || id === 'heart';
+  return (
+    <View style={{ flex: 1, backgroundColor: C.cotton }}>
+      <AppBar title={cat?.name ?? ''} right={<IconButton name="magnify" label="Search" onPress={() => router.push('/search')} />} />
+      <ProductGrid
+        query={{ categoryId: id }}
+        header={
+          <View style={{ paddingHorizontal: S.lg, gap: S.md, paddingBottom: S.xs }}>
+            {cat && <Txt v="bodySm">{cat.description}</Txt>}
+            {sensitive && (
+              <Notice tone="madder" icon="stethoscope" title="Use under medical supervision">
+                Products in this range should be used only on the advice of a qualified practitioner. Listings are under regulatory review.
+              </Notice>
+            )}
+          </View>
+        }
+      />
+    </View>
+  );
+}
