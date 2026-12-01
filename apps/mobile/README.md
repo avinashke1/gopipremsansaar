@@ -24,6 +24,17 @@ cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,arm
 # → android/app/build/outputs/apk/release/app-release.apk
 ```
 
+First build takes ~15–25 min (native C++ for 3 CPU types); later builds reuse the cache. A copy is kept at
+`dist/ojasvya-care-preview.apk` (gitignored, ~80 MB).
+
+### Put it on an Android phone
+
+- **Share the file:** send the APK by WhatsApp, Google Drive or USB, open it on the phone, allow
+  "Install unknown apps" for that app when asked, then tap Install. Play Protect may warn that the app is
+  unrecognised; choose "Install anyway".
+- **USB:** turn on Developer options → USB debugging, plug in, then `~/Android/Sdk/platform-tools/adb install -r dist/ojasvya-care-preview.apk`.
+- To update, install the new APK over the old one; on-device demo data is kept.
+
 The release APK is signed with the debug key: fine for sharing with testers, not for the Play Store.
 For store builds use `npx eas-cli@latest build -p android` (AAB) and `-p ios` (needs an Apple developer account).
 
