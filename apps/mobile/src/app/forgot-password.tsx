@@ -15,7 +15,7 @@ export default function ForgotPassword() {
         label="Mobile number"
         value={phone}
         onChangeText={(t) => setPhone(t.replace(/\D/g, '').slice(0, 10))}
-        keyboardType="phone-pad"
+        keyboardType="phone-pad" prefix="+91"
         error={tried && !validPhone(phone) ? 'Enter a 10-digit Indian mobile number' : null}
       />
       {sent ? (

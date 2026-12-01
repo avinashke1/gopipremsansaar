@@ -118,6 +118,7 @@ export function AppBar({ title, right, back = true }: { title?: string; right?: 
         </Txt>
         {right}
       </View>
+      <LotusBorder color={C.petal} cut={C.ground} height={12} style={{ marginHorizontal: S.lg, marginBottom: S.xs }} />
     </View>
   );
 }
@@ -142,7 +143,7 @@ export function TabHeader({ title, right, children }: { title: string; right?: R
   );
 }
 
-export function Price({ price, mrp, size = 'md' }: { price: number; mrp: number; size?: 'md' | 'lg' }) {
+export function Price({ price, mrp, size = 'md', pct = true }: { price: number; mrp: number; size?: 'md' | 'lg'; pct?: boolean }) {
   const off = mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
   const lg = size === 'lg';
   return (
@@ -155,22 +156,31 @@ export function Price({ price, mrp, size = 'md' }: { price: number; mrp: number;
           <Txt v="bodySm" style={{ textDecorationLine: 'line-through', color: C.inkMute, fontVariant: ['tabular-nums'] }} accessibilityLabel={`MRP ${rupees(mrp)}`}>
             {rupees(mrp)}
           </Txt>
-          <Txt v="labelSm" style={{ color: C.lotus }}>
-            {off}% off
-          </Txt>
+          {pct && (
+            <Txt v="labelSm" style={{ color: C.lotus }}>
+              {off}% off
+            </Txt>
+          )}
         </>
       )}
     </View>
   );
 }
 
-export function Field({ label, error, hint, ...p }: ComponentProps<typeof TextInput> & { label: string; error?: string | null; hint?: string }) {
+export function Field({ label, error, hint, prefix, ...p }: ComponentProps<typeof TextInput> & { label: string; error?: string | null; hint?: string; prefix?: string }) {
+  const box = { minHeight: 50, borderWidth: 1.5, borderColor: error ? C.sindoor : C.line, borderRadius: R.md, backgroundColor: C.card };
   return (
     <View style={{ gap: 6 }}>
       <Txt v="labelSm" style={{ color: C.inkSoft }}>
         {label}
       </Txt>
-      <TextInput
+      <View style={prefix ? [box, { flexDirection: 'row', alignItems: 'center' }] : undefined}>
+        {prefix && (
+          <Txt v="body" style={{ color: C.inkSoft, paddingLeft: S.md }}>
+            {prefix}
+          </Txt>
+        )}
+        <TextInput
         placeholderTextColor={C.inkMute}
         cursorColor={C.rani}
         selectionColor={C.petal}
@@ -178,10 +188,11 @@ export function Field({ label, error, hint, ...p }: ComponentProps<typeof TextIn
         {...p}
         style={[
           T.body,
-          { minHeight: 50, borderWidth: 1.5, borderColor: error ? C.sindoor : C.line, borderRadius: R.md, backgroundColor: C.card, paddingHorizontal: S.md, paddingVertical: 10 },
+          prefix ? { flex: 1, minHeight: 50, paddingHorizontal: S.sm, paddingVertical: 10 } : { ...box, paddingHorizontal: S.md, paddingVertical: 10 },
           p.style,
         ]}
-      />
+        />
+      </View>
       {error ? (
         <Txt v="bodySm" style={{ color: C.sindoor }}>
           {error}

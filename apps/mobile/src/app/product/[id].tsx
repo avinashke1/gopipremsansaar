@@ -65,7 +65,7 @@ export default function ProductScreen() {
           onMomentumScrollEnd={(e) => setSlide(Math.round(e.nativeEvent.contentOffset.x / width))}
           renderItem={({ item }) => (
             <View style={{ width, height: width * 0.86, backgroundColor: item === 'pack' ? PACK_GROUND : d.tint, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-              {item !== 'pack' && <PondField color={d.ink} gap={56} />}
+              {item !== 'pack' && <PondField color={d.ink} />}
               {item === 'ingredients' ? (
                 <View style={{ backgroundColor: C.card, borderRadius: R.lg, padding: S.xl, width: width * 0.72, gap: S.md, alignItems: 'center' }}>
                   <Motif kind="bud" size={56} color={d.ink} />
@@ -87,17 +87,12 @@ export default function ProductScreen() {
         </View>
 
         <View style={{ padding: S.lg, gap: S.md }}>
-          <View style={{ flexDirection: 'row', gap: S.sm, alignItems: 'center' }}>
-            <Txt v="labelSm" style={{ color: d.deep }}>
-              {cat?.name}
-            </Txt>
-            <DemoTag />
-          </View>
           <Txt v="headline">{p.name}</Txt>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm, flexWrap: 'wrap' }}>
             <Txt v="bodySm">
-              {p.brand} · {p.pack}
+              {p.brand} · {cat?.name} · {p.pack}
             </Txt>
+            <DemoTag />
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: C.marigoldTint, borderRadius: 4, paddingHorizontal: 6 }}>
               <Icon name="star" size={14} color={C.marigoldInk} />
               <Txt v="labelSm" style={{ color: C.marigoldInk }}>

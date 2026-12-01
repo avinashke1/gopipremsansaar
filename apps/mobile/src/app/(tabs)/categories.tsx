@@ -28,7 +28,7 @@ export default function Categories() {
             return (
               <Pressable onPress={() => router.push(`/category/${c.id}`)} accessibilityRole="link" style={[{ width: w, backgroundColor: C.card, borderRadius: R.lg, overflow: 'hidden' }, shadow]}>
                 <View style={{ height: 104, backgroundColor: d.tint, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' }}>
-                  <PondField color={d.ink} gap={40} />
+                  <PondField color={d.ink} />
                   <Packshot form={c.form} dye={c.dye} size={70} />
                 </View>
                 <View style={{ padding: S.md, gap: 2 }}>

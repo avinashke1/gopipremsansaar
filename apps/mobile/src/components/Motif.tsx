@@ -87,22 +87,32 @@ export function LotusBorder({ color, cut, height = 18, style }: { color: string;
   );
 }
 
-/** A lotus pond: pads in the range's colour, flowers always lotus pink, at low contrast. */
-export function PondField({ color, flower = C.rani, gap = 44 }: { color: string; flower?: string; gap?: number }) {
-  const id = 'pond' + useId().replace(/[^a-zA-Z0-9]/g, '');
+// Kamal talai, composed in a 100x100 field: pads [x, y, r], flowers [kind, x, y, scale], ripples [x, y, rx].
+const PADS: [number, number, number][] = [[10, 93, 11], [33, 86, 7], [57, 96, 13], [83, 89, 9], [95, 72, 5], [5, 74, 5], [47, 74, 4], [71, 76, 3.5], [24, 66, 3], [78, 52, 2.5], [18, 44, 2]];
+const FLOWERS: ['lotus' | 'bud', number, number, number][] = [['lotus', 42, 80, 0.5], ['lotus', 88, 79, 0.34], ['lotus', 11, 66, 0.28], ['bud', 25, 73, 0.42], ['bud', 70, 66, 0.36], ['bud', 96, 58, 0.26]];
+const RIPPLES: [number, number, number][] = [[22, 80, 9], [66, 88, 11], [88, 62, 6], [40, 62, 5]];
+
+/** A lotus pond, weighted to the bottom edge so packshots stand in it and the top stays quiet. */
+export function PondField({ color, flower = C.rani }: { color: string; flower?: string }) {
   return (
-    <Svg width="100%" height="100%" style={{ position: 'absolute' }} pointerEvents="none">
-      <Defs>
-        <Pattern id={id} patternUnits="userSpaceOnUse" width={gap} height={gap}>
-          <G opacity={0.35}>
-            <MotifG kind="pad" color={color} cut="transparent" x={gap * 0.25} y={gap * 0.3} s={gap / 110} />
+    <Svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="xMidYMax slice" style={{ position: 'absolute' }} pointerEvents="none">
+      <G opacity={0.4}>
+        {RIPPLES.map(([x, y, rx]) => (
+          <Path key={`${x}${y}`} d={`M${x - rx} ${y} Q${x} ${y + rx * 0.35} ${x + rx} ${y}`} stroke={color} strokeWidth={0.5} fill="none" strokeLinecap="round" />
+        ))}
+      </G>
+      <G opacity={0.32}>
+        {PADS.map(([x, y, r]) => (
+          <G key={`${x}${y}`}>
+            <Path d={`M${x} ${y} L${x - r * 0.25} ${y - r * 0.55} A${r} ${r * 0.55} 0 1 0 ${x + r * 0.25} ${y - r * 0.55} Z`} fill={color} />
           </G>
-          <G opacity={0.45}>
-            <MotifG kind="lotus" color={flower} cut="transparent" x={gap * 0.75} y={gap * 0.75} s={gap / 100} />
-          </G>
-        </Pattern>
-      </Defs>
-      <Rect width="100%" height="100%" fill={`url(#${id})`} />
+        ))}
+      </G>
+      <G opacity={0.6}>
+        {FLOWERS.map(([k, x, y, sc]) => (
+          <MotifG key={`${x}${y}`} kind={k} color={flower} cut="transparent" x={x} y={y - 10 * sc} s={sc} />
+        ))}
+      </G>
     </Svg>
   );
 }

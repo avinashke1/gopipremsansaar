@@ -1,5 +1,5 @@
 import { useState, type ReactElement } from 'react';
-import { FlatList, ScrollView, useWindowDimensions, View } from 'react-native';
+import { FlatList, Modal, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Product } from '@/data/catalog';
@@ -8,7 +8,7 @@ import { useProducts, type ProductQuery, type Sort } from '@/services/api';
 import { C, S } from '@/theme';
 
 import { ProductCard } from './ProductCard';
-import { Chip, EmptyState, Loading, Txt } from './ui';
+import { Chip, EmptyState, Icon, Loading, Txt } from './ui';
 
 const SORTS: [Sort, string][] = [
   ['popular', 'Popular'],
@@ -28,6 +28,7 @@ export function ProductGrid({ query, header }: { query: ProductQuery; header?: R
   const [sort, setSort] = useState<Sort>('popular');
   const [inStock, setInStock] = useState(false);
   const [price, setPrice] = useState<number | null>(null);
+  const [sortOpen, setSortOpen] = useState(false);
   const res = useProducts({ ...query, sort, inStock, price: price == null ? null : PRICES[price][1] });
   const w = (width - S.lg * 2 - S.md) / 2;
   const filtered = inStock || price != null;
@@ -44,11 +45,7 @@ export function ProductGrid({ query, header }: { query: ProductQuery; header?: R
         <View style={{ gap: S.sm, paddingTop: S.sm }}>
           {header}
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: S.sm, paddingHorizontal: S.lg }}>
-            {SORTS.map(([k, l]) => (
-              <Chip key={k} label={l} selected={sort === k} onPress={() => setSort(k)} />
-            ))}
-          </ScrollView>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: S.sm, paddingHorizontal: S.lg }}>
+            <Chip label={`Sort: ${SORTS.find(([k]) => k === sort)?.[1]}`} icon="sort-variant" selected={sort !== 'popular'} onPress={() => setSortOpen(true)} />
             <Chip label="In stock" icon="package-variant-closed" selected={inStock} onPress={() => setInStock(!inStock)} />
             {PRICES.map(([l], i) => (
               <Chip key={l} label={l} selected={price === i} onPress={() => setPrice(price === i ? null : i)} />
@@ -86,6 +83,32 @@ export function ProductGrid({ query, header }: { query: ProductQuery; header?: R
       }
       renderItem={({ item }) => <ProductCard product={item} width={w} />}
       style={{ backgroundColor: C.ground }}
+      ListFooterComponent={
+        <Modal visible={sortOpen} transparent animationType="slide" onRequestClose={() => setSortOpen(false)} statusBarTranslucent navigationBarTranslucent>
+          <Pressable style={{ flex: 1, backgroundColor: 'rgba(26,27,51,0.45)' }} onPress={() => setSortOpen(false)} accessibilityLabel="Close" />
+          <View style={{ backgroundColor: C.card, borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingTop: S.md, paddingBottom: insets.bottom + S.md }}>
+            <View style={{ alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: C.line, marginBottom: S.sm }} />
+            <Txt v="title" style={{ paddingHorizontal: S.xl, paddingVertical: S.sm }}>
+              Sort by
+            </Txt>
+            {SORTS.map(([k, l]) => (
+              <Pressable
+                key={k}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: sort === k }}
+                android_ripple={{ color: C.sunk }}
+                onPress={() => {
+                  setSort(k);
+                  setSortOpen(false);
+                }}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: S.lg, paddingHorizontal: S.xl, minHeight: 56 }}>
+                <Icon name={sort === k ? 'radiobox-marked' : 'radiobox-blank'} color={sort === k ? C.rani : C.inkMute} />
+                <Txt v="body">{l}</Txt>
+              </Pressable>
+            ))}
+          </View>
+        </Modal>
+      }
     />
   );
 }

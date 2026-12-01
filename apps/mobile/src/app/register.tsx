@@ -33,9 +33,9 @@ export default function Register() {
   const e = (k: keyof typeof errs) => (tried ? errs[k] : null);
 
   return (
-    <AuthShell title="Create your account" sub="Takes a minute. We only ask for what delivery needs.">
+    <AuthShell title="Create your account" sub="Takes a minute. We only ask for what delivery needs." step={[1, 2]}>
       <Field label="Full name" value={f.name} onChangeText={set('name')} autoComplete="name" error={e('name')} />
-      <Field label="Mobile number" value={f.phone} onChangeText={set('phone')} keyboardType="phone-pad" autoComplete="tel" error={e('phone')} />
+      <Field label="Mobile number" value={f.phone} onChangeText={set('phone')} keyboardType="phone-pad" prefix="+91" autoComplete="tel" error={e('phone')} />
       <Field label="Email (optional)" value={f.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" autoComplete="email" error={e('email')} hint="For invoices and password reset" />
       <Field label="Password" value={f.password} onChangeText={set('password')} secureTextEntry autoComplete="new-password" error={e('password')} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 48 }}>

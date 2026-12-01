@@ -59,7 +59,7 @@ export default function Onboarding() {
           return (
             <View style={{ width }}>
               <View style={{ height: art + insets.top, backgroundColor: d.tint, justifyContent: 'flex-end', overflow: 'hidden' }}>
-                <PondField color={d.ink} gap={52} />
+                <PondField color={d.ink} />
                 <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-end', paddingBottom: 18 }}>
                   {item.packs.map(([f, dy], k) => (
                     <View key={k} style={{ marginHorizontal: -10, marginBottom: k === 1 ? 0 : -4 }}>

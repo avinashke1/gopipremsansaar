@@ -120,7 +120,7 @@ export function ProductCard({ product, width }: { product: Product; width: numbe
             {product.stock > 0 && product.stock <= 3 ? ' · Only a few left' : ''}
           </Txt>
           <View style={{ marginTop: 4 }}>
-            <Price price={product.price} mrp={product.mrp} />
+            <Price price={product.price} mrp={product.mrp} pct={false} />
           </View>
         </View>
       </Pressable>

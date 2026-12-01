@@ -87,7 +87,7 @@ export default function Home() {
           const d = DYES[item.dye];
           return (
             <Pressable onPress={() => router.push(item.to as '/search')} accessibilityRole="link" style={{ width: offerW, height: 176, borderRadius: R.lg, backgroundColor: d.tint, overflow: 'hidden', flexDirection: 'row' }}>
-              <PondField color={d.ink} gap={48} />
+              <PondField color={d.ink} />
               <View style={{ flex: 1.25, padding: S.lg, justifyContent: 'space-between', backgroundColor: d.tint }}>
                 <View style={{ gap: 4 }}>
                   <Txt v="title" style={{ color: d.deep, fontSize: 20 }}>
@@ -133,7 +133,7 @@ export default function Home() {
               return (
                 <Pressable key={c.id} onPress={() => router.push(`/category/${c.id}`)} accessibilityRole="link" style={{ width: 84, gap: 6 }}>
                   <View style={{ width: 84, height: 84, borderRadius: R.lg, backgroundColor: d.tint, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' }}>
-                    <PondField color={d.ink} gap={36} />
+                    <PondField color={d.ink} />
                     <Packshot form={c.form} dye={c.dye} size={58} />
                   </View>
                   <Txt v="labelSm" numberOfLines={2} style={{ color: C.ink, textAlign: 'center' }}>
@@ -172,11 +172,11 @@ export default function Home() {
                     <Packshot form={p.form} dye={categoryById(p.categoryId)?.dye ?? 'leaf'} size={44} />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Txt v="labelSm" style={{ color: C.marigoldInk }}>
-                      {when}
-                    </Txt>
                     <Txt v="label" numberOfLines={2} style={{ fontSize: 13, lineHeight: 17 }}>
                       {p.name}
+                    </Txt>
+                    <Txt v="labelSm" style={{ color: C.marigoldInk }}>
+                      {when}
                     </Txt>
                   </View>
                 </Pressable>
