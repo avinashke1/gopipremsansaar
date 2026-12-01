@@ -67,11 +67,13 @@ export function StampAdd({ product, label = 'Add', wide }: { product: Product; l
   );
 }
 
-export function QtyStepper({ value, onChange, max = 10, stretch, h = 40 }: { value: number; onChange: (n: number) => void; max?: number; stretch?: boolean; h?: number }) {
+export function QtyStepper({ value, onChange, min = 0, max = 10, stretch, h = 40 }: { value: number; onChange: (n: number) => void; min?: number; max?: number; stretch?: boolean; h?: number }) {
+  const floor = value <= min;
+  const remove = value === 1 && min === 0;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', alignSelf: stretch ? 'stretch' : 'flex-start', height: h, borderRadius: R.md, backgroundColor: C.primaryTint }}>
-      <Pressable accessibilityRole="button" accessibilityLabel={value === 1 ? 'Remove' : 'Decrease quantity'} onPress={() => onChange(value - 1)} style={{ width: h, height: h, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={value === 1 ? 'trash-can-outline' : 'minus'} size={18} color={C.primaryDeep} />
+      <Pressable accessibilityRole="button" accessibilityLabel={remove ? 'Remove' : 'Decrease quantity'} accessibilityState={{ disabled: floor }} disabled={floor} onPress={() => onChange(value - 1)} style={{ width: h, height: h, alignItems: 'center', justifyContent: 'center', opacity: floor ? 0.35 : 1 }}>
+        <Icon name={remove ? 'trash-can-outline' : 'minus'} size={18} color={C.primaryDeep} />
       </Pressable>
       <Txt v="label" style={{ minWidth: 22, textAlign: 'center', color: C.primaryDeep, fontVariant: ['tabular-nums'] }} accessibilityLabel={`Quantity ${value}`}>
         {value}

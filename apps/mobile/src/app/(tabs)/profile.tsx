@@ -71,7 +71,7 @@ function Group({ children }: { children: React.ReactNode }) {
 
 function Row({ icon, label, value, to }: { icon: IconName; label: string; value?: string; to: Href }) {
   return (
-    <Pressable onPress={() => router.push(to)} accessibilityRole="link" android_ripple={{ color: C.sunk }} style={{ flexDirection: 'row', alignItems: 'center', gap: S.lg, paddingHorizontal: S.lg, minHeight: 56 }}>
+    <Pressable onPress={() => router.push(to)} accessibilityRole="link" accessibilityLabel={value ? `${label}, ${value}` : label} android_ripple={{ color: C.sunk }} style={{ flexDirection: 'row', alignItems: 'center', gap: S.lg, paddingHorizontal: S.lg, minHeight: 56 }}>
       <Icon name={icon} color={C.inkSoft} />
       <Txt v="label" style={{ flex: 1 }}>
         {label}

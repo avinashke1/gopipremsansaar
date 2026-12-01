@@ -44,9 +44,11 @@ export default function Home() {
   const offerW = width - S.lg * 2;
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.ground }} contentContainerStyle={{ paddingBottom: S.xxl }}>
+    // Status bar area stays solid ground so scrolled content never sits under the system icons.
+    <View style={{ flex: 1, backgroundColor: C.ground, paddingTop: insets.top }}>
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: S.xxl }}>
       <StatusBar style="dark" />
-      <View style={{ paddingTop: insets.top + S.sm, paddingHorizontal: S.lg, gap: S.md }}>
+      <View style={{ paddingTop: S.sm, paddingHorizontal: S.lg, gap: S.md }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm, minHeight: 48 }}>
           <BrandMark size={36} />
           <Txt v="title" style={{ color: C.primary, flex: 1, fontSize: 22, lineHeight: 28 }}>
@@ -193,6 +195,7 @@ export default function Home() {
       </View>
       <PinSheet visible={pinOpen} onClose={() => setPinOpen(false)} />
     </ScrollView>
+    </View>
   );
 }
 

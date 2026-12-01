@@ -110,7 +110,7 @@ export default function ProductScreen() {
           {!out && (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
               <Txt v="label">Quantity</Txt>
-              <QtyStepper value={qty} max={max} h={44} onChange={(n) => setLocalQty(Math.max(1, n))} />
+              <QtyStepper value={qty} min={1} max={max} h={44} onChange={setLocalQty} />
               {inCart > 0 && <Txt v="bodySm">{inCart} in cart</Txt>}
             </View>
           )}
