@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { C, S } from '@/theme';
 
-import { BlockBorder, BrandMark } from './Motif';
+import { LotusBorder, BrandMark } from './Motif';
 import { Txt } from './ui';
 
 export const validPhone = (p: string) => /^[6-9]\d{9}$/.test(p);
@@ -13,19 +13,19 @@ export const validPhone = (p: string) => /^[6-9]\d{9}$/.test(p);
 export function AuthShell({ title, sub, children }: { title: string; sub: string; children: ReactNode }) {
   const insets = useSafeAreaInsets();
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.cotton }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.ground }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: insets.bottom + S.xl }}>
-        <View style={{ backgroundColor: C.leaf, paddingTop: insets.top + S.xl }}>
+        <View style={{ backgroundColor: C.night, paddingTop: insets.top + S.xl }}>
           <View style={{ paddingHorizontal: S.xl, paddingBottom: S.xl, gap: S.md }}>
             <BrandMark size={52} />
-            <Txt v="display" style={{ color: C.onLeaf }}>
+            <Txt v="display" style={{ color: C.onNight }}>
               {title}
             </Txt>
-            <Txt v="body" style={{ color: C.onLeafSoft }}>
+            <Txt v="body" style={{ color: C.onNightSoft }}>
               {sub}
             </Txt>
           </View>
-          <BlockBorder color={C.gold} cut={C.leaf} height={16} />
+          <LotusBorder color={C.zari} cut={C.night} height={16} />
           <View style={{ height: 4 }} />
         </View>
         <View style={{ padding: S.xl, gap: S.lg }}>{children}</View>

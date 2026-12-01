@@ -31,7 +31,7 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <StatusBar style="light" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.cotton }, animation: 'fade_from_bottom' }} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.ground }, animation: 'fade_from_bottom' }} />
       {intro && <Intro onDone={() => setIntro(false)} />}
     </QueryClientProvider>
   );
@@ -49,14 +49,14 @@ function Intro({ onDone }: { onDone: () => void }) {
     return () => clearTimeout(t);
   }, [onDone, p, reduce]);
   return (
-    <Animated.View exiting={FadeOut.duration(260)} style={[StyleSheet.absoluteFill, { backgroundColor: C.leaf, alignItems: 'center', justifyContent: 'center', gap: 18 }]}>
+    <Animated.View exiting={FadeOut.duration(260)} style={[StyleSheet.absoluteFill, { backgroundColor: C.night, alignItems: 'center', justifyContent: 'center', gap: 18 }]}>
       <Animated.View style={mark}>
         <BrandMark size={96} />
       </Animated.View>
       <Animated.View style={[{ alignItems: 'center' }, word]}>
-        <Text style={{ fontFamily: F.displayBold, fontSize: 34, color: C.onLeaf }}>Ojasvya Care</Text>
-        <View style={{ height: 1, width: 48, backgroundColor: C.gold, marginVertical: 8 }} />
-        <Text style={{ fontFamily: F.body, fontSize: 15, color: C.onLeafSoft }}>Ayurveda for every day</Text>
+        <Text style={{ fontFamily: F.displayBold, fontSize: 34, color: C.onNight }}>Ojasvya Care</Text>
+        <View style={{ height: 1, width: 48, backgroundColor: C.zari, marginVertical: 8 }} />
+        <Text style={{ fontFamily: F.body, fontSize: 15, color: C.onNightSoft }}>Ayurveda for every day</Text>
       </Animated.View>
     </Animated.View>
   );

@@ -27,7 +27,8 @@ export default function Register() {
     if (Object.values(errs).some(Boolean)) return;
     signIn({ name: f.name.trim(), phone: f.phone, email: f.email || undefined });
     setWhatsapp(wa);
-    router.replace((next as '/checkout') ?? '/home');
+    // New accounts save a delivery address next (skippable), then continue where they were headed.
+    router.replace({ pathname: '/address-new', params: { next: next ?? '/home' } });
   };
   const e = (k: keyof typeof errs) => (tried ? errs[k] : null);
 
@@ -42,7 +43,7 @@ export default function Register() {
           <Txt v="label">Order updates on WhatsApp</Txt>
           <Txt v="bodySm">Confirmation, dispatch and delivery messages. You can change this later.</Txt>
         </View>
-        <Switch value={wa} onValueChange={setWa} trackColor={{ true: C.leafMid, false: C.line }} thumbColor={C.card} accessibilityLabel="Order updates on WhatsApp" />
+        <Switch value={wa} onValueChange={setWa} trackColor={{ true: C.rani, false: C.line }} thumbColor={C.card} accessibilityLabel="Order updates on WhatsApp" />
       </View>
       <Button title="Create account" onPress={submit} />
       <Button title="I already have an account" kind="text" onPress={() => router.back()} />

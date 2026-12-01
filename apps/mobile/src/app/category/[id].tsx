@@ -11,7 +11,7 @@ export default function CategoryScreen() {
   const cat = useCategory(id).data;
   const sensitive = id === 'diabetes' || id === 'heart';
   return (
-    <View style={{ flex: 1, backgroundColor: C.cotton }}>
+    <View style={{ flex: 1, backgroundColor: C.ground }}>
       <AppBar title={cat?.name ?? ''} right={<IconButton name="magnify" label="Search" onPress={() => router.push('/search')} />} />
       <ProductGrid
         query={{ categoryId: id }}

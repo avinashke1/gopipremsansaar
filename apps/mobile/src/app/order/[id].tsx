@@ -4,7 +4,7 @@ import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 
-import { BlockBorder, Motif } from '@/components/Motif';
+import { LotusBorder, Motif } from '@/components/Motif';
 import { AppBar, Button, DemoTag, Divider, EmptyState, Notice, Txt } from '@/components/ui';
 import { rupees } from '@/lib/pricing';
 import { etaText } from '@/components/Pin';
@@ -22,29 +22,29 @@ export default function OrderScreen() {
     return () => clearInterval(t);
   }, []);
 
-  if (!order) return (<View style={{ flex: 1, backgroundColor: C.cotton }}><AppBar title="Order" /><EmptyState title="Order not found" body="It may belong to another account." /></View>);
+  if (!order) return (<View style={{ flex: 1, backgroundColor: C.ground }}><AppBar title="Order" /><EmptyState title="Order not found" body="It may belong to another account." /></View>);
   const stage = mockStage(order, now);
   const created = new Date(order.createdAt);
 
   return (
-    <View style={{ flex: 1, backgroundColor: C.cotton }}>
+    <View style={{ flex: 1, backgroundColor: C.ground }}>
       <AppBar title={placed ? 'Order placed' : 'Order details'} right={placed ? undefined : null} />
       <ScrollView contentContainerStyle={{ padding: S.lg, gap: S.lg, paddingBottom: insets.bottom + S.xxl }}>
         {placed && (
-          <Animated.View entering={FadeIn.duration(400)} style={{ backgroundColor: C.leaf, borderRadius: R.lg, overflow: 'hidden' }}>
+          <Animated.View entering={FadeIn.duration(400)} style={{ backgroundColor: C.night, borderRadius: R.lg, overflow: 'hidden' }}>
             <View style={{ padding: S.xl, alignItems: 'center', gap: S.sm }}>
               <Animated.View entering={ZoomIn.springify().damping(14)}>
-                <Motif size={64} color={C.gold} cut={C.leaf} />
+                <Motif size={72} color={C.petal} cut={C.night} />
               </Animated.View>
-              <Txt v="headline" style={{ color: C.onLeaf, textAlign: 'center' }}>
+              <Txt v="headline" style={{ color: C.onNight, textAlign: 'center' }}>
                 Thank you, your order is in
               </Txt>
-              <Txt v="body" style={{ color: C.onLeafSoft, textAlign: 'center' }}>
+              <Txt v="body" style={{ color: C.onNightSoft, textAlign: 'center' }}>
                 {order.number} · {rupees(order.total)}
               </Txt>
-              <DemoTag text="DEMO ORDER · NO PAYMENT TAKEN" style={{ borderColor: C.goldTint, alignSelf: 'center' }} />
+              <DemoTag text="DEMO ORDER · NO PAYMENT TAKEN" style={{ borderColor: C.marigoldTint, alignSelf: 'center' }} />
             </View>
-            <BlockBorder color={C.gold} cut={C.leaf} height={14} />
+            <LotusBorder color={C.zari} cut={C.night} height={14} />
           </Animated.View>
         )}
 
@@ -56,7 +56,7 @@ export default function OrderScreen() {
           <Txt v="bodySm">
             Placed {created.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} · Courier: Demo Courier · AWB {order.number.slice(-6)}DM
           </Txt>
-          <Txt v="label" style={{ color: C.leafMid, marginTop: 4 }}>
+          <Txt v="label" style={{ color: C.lotus, marginTop: 4 }}>
             {stage === TRACKING_STAGES.length - 1 ? 'Delivered' : `Arriving ${etaText(order.address.pin)}`}
           </Txt>
         </View>
@@ -69,14 +69,8 @@ export default function OrderScreen() {
             return (
               <View key={s} style={{ flexDirection: 'row', gap: S.md }} accessibilityLabel={`${s}: ${done ? (current ? 'current' : 'done') : 'pending'}`}>
                 <View style={{ alignItems: 'center', width: 28 }}>
-                  {done ? (
-                    <Motif size={28} color={current ? C.gold : C.leafMid} cut={C.card} />
-                  ) : (
-                    <View style={{ width: 28, height: 28, alignItems: 'center', justifyContent: 'center' }}>
-                      <View style={{ width: 10, height: 10, borderRadius: 5, borderWidth: 1.5, borderColor: C.line }} />
-                    </View>
-                  )}
-                  {!last && <View style={{ width: 2, flex: 1, minHeight: 18, backgroundColor: i < stage ? C.leafMid : C.line }} />}
+                  <Motif kind={done ? 'lotus' : 'bud'} size={28} color={current ? C.marigold : done ? C.rani : C.line} cut={C.card} />
+                  {!last && <View style={{ width: 2, flex: 1, minHeight: 18, backgroundColor: i < stage ? C.lotus : C.line }} />}
                 </View>
                 <View style={{ flex: 1, paddingBottom: last ? 0 : S.md, paddingTop: 3 }}>
                   <Txt v={current ? 'label' : 'body'} style={{ color: done ? C.ink : C.inkMute }}>

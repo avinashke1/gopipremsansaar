@@ -14,10 +14,10 @@ export default function Wishlist() {
   const items = ids.map(productById).filter((p): p is Product => !!p);
   const w = (width - S.lg * 2 - S.md) / 2;
   return (
-    <View style={{ flex: 1, backgroundColor: C.cotton }}>
+    <View style={{ flex: 1, backgroundColor: C.ground }}>
       <TabHeader title="Wishlist">
         {items.length > 0 && (
-          <Txt v="bodySm" style={{ color: C.onLeafSoft }}>
+          <Txt v="bodySm" style={{ color: C.onNightSoft }}>
             {items.length} saved {items.length === 1 ? 'item' : 'items'}
           </Txt>
         )}
@@ -31,7 +31,7 @@ export default function Wishlist() {
         renderItem={({ item }) => <ProductCard product={item} width={w} />}
         ListEmptyComponent={
           <EmptyState
-            motif="rosette"
+            motif="pad"
             title="Nothing saved yet"
             body="Tap the heart on any product to keep it here for later."
             action={<Button title="Explore ranges" kind="tonal" onPress={() => router.push('/categories')} />}

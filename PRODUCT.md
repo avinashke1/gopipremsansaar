@@ -37,7 +37,7 @@ A new brand, not a marketplace. It wins on trust and calm: honest pricing breakd
 ## Brand Commitments
 
 - Name: **Ojasvya Care** (owner-supplied). Logo not yet supplied.
-- Visual direction pinned by the brief: contemporary Indian wellness; botanical green, warm ivory/cream, muted gold, earthy neutrals; elegant type, polished cards, subtle motion; calm, trustworthy, premium. Not a dated pharmacy look.
+- Visual direction: modern Indian, attractive and engaging (owner, 2026-12-01: the brief's botanical green / cream / muted gold looked boring). Owner chose the Pichwai lotus-pond world: night indigo, rani pink, marigold, lotus-leaf green. Still trustworthy and premium; not a dated pharmacy look.
 
 ## Evidence on Hand
 

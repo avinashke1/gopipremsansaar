@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { FlatList, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BlockBorder, BrandMark, PrintField } from '@/components/Motif';
+import { LotusBorder, BrandMark, PondField } from '@/components/Motif';
 import { Packshot } from '@/components/Packshot';
 import { PinSheet } from '@/components/Pin';
 import { PACK_GROUND, ProductCard } from '@/components/ProductCard';
@@ -43,21 +43,21 @@ export default function Home() {
   const offerW = width - S.lg * 2;
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.cotton }} contentContainerStyle={{ paddingBottom: S.xxl }}>
-      <View style={{ backgroundColor: C.leaf, paddingTop: insets.top + S.sm }}>
+    <ScrollView style={{ flex: 1, backgroundColor: C.ground }} contentContainerStyle={{ paddingBottom: S.xxl }}>
+      <View style={{ backgroundColor: C.night, paddingTop: insets.top + S.sm }}>
         <View style={{ paddingHorizontal: S.lg, gap: S.md, paddingBottom: S.lg }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm, minHeight: 48 }}>
-            <BrandMark size={36} ground={C.leafMid} />
-            <Txt v="headline" style={{ color: C.onLeaf, flex: 1 }}>
+            <BrandMark size={36} ground={C.nightMid} />
+            <Txt v="headline" style={{ color: C.onNight, flex: 1 }}>
               {STORE.name}
             </Txt>
           </View>
           <Pressable onPress={() => setPinOpen(true)} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 32 }}>
-            <Icon name="map-marker-outline" size={18} color={C.goldTint} />
-            <Txt v="label" style={{ color: C.onLeaf }}>
+            <Icon name="map-marker-outline" size={18} color={C.marigoldTint} />
+            <Txt v="label" style={{ color: C.onNight }}>
               {pin ? `Deliver to ${pin}` : 'Set your delivery PIN code'}
             </Txt>
-            <Icon name="chevron-down" size={18} color={C.onLeafSoft} />
+            <Icon name="chevron-down" size={18} color={C.onNightSoft} />
           </Pressable>
           <Pressable
             onPress={() => router.push('/search')}
@@ -70,7 +70,7 @@ export default function Home() {
             </Txt>
           </Pressable>
         </View>
-        <BlockBorder color={C.gold} cut={C.leaf} height={16} />
+        <LotusBorder color={C.zari} cut={C.night} height={16} />
         <View style={{ height: 4 }} />
       </View>
 
@@ -87,7 +87,7 @@ export default function Home() {
           const d = DYES[item.dye];
           return (
             <Pressable onPress={() => router.push(item.to as '/search')} accessibilityRole="link" style={{ width: offerW, height: 176, borderRadius: R.lg, backgroundColor: d.tint, overflow: 'hidden', flexDirection: 'row' }}>
-              <PrintField color={d.ink} gap={48} />
+              <PondField color={d.ink} gap={48} />
               <View style={{ flex: 1.25, padding: S.lg, justifyContent: 'space-between', backgroundColor: d.tint }}>
                 <View style={{ gap: 4 }}>
                   <Txt v="title" style={{ color: d.deep, fontSize: 20 }}>
@@ -117,7 +117,7 @@ export default function Home() {
       />
       <View style={{ flexDirection: 'row', gap: 6, alignSelf: 'center', marginTop: S.md }}>
         {OFFERS.map((_, k) => (
-          <View key={k} style={{ height: 6, width: k === slide ? 20 : 6, borderRadius: 3, backgroundColor: k === slide ? C.leaf : C.line }} />
+          <View key={k} style={{ height: 6, width: k === slide ? 20 : 6, borderRadius: 3, backgroundColor: k === slide ? C.rani : C.line }} />
         ))}
       </View>
 
@@ -133,7 +133,7 @@ export default function Home() {
               return (
                 <Pressable key={c.id} onPress={() => router.push(`/category/${c.id}`)} accessibilityRole="link" style={{ width: 84, gap: 6 }}>
                   <View style={{ width: 84, height: 84, borderRadius: R.lg, backgroundColor: d.tint, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' }}>
-                    <PrintField color={d.ink} gap={36} />
+                    <PondField color={d.ink} gap={36} />
                     <Packshot form={c.form} dye={c.dye} size={58} />
                   </View>
                   <Txt v="labelSm" numberOfLines={2} style={{ color: C.ink, textAlign: 'center' }}>
@@ -147,14 +147,14 @@ export default function Home() {
 
       <Rail title="Bestsellers" data={best.data} loading={best.isLoading} cardW={cardW} />
 
-      <View style={{ marginTop: S.xl, backgroundColor: C.leaf }}>
-        <BlockBorder color={C.gold} cut={C.leaf} height={14} />
+      <View style={{ marginTop: S.xl, backgroundColor: C.night }}>
+        <LotusBorder color={C.zari} cut={C.night} height={14} />
         <View style={{ padding: S.lg, gap: S.md }}>
           <View>
-            <Txt v="headline" style={{ color: C.onLeaf }}>
+            <Txt v="headline" style={{ color: C.onNight }}>
               A daily ritual
             </Txt>
-            <Txt v="bodySm" style={{ color: C.onLeafSoft }}>
+            <Txt v="bodySm" style={{ color: C.onNightSoft }}>
               One product for each part of the day, from our team’s picks.
             </Txt>
           </View>
@@ -172,7 +172,7 @@ export default function Home() {
                     <Packshot form={p.form} dye={categoryById(p.categoryId)?.dye ?? 'leaf'} size={44} />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Txt v="labelSm" style={{ color: C.goldInk }}>
+                    <Txt v="labelSm" style={{ color: C.marigoldInk }}>
                       {when}
                     </Txt>
                     <Txt v="label" numberOfLines={2} style={{ fontSize: 13, lineHeight: 17 }}>
@@ -184,7 +184,7 @@ export default function Home() {
             })}
           </View>
         </View>
-        <BlockBorder color={C.gold} cut={C.leaf} height={14} />
+        <LotusBorder color={C.zari} cut={C.night} height={14} />
       </View>
 
       <Rail title="New arrivals" data={fresh.data} loading={fresh.isLoading} cardW={cardW} />
@@ -198,7 +198,7 @@ export default function Home() {
       </View>
 
       <View style={{ marginTop: S.xxl, paddingHorizontal: S.lg, gap: S.sm }}>
-        <BlockBorder color={C.line} cut={C.cotton} height={14} />
+        <LotusBorder color={C.line} cut={C.ground} height={14} />
         <Txt v="bodySm" style={{ textAlign: 'center', color: C.inkMute }}>
           Demo catalogue: products, prices and ratings are sample data, not real medicines. Nothing here is medical advice.
         </Txt>

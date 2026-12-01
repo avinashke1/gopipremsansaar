@@ -29,7 +29,7 @@ export default function Login() {
       <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" error={passErr} />
       <Link href="/forgot-password" asChild>
         <Pressable style={{ alignSelf: 'flex-end', minHeight: 48, justifyContent: 'center' }} accessibilityRole="link">
-          <Txt v="label" style={{ color: C.leafMid }}>
+          <Txt v="label" style={{ color: C.raniDeep }}>
             Forgot password?
           </Txt>
         </Pressable>

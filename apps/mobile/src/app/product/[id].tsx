@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { FlatList, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BlockBorder, Motif, PrintField } from '@/components/Motif';
+import { LotusBorder, Motif, PondField } from '@/components/Motif';
 import { Packshot } from '@/components/Packshot';
 import { DeliveryEstimate } from '@/components/Pin';
 import { PACK_GROUND, ProductCard, QtyStepper, WishHeart } from '@/components/ProductCard';
@@ -38,8 +38,8 @@ export default function ProductScreen() {
   }, [p, viewed]);
 
   const cartAction = <IconButton name="shopping-outline" label="Cart" badge={count} onPress={() => router.push('/cart')} />;
-  if (isLoading) return (<View style={{ flex: 1, backgroundColor: C.cotton }}><AppBar right={cartAction} /><Loading /></View>);
-  if (!p) return (<View style={{ flex: 1, backgroundColor: C.cotton }}><AppBar /><EmptyState title="Product not found" body="It may have been removed from the catalogue." /></View>);
+  if (isLoading) return (<View style={{ flex: 1, backgroundColor: C.ground }}><AppBar right={cartAction} /><Loading /></View>);
+  if (!p) return (<View style={{ flex: 1, backgroundColor: C.ground }}><AppBar /><EmptyState title="Product not found" body="It may have been removed from the catalogue." /></View>);
 
   const cat = categoryById(p.categoryId);
   const d = DYES[cat?.dye ?? 'leaf'];
@@ -53,7 +53,7 @@ export default function ProductScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: C.cotton }}>
+    <View style={{ flex: 1, backgroundColor: C.ground }}>
       <AppBar right={<><WishHeart id={p.id} />{cartAction}</>} />
       <ScrollView contentContainerStyle={{ paddingBottom: 120 + insets.bottom }}>
         <FlatList
@@ -65,24 +65,24 @@ export default function ProductScreen() {
           onMomentumScrollEnd={(e) => setSlide(Math.round(e.nativeEvent.contentOffset.x / width))}
           renderItem={({ item }) => (
             <View style={{ width, height: width * 0.86, backgroundColor: item === 'pack' ? PACK_GROUND : d.tint, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-              {item !== 'pack' && <PrintField color={d.ink} gap={56} />}
+              {item !== 'pack' && <PondField color={d.ink} gap={56} />}
               {item === 'ingredients' ? (
                 <View style={{ backgroundColor: C.card, borderRadius: R.lg, padding: S.xl, width: width * 0.72, gap: S.md, alignItems: 'center' }}>
-                  <Motif kind="sprig" size={56} color={d.ink} />
+                  <Motif kind="bud" size={56} color={d.ink} />
                   <Txt v="title">Key ingredients</Txt>
                   <Txt v="body" style={{ textAlign: 'center', color: C.inkSoft }}>
                     {p.ingredients.join(' · ')}
                   </Txt>
                 </View>
               ) : (
-                <Packshot form={p.form} dye={cat?.dye ?? 'leaf'} size={width * 0.5} motif={item === 'dye' ? 'rosette' : 'buti'} />
+                <Packshot form={p.form} dye={cat?.dye ?? 'leaf'} size={width * 0.5} motif={item === 'dye' ? 'pad' : 'lotus'} />
               )}
             </View>
           )}
         />
         <View style={{ flexDirection: 'row', gap: 6, alignSelf: 'center', marginTop: S.md }} accessibilityLabel={`Image ${slide + 1} of ${slides.length}`}>
           {slides.map((s, k) => (
-            <View key={s} style={{ height: 6, width: k === slide ? 20 : 6, borderRadius: 3, backgroundColor: k === slide ? C.leaf : C.line }} />
+            <View key={s} style={{ height: 6, width: k === slide ? 20 : 6, borderRadius: 3, backgroundColor: k === slide ? C.rani : C.line }} />
           ))}
         </View>
 
@@ -98,9 +98,9 @@ export default function ProductScreen() {
             <Txt v="bodySm">
               {p.brand} · {p.pack}
             </Txt>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: C.goldTint, borderRadius: 4, paddingHorizontal: 6 }}>
-              <Icon name="star" size={14} color={C.goldInk} />
-              <Txt v="labelSm" style={{ color: C.goldInk }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: C.marigoldTint, borderRadius: 4, paddingHorizontal: 6 }}>
+              <Icon name="star" size={14} color={C.marigoldInk} />
+              <Txt v="labelSm" style={{ color: C.marigoldInk }}>
                 {p.rating.toFixed(1)} · {p.ratingCount} sample ratings
               </Txt>
             </View>
@@ -113,7 +113,7 @@ export default function ProductScreen() {
             </Txt>
           </View>
 
-          <Txt v="label" style={{ color: out ? C.madder : p.stock <= 3 ? C.goldInk : C.leafMid }}>
+          <Txt v="label" style={{ color: out ? C.sindoor : p.stock <= 3 ? C.marigoldInk : C.lotus }}>
             {out ? 'Out of stock' : p.stock <= 3 ? `Only ${p.stock} left in stock` : 'In stock'}
           </Txt>
 
@@ -139,7 +139,7 @@ export default function ProductScreen() {
           <DeliveryEstimate itemTotal={p.price * qty} />
         </View>
 
-        <BlockBorder color={C.line} cut={C.cotton} height={14} style={{ marginHorizontal: S.lg }} />
+        <LotusBorder color={C.line} cut={C.ground} height={14} style={{ marginHorizontal: S.lg }} />
 
         <View style={{ padding: S.lg, gap: S.lg }}>
           <Block title="About this product">{p.shortDescription} Full description, approved usage and claims will be supplied by the brand after regulatory review.</Block>
@@ -189,7 +189,7 @@ export default function ProductScreen() {
             Added to cart
           </Txt>
           <Pressable onPress={() => router.push('/cart')} style={{ minHeight: 48, paddingHorizontal: S.lg, justifyContent: 'center' }} accessibilityRole="button">
-            <Txt v="label" style={{ color: C.goldTint }}>
+            <Txt v="label" style={{ color: C.marigoldTint }}>
               View cart
             </Txt>
           </Pressable>

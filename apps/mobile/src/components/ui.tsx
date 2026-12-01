@@ -1,5 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import type { ComponentProps, ReactNode } from 'react';
 import { ActivityIndicator, Pressable, Text, TextInput, View, type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { rupees } from '@/lib/pricing';
 import { C, F, R, S, T } from '@/theme';
 
-import { BlockBorder, Motif, type MotifKind } from './Motif';
+import { LotusBorder, Motif, type MotifKind } from './Motif';
 
 export type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
 export const Icon = ({ name, size = 22, color = C.ink }: { name: IconName; size?: number; color?: string }) => (
@@ -20,11 +21,11 @@ export function Txt({ v = 'body', style, ...p }: TextProps & { v?: keyof typeof 
 
 type BtnKind = 'filled' | 'tonal' | 'outlined' | 'text' | 'gold';
 const BTN: Record<BtnKind, { bg: string; fg: string; border?: string }> = {
-  filled: { bg: C.leaf, fg: C.onLeaf },
-  gold: { bg: C.gold, fg: '#FFFDF7' },
-  tonal: { bg: C.leafTint, fg: C.leaf },
-  outlined: { bg: 'transparent', fg: C.leaf, border: C.leaf },
-  text: { bg: 'transparent', fg: C.leaf },
+  filled: { bg: C.rani, fg: C.onRani },
+  gold: { bg: C.marigold, fg: C.ink },
+  tonal: { bg: C.raniTint, fg: C.rani },
+  outlined: { bg: 'transparent', fg: C.rani, border: C.rani },
+  text: { bg: 'transparent', fg: C.rani },
 };
 
 export function Button({ title, kind = 'filled', icon, loading, disabled, style, ...p }: PressableProps & { title: string; kind?: BtnKind; icon?: IconName; loading?: boolean; style?: StyleProp<ViewStyle> }) {
@@ -40,7 +41,7 @@ export function Button({ title, kind = 'filled', icon, loading, disabled, style,
         {
           minHeight: 48,
           paddingHorizontal: S.lg,
-          borderRadius: R.md,
+          borderRadius: R.pill,
           backgroundColor: off && kind !== 'text' && kind !== 'outlined' ? C.sunk : k.bg,
           borderWidth: k.border ? 1.5 : 0,
           borderColor: off ? C.line : k.border,
@@ -72,7 +73,7 @@ export function IconButton({ name, onPress, color = C.ink, label, badge, size = 
 }
 
 export const Badge = ({ n, style }: { n: number; style?: ViewStyle }) => (
-  <View style={[{ minWidth: 18, height: 18, borderRadius: 9, backgroundColor: C.madder, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }, style]}>
+  <View style={[{ minWidth: 18, height: 18, borderRadius: 9, backgroundColor: C.rani, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }, style]}>
     <Text style={{ color: '#fff', fontFamily: F.bold, fontSize: 11, lineHeight: 14 }} maxFontSizeMultiplier={1.2}>
       {n > 99 ? '99+' : n}
     </Text>
@@ -88,16 +89,16 @@ export function Chip({ label, selected, onPress, icon }: { label: string; select
       style={{
         height: 36,
         paddingHorizontal: S.md,
-        borderRadius: R.sm,
+        borderRadius: R.pill,
         borderWidth: 1,
-        borderColor: selected ? C.leaf : C.line,
-        backgroundColor: selected ? C.leafTint : C.card,
+        borderColor: selected ? C.rani : C.line,
+        backgroundColor: selected ? C.raniTint : C.card,
         flexDirection: 'row',
         alignItems: 'center',
         gap: 6,
       }}>
-      {selected ? <Icon name="check" size={16} color={C.leaf} /> : icon ? <Icon name={icon} size={16} color={C.inkSoft} /> : null}
-      <Txt v="labelSm" style={{ color: selected ? C.leaf : C.inkSoft, fontSize: 13 }}>
+      {selected ? <Icon name="check" size={16} color={C.rani} /> : icon ? <Icon name={icon} size={16} color={C.inkSoft} /> : null}
+      <Txt v="labelSm" style={{ color: selected ? C.rani : C.inkSoft, fontSize: 13 }}>
         {label}
       </Txt>
     </Pressable>
@@ -108,7 +109,8 @@ export function Chip({ label, selected, onPress, icon }: { label: string; select
 export function AppBar({ title, right, back = true }: { title?: string; right?: ReactNode; back?: boolean }) {
   const insets = useSafeAreaInsets();
   return (
-    <View style={{ paddingTop: insets.top, backgroundColor: C.cotton }}>
+    <View style={{ paddingTop: insets.top, backgroundColor: C.ground }}>
+      <StatusBar style="dark" />
       <View style={{ height: 56, flexDirection: 'row', alignItems: 'center', paddingHorizontal: S.xs }}>
         {back ? <IconButton name="arrow-left" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} /> : <View style={{ width: S.md }} />}
         <Txt v="title" numberOfLines={1} style={{ flex: 1, marginLeft: S.xs }}>
@@ -124,17 +126,17 @@ export function AppBar({ title, right, back = true }: { title?: string; right?: 
 export function TabHeader({ title, right, children }: { title: string; right?: ReactNode; children?: ReactNode }) {
   const insets = useSafeAreaInsets();
   return (
-    <View style={{ backgroundColor: C.leaf }}>
+    <View style={{ backgroundColor: C.night }}>
       <View style={{ paddingTop: insets.top + S.sm, paddingHorizontal: S.lg, paddingBottom: S.md }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 48 }}>
-          <Txt v="headline" style={{ color: C.onLeaf, flex: 1 }}>
+          <Txt v="headline" style={{ color: C.onNight, flex: 1 }}>
             {title}
           </Txt>
           {right}
         </View>
         {children}
       </View>
-      <BlockBorder color={C.gold} cut={C.leaf} height={16} />
+      <LotusBorder color={C.zari} cut={C.night} height={16} />
       <View style={{ height: 4 }} />
     </View>
   );
@@ -153,7 +155,7 @@ export function Price({ price, mrp, size = 'md' }: { price: number; mrp: number;
           <Txt v="bodySm" style={{ textDecorationLine: 'line-through', color: C.inkMute, fontVariant: ['tabular-nums'] }} accessibilityLabel={`MRP ${rupees(mrp)}`}>
             {rupees(mrp)}
           </Txt>
-          <Txt v="labelSm" style={{ color: C.madder }}>
+          <Txt v="labelSm" style={{ color: C.lotus }}>
             {off}% off
           </Txt>
         </>
@@ -170,18 +172,18 @@ export function Field({ label, error, hint, ...p }: ComponentProps<typeof TextIn
       </Txt>
       <TextInput
         placeholderTextColor={C.inkMute}
-        cursorColor={C.leaf}
-        selectionColor={C.leafMid}
+        cursorColor={C.rani}
+        selectionColor={C.petal}
         maxFontSizeMultiplier={1.4}
         {...p}
         style={[
           T.body,
-          { minHeight: 50, borderWidth: 1.5, borderColor: error ? C.madder : C.line, borderRadius: R.md, backgroundColor: C.card, paddingHorizontal: S.md, paddingVertical: 10 },
+          { minHeight: 50, borderWidth: 1.5, borderColor: error ? C.sindoor : C.line, borderRadius: R.md, backgroundColor: C.card, paddingHorizontal: S.md, paddingVertical: 10 },
           p.style,
         ]}
       />
       {error ? (
-        <Txt v="bodySm" style={{ color: C.madder }}>
+        <Txt v="bodySm" style={{ color: C.sindoor }}>
           {error}
         </Txt>
       ) : hint ? (
@@ -193,8 +195,8 @@ export function Field({ label, error, hint, ...p }: ComponentProps<typeof TextIn
 
 export function DemoTag({ text = 'DEMO', style }: { text?: string; style?: ViewStyle }) {
   return (
-    <View style={[{ alignSelf: 'flex-start', borderRadius: 4, borderWidth: 1, borderColor: C.indigo, paddingHorizontal: 6, paddingVertical: 1 }, style]}>
-      <Text style={{ fontFamily: F.bold, fontSize: 10, lineHeight: 14, letterSpacing: 0.6, color: C.indigo }} maxFontSizeMultiplier={1.2}>
+    <View style={[{ alignSelf: 'flex-start', borderRadius: 4, borderWidth: 1, borderColor: C.peacock, paddingHorizontal: 6, paddingVertical: 1 }, style]}>
+      <Text style={{ fontFamily: F.bold, fontSize: 10, lineHeight: 14, letterSpacing: 0.6, color: C.peacock }} maxFontSizeMultiplier={1.2}>
         {text}
       </Text>
     </View>
@@ -202,7 +204,7 @@ export function DemoTag({ text = 'DEMO', style }: { text?: string; style?: ViewS
 }
 
 export function Notice({ tone = 'indigo', icon = 'information-outline', title, children }: { tone?: 'indigo' | 'madder' | 'gold' | 'leaf'; icon?: IconName; title?: string; children: ReactNode }) {
-  const map = { indigo: [C.indigoTint, C.indigo], madder: [C.madderTint, C.madder], gold: [C.goldTint, C.goldInk], leaf: [C.leafTint, C.leaf] } as const;
+  const map = { indigo: [C.peacockTint, C.peacock], madder: [C.sindoorTint, C.sindoor], gold: [C.marigoldTint, C.marigoldInk], leaf: [C.raniTint, C.rani] } as const;
   const [bg, fg] = map[tone];
   return (
     <View style={{ flexDirection: 'row', gap: S.md, backgroundColor: bg, borderRadius: R.md, padding: S.md }}>
@@ -221,10 +223,10 @@ export function Notice({ tone = 'indigo', icon = 'information-outline', title, c
   );
 }
 
-export function EmptyState({ motif = 'buti', title, body, action }: { motif?: MotifKind; title: string; body: string; action?: ReactNode }) {
+export function EmptyState({ motif = 'lotus', title, body, action }: { motif?: MotifKind; title: string; body: string; action?: ReactNode }) {
   return (
     <View style={{ alignItems: 'center', paddingHorizontal: S.xxl, paddingVertical: 56, gap: S.md }}>
-      <Motif kind={motif} size={72} color={C.gold} cut={C.cotton} />
+      <Motif kind={motif} size={76} color={C.rani} cut={C.ground} />
       <Txt v="title" style={{ textAlign: 'center' }}>
         {title}
       </Txt>
@@ -238,7 +240,7 @@ export function EmptyState({ motif = 'buti', title, body, action }: { motif?: Mo
 
 export const Loading = () => (
   <View style={{ padding: 48, alignItems: 'center' }}>
-    <ActivityIndicator color={C.leaf} size="large" />
+    <ActivityIndicator color={C.rani} size="large" />
   </View>
 );
 
@@ -248,7 +250,7 @@ export function SectionTitle({ title, action, onAction }: { title: string; actio
       <Txt v="title">{title}</Txt>
       {action && (
         <Pressable onPress={onAction} hitSlop={12} accessibilityRole="link" style={{ minHeight: 48, justifyContent: 'center' }}>
-          <Txt v="label" style={{ color: C.leafMid }}>
+          <Txt v="label" style={{ color: C.raniDeep }}>
             {action}
           </Txt>
         </Pressable>

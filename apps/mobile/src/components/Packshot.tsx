@@ -12,7 +12,7 @@ const KRAFT = '#C9A776';
 const KRAFT_DEEP = '#A9875A';
 const WHITE = '#FAF6EE';
 
-export function Packshot({ form, dye, size = 120, motif = 'buti' }: { form: Form; dye: Dye; size?: number; motif?: MotifKind }) {
+export function Packshot({ form, dye, size = 120, motif = 'lotus' }: { form: Form; dye: Dye; size?: number; motif?: MotifKind }) {
   const d = DYES[dye];
   return (
     <Svg width={size} height={size * 1.2} viewBox="0 0 100 120">

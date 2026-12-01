@@ -47,7 +47,7 @@ export default function Checkout() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: C.cotton }}>
+    <View style={{ flex: 1, backgroundColor: C.ground }}>
       <AppBar title="Checkout" />
       <ScrollView contentContainerStyle={{ padding: S.lg, gap: S.lg, paddingBottom: 120 + insets.bottom }}>
         <Step n={1} title="Deliver to">
@@ -64,7 +64,7 @@ export default function Checkout() {
                   <Txt v="bodySm">{a.phone}</Txt>
                 </Radio>
               ))}
-              <Txt v="bodySm" style={{ color: C.leafMid }}>
+              <Txt v="bodySm" style={{ color: C.raniDeep }}>
                 Estimated delivery {etaText(address.pin)} · mock estimate
               </Txt>
             </View>
@@ -128,8 +128,8 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
   return (
     <View style={{ gap: S.md }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm }}>
-        <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: C.leaf, alignItems: 'center', justifyContent: 'center' }}>
-          <Txt v="labelSm" style={{ color: C.onLeaf }}>
+        <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: C.rani, alignItems: 'center', justifyContent: 'center' }}>
+          <Txt v="labelSm" style={{ color: C.onRani }}>
             {n}
           </Txt>
         </View>
@@ -143,7 +143,7 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
 function Radio({ on, onPress, children }: { on: boolean; onPress: () => void; children: React.ReactNode }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="radio" accessibilityState={{ checked: on }} style={{ flexDirection: 'row', gap: S.md, minHeight: 48 }}>
-      <Icon name={on ? 'radiobox-marked' : 'radiobox-blank'} color={on ? C.leaf : C.inkMute} />
+      <Icon name={on ? 'radiobox-marked' : 'radiobox-blank'} color={on ? C.rani : C.inkMute} />
       <View style={{ flex: 1, gap: 2 }}>{children}</View>
     </Pressable>
   );
@@ -153,7 +153,7 @@ function PayOption({ on, onPress, icon, title, body }: { on: boolean; onPress: (
   return (
     <Radio on={on} onPress={onPress}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm }}>
-        <Icon name={icon} size={18} color={C.indigo} />
+        <Icon name={icon} size={18} color={C.peacock} />
         <Txt v="label">{title}</Txt>
       </View>
       <Txt v="bodySm">{body}</Txt>

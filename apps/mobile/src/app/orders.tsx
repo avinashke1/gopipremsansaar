@@ -11,13 +11,13 @@ export default function Orders() {
   const insets = useSafeAreaInsets();
   const orders = useApp((s) => s.orders);
   return (
-    <View style={{ flex: 1, backgroundColor: C.cotton }}>
+    <View style={{ flex: 1, backgroundColor: C.ground }}>
       <AppBar title="My orders" />
       <FlatList
         data={orders}
         keyExtractor={(o) => o.id}
         contentContainerStyle={{ padding: S.lg, gap: S.md, paddingBottom: insets.bottom + S.lg }}
-        ListEmptyComponent={<EmptyState motif="sprig" title="No orders yet" body="When you place an order it will appear here with live tracking." action={<Button title="Start shopping" kind="tonal" onPress={() => router.replace('/home')} />} />}
+        ListEmptyComponent={<EmptyState motif="bud" title="No orders yet" body="When you place an order it will appear here with live tracking." action={<Button title="Start shopping" kind="tonal" onPress={() => router.replace('/home')} />} />}
         renderItem={({ item: o }) => {
           const st = mockStage(o);
           const delivered = st === TRACKING_STAGES.length - 1;
@@ -32,8 +32,8 @@ export default function Orders() {
                 {new Date(o.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} · {o.lines.reduce((a, l) => a + l.qty, 0)} items · {rupees(o.total)}
               </Txt>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
-                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: delivered ? C.leafMid : C.gold }} />
-                <Txt v="label" style={{ color: delivered ? C.leafMid : C.goldInk }}>
+                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: delivered ? C.lotus : C.marigold }} />
+                <Txt v="label" style={{ color: delivered ? C.lotus : C.marigoldInk }}>
                   {TRACKING_STAGES[st]}
                 </Txt>
               </View>

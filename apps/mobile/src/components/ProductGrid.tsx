@@ -66,7 +66,7 @@ export function ProductGrid({ query, header }: { query: ProductQuery; header?: R
           <Loading />
         ) : (
           <EmptyState
-            motif="sprig"
+            motif="bud"
             title="Nothing matches yet"
             body={filtered ? 'Try removing a filter or widening the price range.' : 'Try another word, a herb name or a range.'}
             action={
@@ -85,7 +85,7 @@ export function ProductGrid({ query, header }: { query: ProductQuery; header?: R
         )
       }
       renderItem={({ item }) => <ProductCard product={item} width={w} />}
-      style={{ backgroundColor: C.cotton }}
+      style={{ backgroundColor: C.ground }}
     />
   );
 }

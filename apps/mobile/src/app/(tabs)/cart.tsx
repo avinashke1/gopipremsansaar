@@ -26,7 +26,7 @@ export default function Cart() {
 
   if (!lines.length)
     return (
-      <View style={{ flex: 1, backgroundColor: C.cotton }}>
+      <View style={{ flex: 1, backgroundColor: C.ground }}>
         <TabHeader title="Cart" />
         <EmptyState title="Your cart is empty" body="Add something from a range you like, it will wait here." action={<Button title="Start shopping" kind="tonal" onPress={() => router.push('/home')} />} />
       </View>
@@ -34,19 +34,19 @@ export default function Cart() {
 
   const progress = Math.min(1, q.itemTotal / STORE.shipping.freeAbove);
   return (
-    <View style={{ flex: 1, backgroundColor: C.cotton }}>
+    <View style={{ flex: 1, backgroundColor: C.ground }}>
       <TabHeader title="Cart">
-        <Txt v="bodySm" style={{ color: C.onLeafSoft }}>
+        <Txt v="bodySm" style={{ color: C.onNightSoft }}>
           {n} {n === 1 ? 'item' : 'items'}
         </Txt>
       </TabHeader>
       <ScrollView contentContainerStyle={{ padding: S.lg, gap: S.md, paddingBottom: 120 }}>
-        <View style={{ backgroundColor: C.goldTint, borderRadius: R.md, padding: S.md, gap: S.sm }}>
-          <Txt v="label" style={{ color: C.goldInk }}>
+        <View style={{ backgroundColor: C.marigoldTint, borderRadius: R.md, padding: S.md, gap: S.sm }}>
+          <Txt v="label" style={{ color: C.marigoldInk }}>
             {q.toFreeShipping > 0 ? `Add ${rupees(q.toFreeShipping)} more for free delivery` : 'You have free delivery on this order'}
           </Txt>
           <View style={{ height: 6, borderRadius: 3, backgroundColor: '#E6D3A3' }} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(progress * 100) }}>
-            <View style={{ height: 6, borderRadius: 3, width: `${progress * 100}%`, backgroundColor: C.gold }} />
+            <View style={{ height: 6, borderRadius: 3, width: `${progress * 100}%`, backgroundColor: C.marigold }} />
           </View>
         </View>
 
@@ -64,7 +64,7 @@ export default function Cart() {
                 <Txt v="bodySm">{p.pack}</Txt>
                 <Price price={p.price} mrp={p.mrp} />
                 {short && (
-                  <Txt v="bodySm" style={{ color: C.madder }}>
+                  <Txt v="bodySm" style={{ color: C.sindoor }}>
                     {p.stock ? `Only ${p.stock} available. Reduce quantity to continue.` : 'Out of stock. Remove to continue.'}
                   </Txt>
                 )}

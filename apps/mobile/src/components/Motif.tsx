@@ -1,59 +1,63 @@
-// Carved-block motifs, drawn as the block would print them: solid ink, no outlines.
+// Pichwai lotus-pond motifs, painted flat with a fine vein line in the `cut` colour.
 import { useId } from 'react';
 import { View, type ViewStyle } from 'react-native';
-import Svg, { Circle, Defs, G, Line, Path, Pattern, Rect} from 'react-native-svg';
+import Svg, { Circle, Defs, G, Line, Path, Pattern, Rect } from 'react-native-svg';
 
 import { C } from '@/theme';
 
-export type MotifKind = 'buti' | 'sprig' | 'rosette';
+export type MotifKind = 'lotus' | 'bud' | 'pad';
 
-const PETAL = 'M20 17 C16.5 13 16.5 7 20 3.5 C23.5 7 23.5 13 20 17 Z';
-const SPRIG = [
-  'M20 30 C13 30 8 25 7 19 C13 19 18 23 20 30 Z',
-  'M20 30 C27 30 32 25 33 19 C27 19 22 23 20 30 Z',
-  'M20 20 C14 20 10 16 9 11 C14 11 18 14 20 20 Z',
-  'M20 20 C26 20 30 16 31 11 C26 11 22 14 20 20 Z',
-  'M20 9.5 C17 7.5 17 3.5 20 1 C23 3.5 23 7.5 20 9.5 Z',
+// Wide cupped petals on a crescent bowl, so it reads as a lotus (never a leaf) even at 10px.
+const PETAL = 'M20 31 C12 25 13 13 20 7 C27 13 28 25 20 31 Z';
+// [rotation about the petal base, scale, opacity]: back pair, middle pair, front.
+const PETALS: [number, number, number][] = [
+  [-56, 0.7, 0.6],
+  [56, 0.7, 0.6],
+  [-34, 0.86, 1],
+  [34, 0.86, 1],
+  [0, 1, 1],
 ];
+const SEPAL_L = 'M20 23 C17 22.5 15 20 14.5 16.5 C17 18 19 20 20 23 Z';
+const SEPAL_R = 'M20 23 C23 22.5 25 20 25.5 16.5 C23 18 21 20 20 23 Z';
 
 /** Motif in a 40x40 box, centred at (x, y), scaled by s. For use inside an <Svg>. */
-export function MotifG({ kind, color, cut = C.cotton, x = 20, y = 20, s = 1 }: { kind: MotifKind; color: string; cut?: string; x?: number; y?: number; s?: number }) {
+export function MotifG({ kind, color, cut = C.ground, x = 20, y = 20, s = 1 }: { kind: MotifKind; color: string; cut?: string; x?: number; y?: number; s?: number }) {
   return (
     <G transform={`translate(${x - 20 * s} ${y - 20 * s}) scale(${s})`}>
-      {kind === 'buti' && (
+      {kind === 'lotus' && (
         <>
-          {[0, 90, 180, 270].map((r) => (
-            <Path key={r} d={PETAL} fill={color} transform={`rotate(${r} 20 20)`} />
+          {PETALS.map(([r, k, o]) => (
+            <G key={r} transform={`rotate(${r} 20 31) translate(20 31) scale(${k}) translate(-20 -31)`} opacity={o}>
+              <Path d={PETAL} fill={color} stroke={cut} strokeWidth={1.1} />
+              <Line x1={20} y1={28} x2={20} y2={13} stroke={cut} strokeWidth={0.9} strokeLinecap="round" />
+            </G>
           ))}
-          {[45, 135, 225, 315].map((r) => (
-            <Circle key={r} cx={20 + 11 * Math.cos((r * Math.PI) / 180)} cy={20 + 11 * Math.sin((r * Math.PI) / 180)} r={2} fill={color} />
-          ))}
-          <Circle cx={20} cy={20} r={3.2} fill={color} />
-          <Circle cx={20} cy={20} r={1.3} fill={cut} />
+          <Path d="M10.5 28.5 Q20 38 29.5 28.5 Q20 33.5 10.5 28.5 Z" fill={color} />
         </>
       )}
-      {kind === 'sprig' && (
+      {kind === 'bud' && (
         <>
-          <Path d="M20 37 C20 28 20 18 20 6" stroke={color} strokeWidth={1.8} fill="none" />
-          {SPRIG.map((d) => (
-            <Path key={d} d={d} fill={color} />
-          ))}
+          <Path d="M20 38 C20 32 19 28 20 22" stroke={color} strokeWidth={1.8} fill="none" strokeLinecap="round" />
+          <Path d="M20 23 C15 18 15.5 9 20 3 C24.5 9 25 18 20 23 Z" fill={color} />
+          <Line x1={20} y1={20} x2={20} y2={8} stroke={cut} strokeWidth={0.9} strokeLinecap="round" />
+          <Path d={SEPAL_L} fill={color} />
+          <Path d={SEPAL_R} fill={color} />
         </>
       )}
-      {kind === 'rosette' && (
+      {kind === 'pad' && (
         <>
-          {Array.from({ length: 8 }, (_, i) => (
-            <Circle key={i} cx={20 + 12 * Math.cos((i * Math.PI) / 4)} cy={20 + 12 * Math.sin((i * Math.PI) / 4)} r={3} fill={color} />
+          <Circle cx={20} cy={20} r={15} fill={color} />
+          <Path d="M20 20 L16.5 4.6 L23.5 4.6 Z" fill={cut} />
+          {[60, 105, 150, 195, 240, 285, 330].map((a) => (
+            <Line key={a} x1={20} y1={20} x2={20 + 12 * Math.cos((a * Math.PI) / 180)} y2={20 + 12 * Math.sin((a * Math.PI) / 180)} stroke={cut} strokeWidth={0.9} strokeLinecap="round" />
           ))}
-          <Circle cx={20} cy={20} r={6} fill={color} />
-          <Circle cx={20} cy={20} r={2.4} fill={cut} />
         </>
       )}
     </G>
   );
 }
 
-export function Motif({ kind = 'buti', color = C.leaf, cut, size = 40 }: { kind?: MotifKind; color?: string; cut?: string; size?: number }) {
+export function Motif({ kind = 'lotus', color = C.rani, cut, size = 40 }: { kind?: MotifKind; color?: string; cut?: string; size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 40 40">
       <MotifG kind={kind} color={color} cut={cut} />
@@ -61,37 +65,41 @@ export function Motif({ kind = 'buti', color = C.leaf, cut, size = 40 }: { kind?
   );
 }
 
-/** Kinari: the printed border band of a textile, ruled top and bottom with a repeating buti. */
-export function BlockBorder({ color, cut, height = 18, style }: { color: string; cut: string; height?: number; style?: ViewStyle }) {
-  const id = 'kinari' + useId().replace(/[^a-zA-Z0-9]/g, '');
-  const w = height * 1.6;
-  const s = (height * 0.62) / 40;
+/** Pichwai border: zari hairlines top and bottom with a running row of small lotuses and dots. */
+export function LotusBorder({ color, cut, height = 18, style }: { color: string; cut: string; height?: number; style?: ViewStyle }) {
+  const id = 'border' + useId().replace(/[^a-zA-Z0-9]/g, '');
+  const w = height * 1.7;
+  const s = (height * 0.7) / 40;
   return (
     <View style={[{ height }, style]} pointerEvents="none">
       <Svg width="100%" height={height}>
         <Defs>
           <Pattern id={id} patternUnits="userSpaceOnUse" width={w} height={height}>
-            <MotifG kind="buti" color={color} cut={cut} x={height * 0.5} y={height / 2} s={s} />
-            <Circle cx={height * 1.18} cy={height / 2} r={height * 0.07} fill={color} />
+            <MotifG kind="lotus" color={color} cut={cut} x={height * 0.55} y={height * 0.5} s={s} />
+            <Circle cx={height * 1.3} cy={height * 0.55} r={height * 0.07} fill={color} />
           </Pattern>
         </Defs>
         <Rect x={0} y={0} width="100%" height={height} fill={`url(#${id})`} />
-        <Line x1={0} x2="100%" y1={0.75} y2={0.75} stroke={color} strokeWidth={1.5} />
-        <Line x1={0} x2="100%" y1={height - 0.75} y2={height - 0.75} stroke={color} strokeWidth={1.5} />
+        <Line x1={0} x2="100%" y1={0.5} y2={0.5} stroke={color} strokeWidth={1} />
+        <Line x1={0} x2="100%" y1={height - 0.5} y2={height - 0.5} stroke={color} strokeWidth={1} />
       </Svg>
     </View>
   );
 }
 
-/** Field of scattered motifs at low contrast, the body of a printed cloth. */
-export function PrintField({ color, kind = 'buti', gap = 44 }: { color: string; kind?: MotifKind; gap?: number }) {
-  const id = 'field' + useId().replace(/[^a-zA-Z0-9]/g, '');
+/** A lotus pond: pads in the range's colour, flowers always lotus pink, at low contrast. */
+export function PondField({ color, flower = C.rani, gap = 44 }: { color: string; flower?: string; gap?: number }) {
+  const id = 'pond' + useId().replace(/[^a-zA-Z0-9]/g, '');
   return (
     <Svg width="100%" height="100%" style={{ position: 'absolute' }} pointerEvents="none">
       <Defs>
         <Pattern id={id} patternUnits="userSpaceOnUse" width={gap} height={gap}>
-          <MotifG kind={kind} color={color} cut="transparent" x={gap / 4} y={gap / 4} s={0.42} />
-          <MotifG kind={kind} color={color} cut="transparent" x={(gap * 3) / 4} y={(gap * 3) / 4} s={0.42} />
+          <G opacity={0.35}>
+            <MotifG kind="pad" color={color} cut="transparent" x={gap * 0.25} y={gap * 0.3} s={gap / 110} />
+          </G>
+          <G opacity={0.45}>
+            <MotifG kind="lotus" color={flower} cut="transparent" x={gap * 0.75} y={gap * 0.75} s={gap / 100} />
+          </G>
         </Pattern>
       </Defs>
       <Rect width="100%" height="100%" fill={`url(#${id})`} />
@@ -99,11 +107,12 @@ export function PrintField({ color, kind = 'buti', gap = 44 }: { color: string; 
   );
 }
 
-export function BrandMark({ size = 40, color = C.goldTint, ground = C.leaf }: { size?: number; color?: string; ground?: string }) {
+export function BrandMark({ size = 40, color = C.petal, ground = C.night }: { size?: number; color?: string; ground?: string }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 40 40">
-      <Rect x={0} y={0} width={40} height={40} rx={10} fill={ground} />
-      <MotifG kind="buti" color={color} cut={ground} s={0.78} />
+      <Rect x={0} y={0} width={40} height={40} rx={11} fill={ground} />
+      <MotifG kind="lotus" color={color} cut={ground} y={19} s={0.8} />
+      <Circle cx={20} cy={31.5} r={1.6} fill={C.marigold} />
     </Svg>
   );
 }

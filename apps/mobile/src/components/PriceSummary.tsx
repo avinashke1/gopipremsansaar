@@ -37,7 +37,7 @@ export function PriceSummary({ q }: { q: ReturnType<typeof quote> }) {
     <View style={{ backgroundColor: C.card, borderRadius: R.lg, borderWidth: 1, borderColor: C.line, padding: S.lg, gap: S.sm }}>
       <Txt v="titleSm">Price details</Txt>
       {row('Total MRP', rupees(q.mrpTotal))}
-      {q.discount > 0 && row('Discount on MRP', '−' + rupees(q.discount), { tone: C.leafMid })}
+      {q.discount > 0 && row('Discount on MRP', '−' + rupees(q.discount), { tone: C.lotus })}
       {row('Item total', rupees(q.itemTotal))}
       {row('Taxable value', rupees(q.taxable), { sub: true })}
       {q.zone
@@ -45,7 +45,7 @@ export function PriceSummary({ q }: { q: ReturnType<typeof quote> }) {
           ? row('IGST', rupees(q.igst), { sub: true })
           : [row('CGST', rupees(q.cgst), { sub: true }), row('SGST', rupees(q.sgst), { sub: true })]
         : row('GST (included)', rupees(q.gst), { sub: true })}
-      {row('Delivery', q.zone ? (q.shipping ? rupees(q.shipping) : 'Free') : 'Add PIN code', { tone: q.zone && !q.shipping ? C.leafMid : undefined })}
+      {row('Delivery', q.zone ? (q.shipping ? rupees(q.shipping) : 'Free') : 'Add PIN code', { tone: q.zone && !q.shipping ? C.lotus : undefined })}
       <Divider style={{ marginVertical: S.xs }} />
       {row('To pay', rupees(q.total), { strong: true })}
       <Txt v="bodySm" style={{ color: C.inkMute }}>

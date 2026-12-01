@@ -18,12 +18,12 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: C.leaf,
+        tabBarActiveTintColor: C.rani,
         tabBarInactiveTintColor: C.inkMute,
         tabBarStyle: { backgroundColor: C.card, borderTopColor: C.line, paddingTop: 6, height: 64 + insets.bottom },
         tabBarLabelStyle: { fontFamily: F.semibold, fontSize: 12 },
-        tabBarBadgeStyle: { backgroundColor: C.madder, fontFamily: F.bold, fontSize: 11 },
-        sceneStyle: { backgroundColor: C.cotton },
+        tabBarBadgeStyle: { backgroundColor: C.rani, fontFamily: F.bold, fontSize: 11 },
+        sceneStyle: { backgroundColor: C.ground },
       }}>
       <Tabs.Screen name="home" options={tab('Home', 'home-outline', 'home')} />
       <Tabs.Screen name="categories" options={tab('Categories', 'view-grid-outline', 'view-grid')} />

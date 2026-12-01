@@ -27,7 +27,7 @@ export function PinSheet({ visible, onClose }: { visible: boolean; onClose: () =
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1, justifyContent: 'flex-end' }}>
         <Pressable style={{ flex: 1, backgroundColor: 'rgba(30,27,22,0.45)' }} onPress={onClose} accessibilityLabel="Close" />
-        <View style={{ backgroundColor: C.cotton, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: S.xl, paddingBottom: insets.bottom + S.xl, gap: S.lg }}>
+        <View style={{ backgroundColor: C.ground, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: S.xl, paddingBottom: insets.bottom + S.xl, gap: S.lg }}>
           <View style={{ alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: C.line }} />
           <Txt v="headline">Where should we deliver?</Txt>
           <Field
@@ -64,7 +64,7 @@ export function DeliveryEstimate({ itemTotal }: { itemTotal: number }) {
   return (
     <View style={{ borderWidth: 1, borderColor: C.line, borderRadius: R.md, backgroundColor: C.card }}>
       <Pressable onPress={() => setOpen(true)} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, padding: S.md, minHeight: 56 }}>
-        <Icon name="truck-delivery-outline" color={C.leaf} />
+        <Icon name="truck-delivery-outline" color={C.rani} />
         {pin && zone ? (
           <View style={{ flex: 1 }}>
             <Txt v="label">
@@ -80,7 +80,7 @@ export function DeliveryEstimate({ itemTotal }: { itemTotal: number }) {
             Check delivery to your PIN code
           </Txt>
         )}
-        <Txt v="label" style={{ color: C.leafMid }}>
+        <Txt v="label" style={{ color: C.raniDeep }}>
           {pin ? 'Change' : 'Check'}
         </Txt>
       </Pressable>

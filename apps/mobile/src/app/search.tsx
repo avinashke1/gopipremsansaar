@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -30,11 +31,12 @@ export default function Search() {
   const sugg = typing ? suggestions(text) : [];
 
   return (
-    <View style={{ flex: 1, backgroundColor: C.cotton }}>
-      <View style={{ paddingTop: insets.top, backgroundColor: C.cotton, borderBottomWidth: 1, borderBottomColor: C.line }}>
+    <View style={{ flex: 1, backgroundColor: C.ground }}>
+      <View style={{ paddingTop: insets.top, backgroundColor: C.ground, borderBottomWidth: 1, borderBottomColor: C.line }}>
+        <StatusBar style="dark" />
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: S.xs, paddingBottom: S.sm, gap: S.xs }}>
           <IconButton name="arrow-left" label="Back" onPress={() => router.back()} />
-          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', backgroundColor: C.card, borderRadius: R.md, borderWidth: 1.5, borderColor: C.leaf, paddingLeft: S.md, height: 48 }}>
+          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', backgroundColor: C.card, borderRadius: R.md, borderWidth: 1.5, borderColor: C.rani, paddingLeft: S.md, height: 48 }}>
             <Icon name="magnify" color={C.inkSoft} size={20} />
             <TextInput
               autoFocus={!params.q}
@@ -44,7 +46,7 @@ export default function Search() {
               returnKeyType="search"
               placeholder="Search products, herbs, ranges"
               placeholderTextColor={C.inkMute}
-              cursorColor={C.leaf}
+              cursorColor={C.rani}
               accessibilityLabel="Search"
               maxFontSizeMultiplier={1.4}
               style={[T.body, { flex: 1, paddingHorizontal: S.sm, height: 48 }]}
@@ -63,7 +65,7 @@ export default function Search() {
                 onPress={() => (s.kind === 'product' ? router.push(`/product/${s.id}`) : router.push(`/category/${s.id}`))}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: S.lg, paddingHorizontal: S.lg, minHeight: 52 }}
                 accessibilityRole="link">
-                <Icon name={s.kind === 'product' ? 'leaf' : 'view-grid-outline'} size={20} color={C.leafMid} />
+                <Icon name={s.kind === 'product' ? 'leaf' : 'view-grid-outline'} size={20} color={C.peacock} />
                 <Txt v="body" style={{ flex: 1 }}>
                   {s.label}
                 </Txt>
@@ -72,8 +74,8 @@ export default function Search() {
             </View>
           ))}
           <Pressable onPress={() => run(text)} style={{ flexDirection: 'row', alignItems: 'center', gap: S.lg, paddingHorizontal: S.lg, minHeight: 52 }} accessibilityRole="button">
-            <Icon name="magnify" size={20} color={C.leafMid} />
-            <Txt v="label" style={{ color: C.leafMid }}>
+            <Icon name="magnify" size={20} color={C.peacock} />
+            <Txt v="label" style={{ color: C.raniDeep }}>
               See all results for “{text.trim()}”
             </Txt>
           </Pressable>
@@ -87,7 +89,7 @@ export default function Search() {
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Txt v="titleSm">Recent searches</Txt>
                 <Pressable onPress={clear} hitSlop={12} style={{ minHeight: 48, justifyContent: 'center' }} accessibilityRole="button">
-                  <Txt v="label" style={{ color: C.leafMid }}>
+                  <Txt v="label" style={{ color: C.raniDeep }}>
                     Clear
                   </Txt>
                 </Pressable>

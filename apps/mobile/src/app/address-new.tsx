@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,9 +13,11 @@ const LABELS = ['Home', 'Work', 'Other'];
 
 export default function AddressNew() {
   const insets = useSafeAreaInsets();
+  const { next } = useLocalSearchParams<{ next?: string }>(); // set when arriving from sign-up
   const user = useApp((s) => s.user);
+  const knownPin = useApp((s) => s.pin);
   const save = useApp((s) => s.saveAddress);
-  const [f, setF] = useState({ label: 'Home', name: user?.name ?? '', phone: user?.phone ?? '', line1: '', locality: '', city: '', state: '', pin: '', instructions: '' });
+  const [f, setF] = useState({ label: 'Home', name: user?.name ?? '', phone: user?.phone ?? '', line1: '', locality: '', city: '', state: '', pin: knownPin ?? '', instructions: '' });
   const [tried, setTried] = useState(false);
   const set = (k: keyof typeof f) => (v: string) =>
     setF((o) => ({ ...o, [k]: k === 'pin' ? v.replace(/\D/g, '').slice(0, 6) : k === 'phone' ? v.replace(/\D/g, '').slice(0, 10) : v }));
@@ -35,13 +37,15 @@ export default function AddressNew() {
     setTried(true);
     if (Object.values(errs).some(Boolean)) return;
     save({ id: String(Date.now()), ...f, name: f.name.trim(), instructions: f.instructions.trim() || undefined });
-    router.back();
+    if (next) router.replace(next as '/home');
+    else router.back();
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.cotton }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <AppBar title="New address" />
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.ground }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <AppBar title={next ? 'Your delivery address' : 'New address'} />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: S.lg, gap: S.lg, paddingBottom: insets.bottom + S.xl }}>
+        {next && <Txt v="body" style={{ color: C.inkSoft }}>Save where we should deliver, so checkout is one tap later. You can add more from Profile.</Txt>}
         <View style={{ gap: S.sm }}>
           <Txt v="labelSm" style={{ color: C.inkSoft }}>
             Save as
@@ -67,6 +71,7 @@ export default function AddressNew() {
         </View>
         <Field label="Delivery instructions (optional)" value={f.instructions} onChangeText={set('instructions')} placeholder="Landmark, gate code, preferred time" multiline />
         <Button title="Save address" onPress={submit} />
+        {next && <Button title="Skip for now" kind="text" onPress={() => router.replace(next as '/home')} />}
       </ScrollView>
     </KeyboardAvoidingView>
   );

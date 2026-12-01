@@ -7,7 +7,7 @@
     "icon": "./assets/images/icon.png",
     "scheme": "ojasvyacare",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#F6F0E3",
+    "backgroundColor": "#FBF5F3",
     "ios": {
       "bundleIdentifier": "com.ojasvyacare.app",
       "supportsTablet": false
@@ -16,7 +16,7 @@
       "package": "com.ojasvyacare.app",
       "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#1F4D3A",
+        "backgroundColor": "#152A4E",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
@@ -31,7 +31,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#1F4D3A",
+          "backgroundColor": "#152A4E",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 120
         }

@@ -1,46 +1,51 @@
 import { TextStyle } from 'react-native';
 
-// Hand-block print world: unbleached cotton ground, natural-dye inks.
+// Pichwai lotus pond: night-indigo shell, rani-pink action, marigold offers, lotus-leaf green success.
 export const C = {
-  cotton: '#F6F0E3', // app ground
-  card: '#FCF9F2',
-  sunk: '#EDE4D1',
-  line: '#DDD2BC',
-  ink: '#1E1B16',
-  inkSoft: '#544C40',
-  inkMute: '#6F6555',
+  ground: '#FBF5F3', // petal blush, app ground
+  card: '#FFFFFF',
+  sunk: '#F2E8E5',
+  line: '#E9DCD8',
+  ink: '#1A1B33',
+  inkSoft: '#4B4C66',
+  inkMute: '#6A6B84',
 
-  leaf: '#1F4D3A', // primary dye
-  leafMid: '#3B7154',
-  leafTint: '#DCE7D6',
-  onLeaf: '#FCF9F2',
-  onLeafSoft: '#C9DCCB',
+  night: '#152A4E', // shell: headers, auth, intro
+  nightMid: '#22407A',
+  onNight: '#FFF8F2',
+  onNightSoft: '#C6D0E8',
+  zari: '#D9B45A', // gold hairlines on night
 
-  gold: '#B08429', // harda / turmeric
-  goldTint: '#F2E4C1',
-  goldInk: '#6B4E12',
+  rani: '#C2185B', // every action
+  raniDeep: '#9A0F45', // links, text on rani tint
+  raniTint: '#FCE4EE',
+  onRani: '#FFFFFF',
+  petal: '#F4A6C1', // drawn lotus petals on night
 
-  madder: '#A3392A', // discount, errors
-  madderTint: '#F6DED6',
+  marigold: '#F2A20C', // offers, discount pills, progress, current state
+  marigoldTint: '#FFF0CC',
+  marigoldInk: '#744700',
 
-  indigo: '#2D4A7A', // info, links
-  indigoTint: '#DEE5F1',
+  lotus: '#2C7A4B', // in stock, savings, delivered
+  lotusTint: '#DFF1E5',
 
-  bark: '#6B4A2E',
-  barkTint: '#EDDFCF',
-  neem: '#5E6B2E',
-  neemTint: '#E6E8CF',
+  sindoor: '#C4321C', // errors
+  sindoorTint: '#FBE1DB',
+
+  peacock: '#0D7380', // info, DEMO tags, list icons
+  peacockTint: '#DCEFF1',
 } as const;
 
+// Category pigments. Keys are catalogue data; values are Pichwai pigments.
 export type Dye = 'leaf' | 'gold' | 'madder' | 'indigo' | 'bark' | 'neem';
 
 export const DYES: Record<Dye, { ink: string; tint: string; deep: string }> = {
-  leaf: { ink: C.leafMid, tint: C.leafTint, deep: C.leaf },
-  gold: { ink: C.gold, tint: C.goldTint, deep: C.goldInk },
-  madder: { ink: C.madder, tint: C.madderTint, deep: '#7A2A1F' },
-  indigo: { ink: C.indigo, tint: C.indigoTint, deep: '#1F3559' },
-  bark: { ink: C.bark, tint: C.barkTint, deep: '#4A321F' },
-  neem: { ink: C.neem, tint: C.neemTint, deep: '#434D1F' },
+  leaf: { ink: '#3A8A57', tint: '#E0F2E6', deep: '#1D5534' }, // lotus leaf
+  gold: { ink: '#E39400', tint: '#FFEFC8', deep: '#7A4A00' }, // marigold
+  madder: { ink: '#C2185B', tint: '#FCE3EE', deep: '#86103F' }, // rani
+  indigo: { ink: '#3557A0', tint: '#E3E9F7', deep: '#152A4E' }, // night
+  bark: { ink: '#D0522A', tint: '#FDE6DC', deep: '#8C3016' }, // kesar
+  neem: { ink: '#0D7F8C', tint: '#DAF0F2', deep: '#0A4F58' }, // peacock
 };
 
 export const F = {
@@ -66,10 +71,10 @@ export const T = {
 } satisfies Record<string, TextStyle>;
 
 export const S = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
-export const R = { sm: 6, md: 10, lg: 14, pill: 999 } as const;
+export const R = { sm: 8, md: 12, lg: 18, pill: 999 } as const;
 
 export const shadow = {
-  shadowColor: '#3A2A12',
+  shadowColor: '#1A1B33',
   shadowOpacity: 0.08,
   shadowRadius: 10,
   shadowOffset: { width: 0, height: 4 },

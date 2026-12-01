@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import { FlatList, Pressable, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BlockBorder, PrintField } from '@/components/Motif';
+import { LotusBorder, PondField } from '@/components/Motif';
 import { Packshot } from '@/components/Packshot';
 import { Button, Txt } from '@/components/ui';
 import type { Form } from '@/data/catalog';
@@ -45,7 +45,7 @@ export default function Onboarding() {
   const art = Math.min(height * 0.48, 420);
 
   return (
-    <View style={{ flex: 1, backgroundColor: C.cotton }}>
+    <View style={{ flex: 1, backgroundColor: C.ground }}>
       <FlatList<Slide>
         ref={list}
         data={SLIDES}
@@ -59,7 +59,7 @@ export default function Onboarding() {
           return (
             <View style={{ width }}>
               <View style={{ height: art + insets.top, backgroundColor: d.tint, justifyContent: 'flex-end', overflow: 'hidden' }}>
-                <PrintField color={d.ink} gap={52} />
+                <PondField color={d.ink} gap={52} />
                 <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-end', paddingBottom: 18 }}>
                   {item.packs.map(([f, dy], k) => (
                     <View key={k} style={{ marginHorizontal: -10, marginBottom: k === 1 ? 0 : -4 }}>
@@ -67,7 +67,7 @@ export default function Onboarding() {
                     </View>
                   ))}
                 </View>
-                <BlockBorder color={d.ink} cut={d.tint} height={18} />
+                <LotusBorder color={d.ink} cut={d.tint} height={18} />
               </View>
               <View style={{ padding: S.xl, gap: S.md }}>
                 <Txt v="display">{item.title}</Txt>
@@ -82,7 +82,7 @@ export default function Onboarding() {
       <View style={{ paddingHorizontal: S.xl, paddingBottom: insets.bottom + S.lg, gap: S.md }}>
         <View style={{ flexDirection: 'row', gap: 6, marginBottom: S.sm }} accessibilityLabel={`Step ${i + 1} of ${SLIDES.length}`}>
           {SLIDES.map((_, k) => (
-            <View key={k} style={{ height: 6, width: k === i ? 24 : 6, borderRadius: 3, backgroundColor: k === i ? C.leaf : C.line }} />
+            <View key={k} style={{ height: 6, width: k === i ? 24 : 6, borderRadius: 3, backgroundColor: k === i ? C.rani : C.line }} />
           ))}
         </View>
         {i < SLIDES.length - 1 ? (
@@ -91,7 +91,7 @@ export default function Onboarding() {
           <Button title="Sign in or create account" onPress={() => finish('/login')} />
         )}
         <Pressable onPress={() => finish('/home')} style={{ minHeight: 48, alignItems: 'center', justifyContent: 'center' }} accessibilityRole="button">
-          <Txt v="label" style={{ color: C.leafMid }}>
+          <Txt v="label" style={{ color: C.raniDeep }}>
             Browse as guest
           </Txt>
         </Pressable>

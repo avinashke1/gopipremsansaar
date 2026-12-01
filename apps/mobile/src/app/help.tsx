@@ -20,7 +20,7 @@ export default function Help() {
     ['map-marker-outline', 'Registered address', STORE.address],
   ];
   return (
-    <View style={{ flex: 1, backgroundColor: C.cotton }}>
+    <View style={{ flex: 1, backgroundColor: C.ground }}>
       <AppBar title="Help & policies" />
       <ScrollView contentContainerStyle={{ padding: S.lg, gap: S.lg, paddingBottom: insets.bottom + S.lg }}>
         <Txt v="title">Contact {STORE.name}</Txt>
@@ -29,7 +29,7 @@ export default function Help() {
             <View key={label}>
               {i > 0 && <Divider style={{ marginLeft: 56 }} />}
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.lg, padding: S.lg }}>
-                <Icon name={icon} color={C.leafMid} />
+                <Icon name={icon} color={C.peacock} />
                 <View style={{ flex: 1 }}>
                   <Txt v="label">{label}</Txt>
                   <Txt v="bodySm">{value ?? 'Not configured yet'}</Txt>
@@ -44,7 +44,7 @@ export default function Help() {
             <View key={label}>
               {i > 0 && <Divider style={{ marginLeft: 56 }} />}
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.lg, padding: S.lg }}>
-                <Icon name={icon} color={C.leafMid} />
+                <Icon name={icon} color={C.peacock} />
                 <Txt v="label" style={{ flex: 1 }}>
                   {label}
                 </Txt>
