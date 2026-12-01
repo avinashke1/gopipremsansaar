@@ -69,7 +69,7 @@ export default function OrderScreen() {
             return (
               <View key={s} style={{ flexDirection: 'row', gap: S.md }} accessibilityLabel={`${s}: ${done ? (current ? 'current' : 'done') : 'pending'}`}>
                 <View style={{ alignItems: 'center', width: 28 }}>
-                  <Motif kind={done ? 'lotus' : 'bud'} size={28} color={current ? C.marigold : done ? C.rani : C.line} cut={C.card} />
+                  <Motif kind={done ? 'lotus' : 'bud'} size={28} color={current ? C.marigold : done ? C.rani : C.petal} cut={C.card} />
                   {!last && <View style={{ width: 2, flex: 1, minHeight: 18, backgroundColor: i < stage ? C.lotus : C.line }} />}
                 </View>
                 <View style={{ flex: 1, paddingBottom: last ? 0 : S.md, paddingTop: 3 }}>
