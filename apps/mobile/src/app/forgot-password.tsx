@@ -19,7 +19,7 @@ export default function ForgotPassword() {
         error={tried && !validPhone(phone) ? 'Enter a 10-digit Indian mobile number' : null}
       />
       {sent ? (
-        <Notice tone="gold" title="Reset is not connected yet" icon="clock-outline">
+        <Notice tone="warn" title="Reset is not connected yet" icon="clock-outline">
           No code was sent. Password reset will work once the SMS/email provider is configured on the server.
         </Notice>
       ) : null}

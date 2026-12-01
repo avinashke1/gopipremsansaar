@@ -6,8 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LotusBorder, Motif, PondField } from '@/components/Motif';
 import { Packshot } from '@/components/Packshot';
 import { DeliveryEstimate } from '@/components/Pin';
-import { PACK_GROUND, ProductCard, QtyStepper, WishHeart } from '@/components/ProductCard';
-import { AppBar, Button, DemoTag, Divider, EmptyState, Icon, IconButton, Loading, Notice, Price, SectionTitle, Txt } from '@/components/ui';
+import { ProductCard, QtyStepper, WishHeart } from '@/components/ProductCard';
+import { AppBar, Button, DemoTag, Divider, Dots, EmptyState, Icon, IconButton, Loading, Notice, Price, SectionTitle, Txt } from '@/components/ui';
 import { rupees } from '@/lib/pricing';
 import { categoryById, useProduct, useProducts } from '@/services/api';
 import { cartCount, useApp } from '@/store/app';
@@ -64,7 +64,7 @@ export default function ProductScreen() {
           keyExtractor={(s) => s}
           onMomentumScrollEnd={(e) => setSlide(Math.round(e.nativeEvent.contentOffset.x / width))}
           renderItem={({ item }) => (
-            <View style={{ width, height: width * 0.86, backgroundColor: item === 'pack' ? PACK_GROUND : d.tint, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+            <View style={{ width, height: width * 0.86, backgroundColor: item === 'pack' ? C.pond : d.tint, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
               {item !== 'pack' && <PondField color={d.ink} />}
               {item === 'ingredients' ? (
                 <View style={{ backgroundColor: C.card, borderRadius: R.lg, padding: S.xl, width: width * 0.72, gap: S.md, alignItems: 'center' }}>
@@ -80,11 +80,7 @@ export default function ProductScreen() {
             </View>
           )}
         />
-        <View style={{ flexDirection: 'row', gap: 6, alignSelf: 'center', marginTop: S.md }} accessibilityLabel={`Image ${slide + 1} of ${slides.length}`}>
-          {slides.map((s, k) => (
-            <View key={s} style={{ height: 6, width: k === slide ? 20 : 6, borderRadius: 3, backgroundColor: k === slide ? C.rani : C.line }} />
-          ))}
-        </View>
+        <Dots n={slides.length} i={slide} label={`Image ${slide + 1} of ${slides.length}`} style={{ alignSelf: 'center', marginTop: S.md }} />
 
         <View style={{ padding: S.lg, gap: S.md }}>
           <Txt v="headline">{p.name}</Txt>
@@ -93,7 +89,7 @@ export default function ProductScreen() {
               {p.brand} · {cat?.name} · {p.pack}
             </Txt>
             <DemoTag />
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: C.marigoldTint, borderRadius: 4, paddingHorizontal: 6 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: C.marigoldTint, borderRadius: R.xs, paddingHorizontal: 6 }}>
               <Icon name="star" size={14} color={C.marigoldInk} />
               <Txt v="labelSm" style={{ color: C.marigoldInk }}>
                 {p.rating.toFixed(1)} · {p.ratingCount} sample ratings
@@ -121,12 +117,12 @@ export default function ProductScreen() {
           )}
 
           {p.prescriptionRequired && (
-            <Notice tone="madder" icon="file-document-outline" title="Prescription required">
+            <Notice tone="danger" icon="file-document-outline" title="Prescription required">
               You will be asked to upload a valid prescription from a registered practitioner before this order is shipped.
             </Notice>
           )}
           {p.medicalSupervision && (
-            <Notice tone="madder" icon="stethoscope" title="Use under medical supervision">
+            <Notice tone="danger" icon="stethoscope" title="Use under medical supervision">
               Consult a qualified practitioner before use, especially if you take other medicines, are pregnant or nursing.
             </Notice>
           )}
@@ -157,7 +153,7 @@ export default function ProductScreen() {
                   {i > 0 && <Divider />}
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', padding: S.md, gap: S.md }}>
                     <Txt v="bodySm">{k}</Txt>
-                    <Txt v="label" style={{ fontSize: 13, flexShrink: 1, textAlign: 'right' }}>
+                    <Txt v="labelMd" style={{ flexShrink: 1, textAlign: 'right' }}>
                       {v}
                     </Txt>
                   </View>

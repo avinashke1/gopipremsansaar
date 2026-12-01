@@ -36,7 +36,7 @@ export function Button({ title, kind = 'filled', icon, loading, disabled, style,
       accessibilityRole="button"
       accessibilityState={{ disabled: !!off }}
       disabled={off}
-      android_ripple={{ color: 'rgba(0,0,0,0.08)' }}
+      android_ripple={{ color: C.ripple }}
       style={({ pressed }) => [
         {
           minHeight: 48,
@@ -56,7 +56,7 @@ export function Button({ title, kind = 'filled', icon, loading, disabled, style,
       ]}
       {...p}>
       {loading ? <ActivityIndicator color={k.fg} /> : icon ? <Icon name={icon} size={20} color={off ? C.inkMute : k.fg} /> : null}
-      <Txt v="label" style={{ color: off ? C.inkMute : k.fg, fontSize: 15 }}>
+      <Txt v="button" style={{ color: off ? C.inkMute : k.fg }}>
         {title}
       </Txt>
     </Pressable>
@@ -74,7 +74,7 @@ export function IconButton({ name, onPress, color = C.ink, label, badge, size = 
 
 export const Badge = ({ n, style }: { n: number; style?: ViewStyle }) => (
   <View style={[{ minWidth: 18, height: 18, borderRadius: 9, backgroundColor: C.rani, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }, style]}>
-    <Text style={{ color: '#fff', fontFamily: F.bold, fontSize: 11, lineHeight: 14 }} maxFontSizeMultiplier={1.2}>
+    <Text style={{ color: C.onRani, fontFamily: F.bold, fontSize: 11, lineHeight: 14 }} maxFontSizeMultiplier={1.2}>
       {n > 99 ? '99+' : n}
     </Text>
   </View>
@@ -98,7 +98,7 @@ export function Chip({ label, selected, onPress, icon }: { label: string; select
         gap: 6,
       }}>
       {selected ? <Icon name="check" size={16} color={C.rani} /> : icon ? <Icon name={icon} size={16} color={C.inkSoft} /> : null}
-      <Txt v="labelSm" style={{ color: selected ? C.rani : C.inkSoft, fontSize: 13 }}>
+      <Txt v="labelMd" style={{ color: selected ? C.rani : C.inkSoft }}>
         {label}
       </Txt>
     </Pressable>
@@ -148,7 +148,7 @@ export function Price({ price, mrp, size = 'md', pct = true }: { price: number; 
   const lg = size === 'lg';
   return (
     <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
-      <Txt v="price" style={lg && { fontSize: 24, lineHeight: 30 }}>
+      <Txt v={lg ? 'priceLg' : 'price'}>
         {rupees(price)}
       </Txt>
       {off > 0 && (
@@ -206,16 +206,16 @@ export function Field({ label, error, hint, prefix, ...p }: ComponentProps<typeo
 
 export function DemoTag({ text = 'DEMO', style }: { text?: string; style?: ViewStyle }) {
   return (
-    <View style={[{ alignSelf: 'flex-start', borderRadius: 4, borderWidth: 1, borderColor: C.peacock, paddingHorizontal: 6, paddingVertical: 1 }, style]}>
-      <Text style={{ fontFamily: F.bold, fontSize: 10, lineHeight: 14, letterSpacing: 0.6, color: C.peacock }} maxFontSizeMultiplier={1.2}>
+    <View style={[{ alignSelf: 'flex-start', borderRadius: R.xs, borderWidth: 1, borderColor: C.peacock, paddingHorizontal: 6, paddingVertical: 1 }, style]}>
+      <Text style={T.tag} maxFontSizeMultiplier={1.2}>
         {text}
       </Text>
     </View>
   );
 }
 
-export function Notice({ tone = 'indigo', icon = 'information-outline', title, children }: { tone?: 'indigo' | 'madder' | 'gold' | 'leaf'; icon?: IconName; title?: string; children: ReactNode }) {
-  const map = { indigo: [C.peacockTint, C.peacock], madder: [C.sindoorTint, C.sindoor], gold: [C.marigoldTint, C.marigoldInk], leaf: [C.raniTint, C.rani] } as const;
+export function Notice({ tone = 'info', icon = 'information-outline', title, children }: { tone?: 'info' | 'danger' | 'warn' | 'success'; icon?: IconName; title?: string; children: ReactNode }) {
+  const map = { info: [C.peacockTint, C.peacock], danger: [C.sindoorTint, C.sindoor], warn: [C.marigoldTint, C.marigoldInk], success: [C.lotusTint, C.lotus] } as const;
   const [bg, fg] = map[tone];
   return (
     <View style={{ flexDirection: 'row', gap: S.md, backgroundColor: bg, borderRadius: R.md, padding: S.md }}>
@@ -271,3 +271,12 @@ export function SectionTitle({ title, action, onAction }: { title: string; actio
 }
 
 export const Divider = ({ style }: { style?: ViewStyle }) => <View style={[{ height: 1, backgroundColor: C.line }, style]} />;
+
+/** Page indicator for carousels and onboarding. */
+export const Dots = ({ n, i, label, style }: { n: number; i: number; label: string; style?: ViewStyle }) => (
+  <View accessible accessibilityLabel={label} style={[{ flexDirection: 'row', gap: 6 }, style]}>
+    {Array.from({ length: n }, (_, k) => (
+      <View key={k} style={{ height: 6, width: k === i ? 20 : 6, borderRadius: 3, backgroundColor: k === i ? C.rani : C.line }} />
+    ))}
+  </View>
+);

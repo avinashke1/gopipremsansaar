@@ -83,7 +83,7 @@ export default function OrderScreen() {
           })}
         </View>
 
-        <Notice icon="whatsapp" tone={whatsapp ? 'leaf' : 'indigo'} title={whatsapp ? 'WhatsApp updates on' : 'WhatsApp updates off'}>
+        <Notice icon="whatsapp" tone={whatsapp ? 'success' : 'info'} title={whatsapp ? 'WhatsApp updates on' : 'WhatsApp updates off'}>
           {whatsapp
             ? 'You will get order updates on WhatsApp once our messaging account is connected. No message has been sent for this demo order.'
             : 'Turn on WhatsApp order updates from Profile to get confirmation and delivery messages.'}
@@ -119,7 +119,7 @@ export default function OrderScreen() {
           </Txt>
         </View>
 
-        <Notice tone="gold" icon="file-document-outline" title="Tax invoice">
+        <Notice tone="warn" icon="file-document-outline" title="Tax invoice">
           A GST invoice will be available to download once the store’s GSTIN and business details are configured.
         </Notice>
 

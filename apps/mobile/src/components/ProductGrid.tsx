@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Product } from '@/data/catalog';
 import { rupees } from '@/lib/pricing';
 import { useProducts, type ProductQuery, type Sort } from '@/services/api';
-import { C, S } from '@/theme';
+import { C, R, S } from '@/theme';
 
 import { ProductCard } from './ProductCard';
 import { Chip, EmptyState, Icon, Loading, Txt } from './ui';
@@ -85,8 +85,8 @@ export function ProductGrid({ query, header }: { query: ProductQuery; header?: R
       style={{ backgroundColor: C.ground }}
       ListFooterComponent={
         <Modal visible={sortOpen} transparent animationType="slide" onRequestClose={() => setSortOpen(false)} statusBarTranslucent navigationBarTranslucent>
-          <Pressable style={{ flex: 1, backgroundColor: 'rgba(26,27,51,0.45)' }} onPress={() => setSortOpen(false)} accessibilityLabel="Close" />
-          <View style={{ backgroundColor: C.card, borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingTop: S.md, paddingBottom: insets.bottom + S.md }}>
+          <Pressable style={{ flex: 1, backgroundColor: C.scrim }} onPress={() => setSortOpen(false)} accessibilityLabel="Close" />
+          <View style={{ backgroundColor: C.card, borderTopLeftRadius: R.xl, borderTopRightRadius: R.xl, paddingTop: S.md, paddingBottom: insets.bottom + S.md }}>
             <View style={{ alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: C.line, marginBottom: S.sm }} />
             <Txt v="title" style={{ paddingHorizontal: S.xl, paddingVertical: S.sm }}>
               Sort by

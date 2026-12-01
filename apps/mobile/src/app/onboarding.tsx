@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LotusBorder, PondField } from '@/components/Motif';
 import { Packshot } from '@/components/Packshot';
-import { Button, Txt } from '@/components/ui';
+import { Button, Dots, Txt } from '@/components/ui';
 import type { Form } from '@/data/catalog';
 import { useApp } from '@/store/app';
 import { C, DYES, type Dye, S } from '@/theme';
@@ -71,7 +71,7 @@ export default function Onboarding() {
               </View>
               <View style={{ padding: S.xl, gap: S.md }}>
                 <Txt v="display">{item.title}</Txt>
-                <Txt v="body" style={{ color: C.inkSoft, fontSize: 17, lineHeight: 26 }}>
+                <Txt v="bodyLg">
                   {item.body}
                 </Txt>
               </View>
@@ -80,11 +80,7 @@ export default function Onboarding() {
         }}
       />
       <View style={{ paddingHorizontal: S.xl, paddingBottom: insets.bottom + S.lg, gap: S.md }}>
-        <View style={{ flexDirection: 'row', gap: 6, marginBottom: S.sm }} accessibilityLabel={`Step ${i + 1} of ${SLIDES.length}`}>
-          {SLIDES.map((_, k) => (
-            <View key={k} style={{ height: 6, width: k === i ? 24 : 6, borderRadius: 3, backgroundColor: k === i ? C.rani : C.line }} />
-          ))}
-        </View>
+        <Dots n={SLIDES.length} i={i} label={`Step ${i + 1} of ${SLIDES.length}`} style={{ marginBottom: S.sm }} />
         {i < SLIDES.length - 1 ? (
           <Button title="Next" icon="arrow-right" onPress={() => list.current?.scrollToIndex({ index: i + 1 })} />
         ) : (

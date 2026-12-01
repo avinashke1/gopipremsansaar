@@ -1,0 +1,147 @@
+{
+  "tool": "mobile-redesign-app",
+  "version": 1,
+  "date": "2026-12-01",
+  "pass": "static + committed emulator screenshots (docs/screenshots); live emulator pass pending",
+  "mode": "preserve (Pichwai lotus-pond system already chosen; finish applying it)",
+  "designScore": "A-",
+  "slopScore": "A",
+  "categories": {
+    "navigation": "A-",
+    "anatomy": "A",
+    "typography": "A-",
+    "color": "C+",
+    "surfaces": "B",
+    "states": "A-",
+    "interaction": "A-",
+    "forms": "A-",
+    "performance": "A",
+    "copy": "A"
+  },
+  "findings": [
+    {
+      "id": "FINDING-001",
+      "impact": "medium",
+      "category": "typography",
+      "phase": 1,
+      "summary": "15 literal fontSize/lineHeight overrides on top of T roles (button 15, price 20/24, onboarding 17, chip/tile 13); scale is missing bodyLg, button, labelMd, priceMd, priceLg",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-002",
+      "impact": "medium",
+      "category": "color",
+      "tell": 6,
+      "phase": 1,
+      "summary": "Colours outside theme: #E6D3A3 progress track, #fff badge text, two different scrims (one a brown left over from the old palette), black ripple, PACK_GROUND defined in ProductCard",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-003",
+      "impact": "medium",
+      "category": "color",
+      "phase": 1,
+      "summary": "Notice tones still use old dye names (indigo/madder/gold/leaf); 'leaf' renders rani pink, so tone names lie about colour",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-004",
+      "impact": "polish",
+      "category": "surfaces",
+      "tell": 11,
+      "phase": 1,
+      "summary": "Radius drift: sheets use literal 20, tags literal 4, outside R scale",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-005",
+      "impact": "polish",
+      "category": "anatomy",
+      "phase": 1,
+      "summary": "Page-dot indicator hand-built 3 times (home, product, onboarding) with different active widths (20 vs 24)",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-006",
+      "impact": "medium",
+      "category": "color",
+      "phase": "deferred",
+      "summary": "No dark mode; app.json locks userInterfaceStyle light. Declared posture, not broken. Deferred unless owner asks",
+      "status": "deferred"
+    },
+    {
+      "id": "FINDING-007",
+      "impact": "medium",
+      "category": "states",
+      "tell": 37,
+      "phase": 2,
+      "summary": "Spinner-only loading on home rails, categories, product grid and product detail; the 180ms mock delay makes it flash",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-008",
+      "impact": "medium",
+      "category": "interaction",
+      "tell": 35,
+      "phase": 3,
+      "summary": "28 of 31 Pressables give no press feedback (cards, tiles, rows, offer banners)",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-009",
+      "impact": "medium",
+      "category": "surfaces",
+      "tell": 16,
+      "phase": 3,
+      "summary": "PIN sheet and sort sheet are separate hand-rolled Modals with different grounds, scrims and padding",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-010",
+      "impact": "medium",
+      "category": "surfaces",
+      "tell": 3,
+      "phase": 4,
+      "summary": "Mixed surface language and card stacks: shadow cards (product, category, cart line, orders) next to bordered cards; order details is 5 stacked cards plus 2 notices; checkout wraps each step in a card",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-011",
+      "impact": "medium",
+      "category": "navigation",
+      "phase": 4,
+      "summary": "Search back uses router.back() with no canGoBack fallback; a cold deep link to /search has nowhere to go",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-012",
+      "impact": "medium",
+      "category": "forms",
+      "tell": 34,
+      "phase": 4,
+      "summary": "Address form: locality, city, state lack autoComplete hints; recipient phone lacks autoComplete=tel",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-013",
+      "impact": "polish",
+      "category": "copy",
+      "tell": 30,
+      "phase": 4,
+      "summary": "Profile header greets 'Namaste, {name}'; account screens read better content-first",
+      "status": "open"
+    }
+  ],
+  "dismissed": [
+    "tell 33 en-dash hits (Pin.tsx ETA, ProductGrid price range): numeric ranges, correct typography, not prose dashes",
+    "tell 13 ScrollView-of-map hits: all bounded (cart lines, checkout lines, featured ranges, suggestions, static lists)",
+    "tell 10 DEMO/MOCK tags: required by Product Principle 2 (mock data labelled)",
+    "intro brand lockup literal 34/15 sizes in _layout.tsx: one-off splash lockup, not a reusable role",
+    "tab navigator label/badge sizes and Badge primitive internals: navigator config, not screen styling"
+  ],
+  "unverified": [
+    "1.3x font scale",
+    "TalkBack pass",
+    "keyboard over sticky footers on device"
+  ]
+}

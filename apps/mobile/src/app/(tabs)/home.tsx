@@ -6,8 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LotusBorder, BrandMark, PondField } from '@/components/Motif';
 import { Packshot } from '@/components/Packshot';
 import { PinSheet } from '@/components/Pin';
-import { PACK_GROUND, ProductCard } from '@/components/ProductCard';
-import { Icon, Loading, SectionTitle, Txt } from '@/components/ui';
+import { ProductCard } from '@/components/ProductCard';
+import { Dots, Icon, Loading, SectionTitle, Txt } from '@/components/ui';
 import { STORE } from '@/config/store';
 import type { Form, Product } from '@/data/catalog';
 import { rupees } from '@/lib/pricing';
@@ -90,7 +90,7 @@ export default function Home() {
               <PondField color={d.ink} />
               <View style={{ flex: 1.25, padding: S.lg, justifyContent: 'space-between', backgroundColor: d.tint }}>
                 <View style={{ gap: 4 }}>
-                  <Txt v="title" style={{ color: d.deep, fontSize: 20 }}>
+                  <Txt v="title" style={{ color: d.deep }}>
                     {item.title}
                   </Txt>
                   <Txt v="bodySm" style={{ color: C.ink }}>
@@ -115,11 +115,7 @@ export default function Home() {
           );
         }}
       />
-      <View style={{ flexDirection: 'row', gap: 6, alignSelf: 'center', marginTop: S.md }}>
-        {OFFERS.map((_, k) => (
-          <View key={k} style={{ height: 6, width: k === slide ? 20 : 6, borderRadius: 3, backgroundColor: k === slide ? C.rani : C.line }} />
-        ))}
-      </View>
+      <Dots n={OFFERS.length} i={slide} label={`Offer ${slide + 1} of ${OFFERS.length}`} style={{ alignSelf: 'center', marginTop: S.md }} />
 
       <SectionTitle title="Shop by range" action="See all" onAction={() => router.push('/categories')} />
       {cats.isLoading ? (
@@ -168,11 +164,11 @@ export default function Home() {
                   onPress={() => router.push(`/product/${id}`)}
                   accessibilityRole="link"
                   style={{ width: (width - S.lg * 2 - S.sm) / 2, flexDirection: 'row', alignItems: 'center', gap: S.sm, backgroundColor: C.card, borderRadius: R.md, padding: S.sm }}>
-                  <View style={{ backgroundColor: PACK_GROUND, borderRadius: R.sm }}>
+                  <View style={{ backgroundColor: C.pond, borderRadius: R.sm }}>
                     <Packshot form={p.form} dye={categoryById(p.categoryId)?.dye ?? 'leaf'} size={44} />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Txt v="label" numberOfLines={2} style={{ fontSize: 13, lineHeight: 17 }}>
+                    <Txt v="labelMd" numberOfLines={2}>
                       {p.name}
                     </Txt>
                     <Txt v="labelSm" style={{ color: C.marigoldInk }}>

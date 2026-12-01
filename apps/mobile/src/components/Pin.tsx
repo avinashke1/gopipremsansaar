@@ -26,8 +26,8 @@ export function PinSheet({ visible, onClose }: { visible: boolean; onClose: () =
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1, justifyContent: 'flex-end' }}>
-        <Pressable style={{ flex: 1, backgroundColor: 'rgba(30,27,22,0.45)' }} onPress={onClose} accessibilityLabel="Close" />
-        <View style={{ backgroundColor: C.ground, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: S.xl, paddingBottom: insets.bottom + S.xl, gap: S.lg }}>
+        <Pressable style={{ flex: 1, backgroundColor: C.scrim }} onPress={onClose} accessibilityLabel="Close" />
+        <View style={{ backgroundColor: C.ground, borderTopLeftRadius: R.xl, borderTopRightRadius: R.xl, padding: S.xl, paddingBottom: insets.bottom + S.xl, gap: S.lg }}>
           <View style={{ alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: C.line }} />
           <Txt v="headline">Where should we deliver?</Txt>
           <Field

@@ -97,7 +97,7 @@ export default function Checkout() {
                 <Txt v="label">Pay exactly {rupees(q.total)}</Txt>
               </View>
             ) : (
-              <Notice tone="gold" icon="qrcode-remove" title="QR payment not configured">
+              <Notice tone="warn" icon="qrcode-remove" title="QR payment not configured">
                 The store’s merchant QR has not been added yet. Choose PhonePe to continue.
               </Notice>
             ))}
@@ -113,7 +113,7 @@ export default function Checkout() {
 
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: C.card, borderTopWidth: 1, borderTopColor: C.line, padding: S.md, paddingBottom: insets.bottom + S.md, flexDirection: 'row', alignItems: 'center', gap: S.md }}>
         <View style={{ flex: 1 }}>
-          <Txt v="price" style={{ fontSize: 20, lineHeight: 26 }}>
+          <Txt v="priceMd">
             {rupees(q.total)}
           </Txt>
           <DemoTag />

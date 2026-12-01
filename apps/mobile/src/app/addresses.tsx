@@ -29,7 +29,7 @@ export default function Addresses() {
                 <View style={{ flexDirection: 'row', gap: S.sm, alignItems: 'center' }}>
                   <Txt v="label">{a.label}</Txt>
                   {isDef && (
-                    <Txt v="labelSm" style={{ color: C.rani, backgroundColor: C.raniTint, paddingHorizontal: 6, borderRadius: 4 }}>
+                    <Txt v="labelSm" style={{ color: C.rani, backgroundColor: C.raniTint, paddingHorizontal: 6, borderRadius: R.xs }}>
                       Default
                     </Txt>
                   )}

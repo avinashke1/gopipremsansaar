@@ -4,7 +4,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { Packshot } from '@/components/Packshot';
 import { DeliveryEstimate } from '@/components/Pin';
 import { cartLines, PriceSummary, quoteFor } from '@/components/PriceSummary';
-import { PACK_GROUND, QtyStepper } from '@/components/ProductCard';
+import { QtyStepper } from '@/components/ProductCard';
 import { Button, EmptyState, Icon, Price, TabHeader, Txt } from '@/components/ui';
 import { STORE } from '@/config/store';
 import { rupees } from '@/lib/pricing';
@@ -45,7 +45,7 @@ export default function Cart() {
           <Txt v="label" style={{ color: C.marigoldInk }}>
             {q.toFreeShipping > 0 ? `Add ${rupees(q.toFreeShipping)} more for free delivery` : 'You have free delivery on this order'}
           </Txt>
-          <View style={{ height: 6, borderRadius: 3, backgroundColor: '#E6D3A3' }} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(progress * 100) }}>
+          <View style={{ height: 6, borderRadius: 3, backgroundColor: C.marigoldLine }} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(progress * 100) }}>
             <View style={{ height: 6, borderRadius: 3, width: `${progress * 100}%`, backgroundColor: C.marigold }} />
           </View>
         </View>
@@ -54,7 +54,7 @@ export default function Cart() {
           const short = qty > p.stock;
           return (
             <View key={p.id} style={[{ backgroundColor: C.card, borderRadius: R.lg, padding: S.md, flexDirection: 'row', gap: S.md }, shadow]}>
-              <Pressable onPress={() => router.push(`/product/${p.id}`)} style={{ width: 84, height: 96, borderRadius: R.md, backgroundColor: PACK_GROUND, alignItems: 'center', justifyContent: 'flex-end' }} accessibilityRole="link" accessibilityLabel={p.name}>
+              <Pressable onPress={() => router.push(`/product/${p.id}`)} style={{ width: 84, height: 96, borderRadius: R.md, backgroundColor: C.pond, alignItems: 'center', justifyContent: 'flex-end' }} accessibilityRole="link" accessibilityLabel={p.name}>
                 <Packshot form={p.form} dye={categoryById(p.categoryId)?.dye ?? 'leaf'} size={70} />
               </Pressable>
               <View style={{ flex: 1, gap: 4 }}>
@@ -92,7 +92,7 @@ export default function Cart() {
 
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: C.card, borderTopWidth: 1, borderTopColor: C.line, padding: S.md, flexDirection: 'row', alignItems: 'center', gap: S.md }}>
         <View style={{ flex: 1 }}>
-          <Txt v="price" style={{ fontSize: 20, lineHeight: 26 }}>
+          <Txt v="priceMd">
             {rupees(q.total)}
           </Txt>
           <Txt v="bodySm">{q.zone ? 'Total payable' : 'Plus delivery'}</Txt>

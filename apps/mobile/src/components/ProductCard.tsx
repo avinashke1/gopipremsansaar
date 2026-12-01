@@ -13,7 +13,6 @@ import { Packshot } from './Packshot';
 import { Icon, IconButton, Price, Txt } from './ui';
 
 const ease = Easing.out(Easing.exp);
-export const PACK_GROUND = '#E9F2EC'; // pond green, one ground for every packshot
 
 /** Add-to-cart: the button dips and a lotus blooms open above it. */
 export function StampAdd({ product, label = 'Add', wide }: { product: Product; label?: string; wide?: boolean }) {
@@ -101,7 +100,7 @@ export function ProductCard({ product, width }: { product: Product; width: numbe
   return (
     <View style={[{ width, backgroundColor: C.card, borderRadius: R.lg, overflow: 'hidden' }, shadow]}>
       <Pressable accessibilityRole="link" accessibilityLabel={product.name} onPress={() => router.push(`/product/${product.id}`)}>
-        <View style={{ height: width * 0.92, backgroundColor: PACK_GROUND, alignItems: 'center', justifyContent: 'flex-end' }}>
+        <View style={{ height: width * 0.92, backgroundColor: C.pond, alignItems: 'center', justifyContent: 'flex-end' }}>
           <Packshot form={product.form} dye={cat?.dye ?? 'leaf'} size={width * 0.62} />
           {off > 0 && (
             <View style={{ position: 'absolute', top: S.sm, left: S.sm, backgroundColor: C.marigold, borderRadius: R.pill }}>

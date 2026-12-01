@@ -34,6 +34,11 @@ export const C = {
 
   peacock: '#0D7380', // info, DEMO tags, list icons
   peacockTint: '#DCEFF1',
+
+  pond: '#E9F2EC', // one ground behind every packshot
+  marigoldLine: '#E6D3A3', // progress track on marigoldTint
+  scrim: 'rgba(21,42,78,0.5)', // night, behind sheets
+  ripple: 'rgba(26,27,51,0.08)',
 } as const;
 
 // Category pigments. Keys are catalogue data; values are Pichwai pigments.
@@ -63,15 +68,21 @@ export const T = {
   headline: { fontFamily: F.display, fontSize: 23, lineHeight: 30, color: C.ink },
   title: { fontFamily: F.display, fontSize: 19, lineHeight: 26, color: C.ink },
   titleSm: { fontFamily: F.semibold, fontSize: 16, lineHeight: 22, color: C.ink },
+  bodyLg: { fontFamily: F.body, fontSize: 17, lineHeight: 26, color: C.inkSoft },
   body: { fontFamily: F.body, fontSize: 15, lineHeight: 22, color: C.ink },
   bodySm: { fontFamily: F.body, fontSize: 13, lineHeight: 18, color: C.inkSoft },
+  button: { fontFamily: F.semibold, fontSize: 15, lineHeight: 20, color: C.ink },
   label: { fontFamily: F.semibold, fontSize: 14, lineHeight: 18, color: C.ink },
+  labelMd: { fontFamily: F.semibold, fontSize: 13, lineHeight: 17, color: C.ink },
   labelSm: { fontFamily: F.semibold, fontSize: 12, lineHeight: 16, color: C.inkSoft },
+  tag: { fontFamily: F.bold, fontSize: 10, lineHeight: 14, letterSpacing: 0.6, color: C.peacock },
   price: { fontFamily: F.bold, fontSize: 16, lineHeight: 20, color: C.ink, fontVariant: ['tabular-nums'] },
+  priceMd: { fontFamily: F.bold, fontSize: 20, lineHeight: 26, color: C.ink, fontVariant: ['tabular-nums'] },
+  priceLg: { fontFamily: F.bold, fontSize: 24, lineHeight: 30, color: C.ink, fontVariant: ['tabular-nums'] },
 } satisfies Record<string, TextStyle>;
 
 export const S = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
-export const R = { sm: 8, md: 12, lg: 18, pill: 999 } as const;
+export const R = { xs: 4, sm: 8, md: 12, lg: 18, xl: 24, pill: 999 } as const;
 
 export const shadow = {
   shadowColor: '#1A1B33',

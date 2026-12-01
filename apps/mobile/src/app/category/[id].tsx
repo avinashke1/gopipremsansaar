@@ -19,7 +19,7 @@ export default function CategoryScreen() {
           <View style={{ paddingHorizontal: S.lg, gap: S.md, paddingBottom: S.xs }}>
             {cat && <Txt v="bodySm">{cat.description}</Txt>}
             {sensitive && (
-              <Notice tone="madder" icon="stethoscope" title="Use under medical supervision">
+              <Notice tone="danger" icon="stethoscope" title="Use under medical supervision">
                 Products in this range should be used only on the advice of a qualified practitioner. Listings are under regulatory review.
               </Notice>
             )}
