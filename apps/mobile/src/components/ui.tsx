@@ -144,21 +144,19 @@ export function Price({ price, mrp, size = 'md', pct = true }: { price: number; 
   const off = mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
   const lg = size === 'lg';
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
-      <Txt v={lg ? 'priceLg' : 'price'}>{rupees(price)}</Txt>
+    // One paragraph with nested spans: sibling Texts in a row clip their last word on Android.
+    <Txt v={lg ? 'priceLg' : 'price'} accessibilityLabel={off > 0 ? `${rupees(price)}, MRP ${rupees(mrp)}${pct ? `, ${off}% off` : ''}` : rupees(price)}>
+      {rupees(price)}
       {off > 0 && (
         <>
-          <Txt v="bodySm" style={{ textDecorationLine: 'line-through', color: C.inkMute, fontVariant: ['tabular-nums'] }} accessibilityLabel={`MRP ${rupees(mrp)}`}>
+          {'  '}
+          <Txt v="bodySm" style={{ textDecorationLine: 'line-through', color: C.inkMute }}>
             {rupees(mrp)}
           </Txt>
-          {pct && (
-            <Txt v="labelSm" style={{ color: C.success }}>
-              {off}% off
-            </Txt>
-          )}
+          {pct && <Txt v="labelSm" style={{ color: C.success }}>{`  ${off}% off`}</Txt>}
         </>
       )}
-    </View>
+    </Txt>
   );
 }
 

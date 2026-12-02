@@ -132,14 +132,13 @@ export function ProductCard({ product, width }: { product: Product; width: numbe
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', minHeight: 40 }}>
         <View style={{ flexShrink: 1 }}>
           {off > 0 && (
-            <View style={{ flexDirection: 'row', gap: 4 }}>
-              <Txt v="labelSm" style={{ color: C.inkMute, textDecorationLine: 'line-through', fontVariant: ['tabular-nums'] }} accessibilityLabel={`MRP ${rupees(product.mrp)}`}>
+            // One paragraph with nested spans: sibling Texts in a row clip their last word on Android.
+            <Txt v="labelSm" numberOfLines={1} accessibilityLabel={`MRP ${rupees(product.mrp)}, ${off}% off`}>
+              <Txt v="labelSm" style={{ color: C.inkMute, textDecorationLine: 'line-through' }}>
                 {rupees(product.mrp)}
               </Txt>
-              <Txt v="labelSm" style={{ color: C.success }}>
-                {off}% off
-              </Txt>
-            </View>
+              <Txt v="labelSm" style={{ color: C.success }}>{`  ${off}% off`}</Txt>
+            </Txt>
           )}
           <Txt v="priceMd" style={{ fontSize: 18, lineHeight: 22 }}>
             {rupees(product.price)}
