@@ -48,9 +48,9 @@ npx tsc --noEmit && npx expo lint && node src/lib/pricing.test.ts
 
 | Path | What |
 | --- | --- |
-| `src/app/` | Screens (file-based routes). `(tabs)/` holds Home, Categories, Wishlist, Cart, Profile. |
-| `src/theme.ts` | Colours, type roles, spacing. Brand colours change here. |
+| `src/app/` | Screens (file-based routes). `(tabs)/` holds Home, Categories, Cart (centre button), Wishlist, Profile. |
+| `src/theme.ts` | Tulsi & Kesar colours, type roles, spacing, radius, elevation. See `MOBILE-DESIGN.md`. |
 | `src/config/store.ts` | Store name, support contacts, origin PIN, shipping rates, GST mode, merchant QR. |
 | `src/lib/pricing.ts` | Paise-based quote: discount, taxable value, CGST/SGST vs IGST, zone shipping. |
-| `src/components/Motif.tsx`, `Packshot.tsx` | Hand-block print motifs and illustrated demo packshots. |
+| `src/components/Motif.tsx`, `Packshot.tsx` | Tulsi sprig motif (brand mark, animations) and illustrated demo packshots. |
 | `src/store/app.ts` | On-device state (cart, wishlist, addresses, demo orders). |
