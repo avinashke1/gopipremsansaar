@@ -3,6 +3,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import { PRODUCTS } from '@/data/catalog';
+
 export type User = { name: string; phone: string; email?: string };
 export type Address = {
   id: string;
@@ -53,6 +55,7 @@ type State = {
   setPin: (pin: string) => void;
   setQty: (id: string, qty: number) => void;
   addToCart: (id: string, qty?: number) => void;
+  reorder: (o: Order) => void;
   toggleWish: (id: string) => void;
   viewed: (id: string) => void;
   searched: (q: string) => void;
@@ -93,6 +96,13 @@ export const useApp = create<State>()(
           return { cart };
         }),
       addToCart: (id, qty = 1) => get().setQty(id, (get().cart[id] ?? 0) + qty),
+      // Puts a past order back in the cart; skips sold-out lines and never exceeds stock.
+      reorder: (o) =>
+        o.lines.forEach((l) => {
+          const stock = PRODUCTS.find((p) => p.id === l.productId)?.stock ?? 0;
+          const room = Math.min(stock, MAX_QTY) - (get().cart[l.productId] ?? 0);
+          if (room > 0) get().addToCart(l.productId, Math.min(l.qty, room));
+        }),
       toggleWish: (id) => set((s) => ({ wishlist: s.wishlist.includes(id) ? s.wishlist.filter((x) => x !== id) : [id, ...s.wishlist] })),
       viewed: (id) => set((s) => ({ recent: [id, ...s.recent.filter((x) => x !== id)].slice(0, 10) })),
       searched: (q) => set((s) => ({ searches: [q, ...s.searches.filter((x) => x.toLowerCase() !== q.toLowerCase())].slice(0, 6) })),

@@ -61,7 +61,7 @@ export default function Cart() {
               <View key={p.id}>
                 {i > 0 && <Divider />}
                 <View style={{ flexDirection: 'row', gap: S.md, paddingVertical: S.lg }}>
-                  <Pressable onPress={() => router.push(`/product/${p.id}`)} style={{ width: 84, height: 84, borderRadius: R.md, backgroundColor: DYES[dye].tint, alignItems: 'center', justifyContent: 'flex-end' }} accessibilityRole="link" accessibilityLabel={p.name}>
+                  <Pressable android_ripple={{ color: C.ripple }} onPress={() => router.push(`/product/${p.id}`)} style={{ width: 84, height: 84, borderRadius: R.md, backgroundColor: DYES[dye].tint, alignItems: 'center', justifyContent: 'flex-end' }} accessibilityRole="link" accessibilityLabel={p.name}>
                     <Packshot form={p.form} dye={dye} size={64} />
                   </Pressable>
                   <View style={{ flex: 1, gap: 2 }}>
@@ -89,7 +89,7 @@ export default function Cart() {
                         {rupees(p.price * qty)}
                       </Txt>
                     </View>
-                    <Pressable
+                    <Pressable android_ripple={{ color: C.ripple }}
                       onPress={() => {
                         if (!wishlist.includes(p.id)) toggleWish(p.id);
                         setQty(p.id, 0);

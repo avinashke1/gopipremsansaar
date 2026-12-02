@@ -63,7 +63,7 @@ export function DeliveryEstimate({ itemTotal }: { itemTotal: number }) {
   const fee = zone ? shippingFor(zone, itemTotal || 1, STORE.shipping) : 0;
   return (
     <View style={{ borderWidth: 1, borderColor: C.line, borderRadius: R.md, backgroundColor: C.card }}>
-      <Pressable onPress={() => setOpen(true)} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, padding: S.md, minHeight: 56 }}>
+      <Pressable android_ripple={{ color: C.ripple }} onPress={() => setOpen(true)} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, padding: S.md, minHeight: 56 }}>
         <Icon name="truck-delivery-outline" color={C.primary} />
         {pin && zone ? (
           <View style={{ flex: 1 }}>

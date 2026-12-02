@@ -8,7 +8,7 @@ import { AppBar, Button, Chip, Field, Txt } from '@/components/ui';
 import { stateForPin } from '@/lib/pinState';
 import { isValidPin } from '@/lib/pricing';
 import { useApp } from '@/store/app';
-import { C, S } from '@/theme';
+import { C, R, S, shadow } from '@/theme';
 
 const LABELS = ['Home', 'Work', 'Other'];
 
@@ -108,10 +108,13 @@ export default function AddressNew() {
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.ground }} behavior="padding">
       <AppBar title="New address" />
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: S.lg, gap: S.lg, paddingBottom: insets.bottom + S.xl }}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: S.lg, gap: S.lg, paddingBottom: S.xl }}>
         {fields}
-        <Button title="Save address" onPress={submit} />
       </ScrollView>
+      {/* Pinned above the system nav bar so Save is always reachable. */}
+      <View style={[{ backgroundColor: C.card, paddingHorizontal: S.lg, paddingTop: S.md, paddingBottom: insets.bottom + S.md, borderTopLeftRadius: R.xl, borderTopRightRadius: R.xl }, shadow]}>
+        <Button title="Save address" onPress={submit} />
+      </View>
     </KeyboardAvoidingView>
   );
 }

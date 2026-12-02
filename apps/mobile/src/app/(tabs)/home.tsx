@@ -57,7 +57,7 @@ export default function Home() {
               {STORE.name}
             </Txt>
           </View>
-          <Pressable onPress={() => setPinOpen(true)} accessibilityRole="button" accessibilityLabel={pin ? `Delivering to ${pin}. Change` : 'Set delivery PIN code'} style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 48 }}>
+          <Pressable android_ripple={{ color: C.ripple }} onPress={() => setPinOpen(true)} accessibilityRole="button" accessibilityLabel={pin ? `Delivering to ${pin}. Change` : 'Set delivery PIN code'} style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 48 }}>
             <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: C.primaryTint, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name="map-marker" size={20} color={C.primary} />
             </View>
@@ -237,7 +237,7 @@ function Trending({ width }: { width: number }) {
           const off = Math.round(((p.mrp - p.price) / p.mrp) * 100);
           return (
             <View style={[card, { width: w, flexDirection: 'row', padding: S.md, gap: S.md }]}>
-              <Pressable onPress={() => router.push(`/product/${p.id}`)} accessibilityRole="link" accessibilityLabel={p.name} style={{ width: 116, height: 132, borderRadius: R.md, backgroundColor: DYES[dye].tint, alignItems: 'center', justifyContent: 'flex-end' }}>
+              <Pressable android_ripple={{ color: C.ripple }} onPress={() => router.push(`/product/${p.id}`)} accessibilityRole="link" accessibilityLabel={p.name} style={{ width: 116, height: 132, borderRadius: R.md, backgroundColor: DYES[dye].tint, alignItems: 'center', justifyContent: 'flex-end' }}>
                 <Packshot form={p.form} dye={dye} size={92} />
               </Pressable>
               <View style={{ flex: 1, justifyContent: 'space-between' }}>
@@ -284,17 +284,11 @@ function Trending({ width }: { width: number }) {
 /** Last order with a one-tap reorder, for repeat buyers. Hidden until there is an order. */
 function OrderAgain() {
   const order = useApp((s) => s.orders[0]);
-  const add = useApp((s) => s.addToCart);
+  const reorder = useApp((s) => s.reorder);
   if (!order) return null;
   const stage = TRACKING_STAGES[mockStage(order)];
   const items = order.lines.map((l) => ({ l, p: productById(l.productId) })).filter((x) => x.p);
   const extra = order.lines.length - 3;
-  const reorder = () => {
-    items.forEach(({ l, p }) => {
-      if (p!.stock > 0) add(l.productId, Math.min(l.qty, p!.stock));
-    });
-    router.push('/cart');
-  };
   return (
     <>
       <SectionTitle title="Order again" action="My orders" onAction={() => router.push('/orders')} />
@@ -330,7 +324,12 @@ function OrderAgain() {
               {rupees(order.total)}
             </Txt>
           </View>
-          <Pressable onPress={reorder} accessibilityRole="button" android_ripple={{ color: C.rippleOnDark }} style={{ backgroundColor: C.primary, borderRadius: R.md, paddingHorizontal: S.lg, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, overflow: 'hidden' }}>
+          <Pressable
+            onPress={() => {
+              reorder(order);
+              router.push('/cart');
+            }}
+            accessibilityRole="button" android_ripple={{ color: C.rippleOnDark }} style={{ backgroundColor: C.primary, borderRadius: R.md, paddingHorizontal: S.lg, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, overflow: 'hidden' }}>
             <Icon name="refresh" size={18} color={C.onPrimary} />
             <Txt v="label" style={{ color: C.onPrimary }}>
               Order again

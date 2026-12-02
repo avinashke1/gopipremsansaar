@@ -9,13 +9,16 @@ import { AppBar, Button, card, DemoTag, Divider, EmptyState, Icon, Notice, Txt }
 import { rupees } from '@/lib/pricing';
 import { etaText } from '@/components/Pin';
 import { mockStage, TRACKING_STAGES, useApp } from '@/store/app';
-import { C, S } from '@/theme';
+import { categoryById, productById } from '@/services/api';
+import { Packshot } from '@/components/Packshot';
+import { C, DYES, R, S } from '@/theme';
 
 export default function OrderScreen() {
   const insets = useSafeAreaInsets();
   const { id, placed } = useLocalSearchParams<{ id: string; placed?: string }>();
   const order = useApp((s) => s.orders.find((o) => o.id === id));
   const whatsapp = useApp((s) => s.whatsappOptIn);
+  const reorder = useApp((s) => s.reorder);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 15000);
@@ -54,20 +57,25 @@ export default function OrderScreen() {
           </Animated.View>
         )}
 
-        <View style={{ ...card, padding: S.lg, gap: S.xs }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Txt v="titleSm">{order.number}</Txt>
-            <DemoTag text="MOCK TRACKING" />
+        <View style={{ ...card, padding: S.lg, gap: S.lg }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
+            <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.primaryTint, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name={stage === TRACKING_STAGES.length - 1 ? 'package-variant-closed-check' : 'truck-fast-outline'} size={22} color={C.primary} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Txt v="title" style={{ fontSize: 17 }}>
+                {stage === TRACKING_STAGES.length - 1 ? 'Delivered' : `Arriving ${etaText(order.address.pin)}`}
+              </Txt>
+              <Txt v="bodySm">
+                {order.number} · Placed {created.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+              </Txt>
+            </View>
+            <DemoTag text="MOCK" />
           </View>
-          <Txt v="bodySm">
-            Placed {created.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} · Courier: Demo Courier · AWB {order.number.slice(-6)}DM
+          <Txt v="bodySm" style={{ color: C.inkMute }}>
+            Courier: Demo Courier · AWB {order.number.slice(-6)}DM
           </Txt>
-          <Txt v="label" style={{ color: C.success, marginTop: 4 }}>
-            {stage === TRACKING_STAGES.length - 1 ? 'Delivered' : `Arriving ${etaText(order.address.pin)}`}
-          </Txt>
-        </View>
-
-        <View style={{ ...card, padding: S.lg }}>
+          <View>
           {TRACKING_STAGES.map((s, i) => {
             const done = i <= stage;
             const current = i === stage;
@@ -87,6 +95,7 @@ export default function OrderScreen() {
               </View>
             );
           })}
+          </View>
         </View>
 
         <Notice icon="whatsapp" iconColor={C.whatsapp} tone={whatsapp ? 'success' : 'info'} title={whatsapp ? 'WhatsApp updates on' : 'WhatsApp updates off'}>
@@ -97,16 +106,26 @@ export default function OrderScreen() {
 
         <View style={{ ...card, padding: S.lg, gap: S.sm }}>
           <Txt v="titleSm">Items</Txt>
-          {order.lines.map((l) => (
-            <View key={l.productId} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: S.md }}>
-              <Txt v="bodySm" style={{ flex: 1, color: C.ink }}>
-                {l.qty} × {l.name}
-              </Txt>
-              <Txt v="bodySm" style={{ color: C.ink, fontVariant: ['tabular-nums'] }}>
-                {rupees(l.price * l.qty)}
-              </Txt>
-            </View>
-          ))}
+          {order.lines.map((l) => {
+            const p = productById(l.productId);
+            const dye = (p && categoryById(p.categoryId)?.dye) || 'leaf';
+            return (
+              <View key={l.productId} style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
+                <View style={{ width: 48, height: 48, borderRadius: R.sm, backgroundColor: DYES[dye].tint, alignItems: 'center', justifyContent: 'flex-end' }}>
+                  {p && <Packshot form={p.form} dye={dye} size={36} />}
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Txt v="labelMd" numberOfLines={1}>
+                    {l.name}
+                  </Txt>
+                  <Txt v="bodySm">Qty {l.qty}</Txt>
+                </View>
+                <Txt v="price" style={{ fontSize: 15 }}>
+                  {rupees(l.price * l.qty)}
+                </Txt>
+              </View>
+            );
+          })}
           <Divider />
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             <Txt v="titleSm">Paid</Txt>
@@ -115,21 +134,40 @@ export default function OrderScreen() {
           <Txt v="bodySm">{order.payment === 'phonepe' ? 'PhonePe (demo, not charged)' : 'UPI QR · pending verification'}</Txt>
         </View>
 
-        <View style={{ ...card, padding: S.lg, gap: 2 }}>
-          <Txt v="titleSm">Delivery address</Txt>
-          <Txt v="bodySm" style={{ color: C.ink }}>
-            {order.address.name} · {order.address.phone}
-          </Txt>
-          <Txt v="bodySm">
-            {order.address.line1}, {order.address.locality}, {order.address.city}, {order.address.state} {order.address.pin}
-          </Txt>
+        <View style={{ ...card, padding: S.lg, flexDirection: 'row', gap: S.md }}>
+          <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: C.primaryTint, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="map-marker" size={20} color={C.primary} />
+          </View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Txt v="titleSm">Delivery address</Txt>
+            <Txt v="bodySm" style={{ color: C.ink }}>
+              {order.address.name} · +91 {order.address.phone}
+            </Txt>
+            <Txt v="bodySm">
+              {order.address.line1}, {order.address.locality}, {order.address.city}, {order.address.state} {order.address.pin}
+            </Txt>
+          </View>
         </View>
 
         <Notice tone="warn" icon="file-document-outline" title="Tax invoice">
           A GST invoice will be available to download once the store’s GSTIN and business details are configured.
         </Notice>
 
-        {placed ? <Button title="Continue shopping" onPress={() => router.replace('/home')} /> : <Button title="Need help with this order?" kind="outlined" icon="lifebuoy" onPress={() => router.push('/help')} />}
+        {placed ? (
+          <Button title="Continue shopping" onPress={() => router.replace('/home')} />
+        ) : (
+          <View style={{ gap: S.sm }}>
+            <Button
+              title="Order again"
+              icon="refresh"
+              onPress={() => {
+                reorder(order);
+                router.push('/cart');
+              }}
+            />
+            <Button title="Need help with this order?" kind="outlined" icon="lifebuoy" onPress={() => router.push('/help')} />
+          </View>
+        )}
       </ScrollView>
     </View>
   );

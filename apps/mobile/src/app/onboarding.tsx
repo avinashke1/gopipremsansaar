@@ -83,7 +83,7 @@ export default function Onboarding() {
         ) : (
           <Button title="Sign in or create account" onPress={() => finish('/login')} />
         )}
-        <Pressable onPress={() => finish('/home')} style={{ minHeight: 48, alignItems: 'center', justifyContent: 'center' }} accessibilityRole="button">
+        <Pressable android_ripple={{ color: C.ripple }} onPress={() => finish('/home')} style={{ minHeight: 48, alignItems: 'center', justifyContent: 'center' }} accessibilityRole="button">
           <Txt v="label" style={{ color: C.accentInk }}>
             Browse as guest
           </Txt>

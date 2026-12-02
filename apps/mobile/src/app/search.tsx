@@ -61,7 +61,7 @@ export default function Search() {
           {sugg.map((s, i) => (
             <View key={s.kind + s.id}>
               {i > 0 && <Divider style={{ marginLeft: 56 }} />}
-              <Pressable
+              <Pressable android_ripple={{ color: C.ripple }}
                 onPress={() => (s.kind === 'product' ? router.push(`/product/${s.id}`) : router.push(`/category/${s.id}`))}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: S.lg, paddingHorizontal: S.lg, minHeight: 52 }}
                 accessibilityRole="link">
@@ -73,7 +73,7 @@ export default function Search() {
               </Pressable>
             </View>
           ))}
-          <Pressable onPress={() => run(text)} style={{ flexDirection: 'row', alignItems: 'center', gap: S.lg, paddingHorizontal: S.lg, minHeight: 52 }} accessibilityRole="button">
+          <Pressable android_ripple={{ color: C.ripple }} onPress={() => run(text)} style={{ flexDirection: 'row', alignItems: 'center', gap: S.lg, paddingHorizontal: S.lg, minHeight: 52 }} accessibilityRole="button">
             <Icon name="magnify" size={20} color={C.info} />
             <Txt v="label" style={{ color: C.accentInk }}>
               See all results for “{text.trim()}”
@@ -88,14 +88,14 @@ export default function Search() {
             <View style={{ gap: S.sm }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Txt v="titleSm">Recent searches</Txt>
-                <Pressable onPress={clear} hitSlop={12} style={{ minHeight: 48, justifyContent: 'center' }} accessibilityRole="button">
+                <Pressable android_ripple={{ color: C.ripple }} onPress={clear} hitSlop={12} style={{ minHeight: 48, justifyContent: 'center' }} accessibilityRole="button">
                   <Txt v="label" style={{ color: C.accentInk }}>
                     Clear
                   </Txt>
                 </Pressable>
               </View>
               {searches.map((s) => (
-                <Pressable key={s} onPress={() => run(s)} style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 44 }} accessibilityRole="button">
+                <Pressable android_ripple={{ color: C.ripple }} key={s} onPress={() => run(s)} style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 44 }} accessibilityRole="button">
                   <Icon name="history" size={20} color={C.inkMute} />
                   <Txt v="body">{s}</Txt>
                 </Pressable>

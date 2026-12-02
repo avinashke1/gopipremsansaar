@@ -181,7 +181,7 @@ export default function ProductScreen() {
           <Txt v="body" style={{ color: C.card, flex: 1 }}>
             Added to cart
           </Txt>
-          <Pressable onPress={() => router.push('/cart')} style={{ minHeight: 48, paddingHorizontal: S.lg, justifyContent: 'center' }} accessibilityRole="button">
+          <Pressable android_ripple={{ color: C.ripple }} onPress={() => router.push('/cart')} style={{ minHeight: 48, paddingHorizontal: S.lg, justifyContent: 'center' }} accessibilityRole="button">
             <Txt v="label" style={{ color: C.accentTint }}>
               View cart
             </Txt>
@@ -207,7 +207,7 @@ function Fold({ title, children, open: start = false }: { title: string; childre
   const [open, setOpen] = useState(start);
   return (
     <View style={{ borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line }}>
-      <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityState={{ expanded: open }} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 56 }}>
+      <Pressable android_ripple={{ color: C.ripple }} onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityState={{ expanded: open }} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 56 }}>
         <Txt v="titleSm" style={{ flex: 1 }}>
           {title}
         </Txt>

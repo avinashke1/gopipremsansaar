@@ -1,7 +1,8 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useState, type ComponentProps, type ReactNode } from 'react';
+import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View, type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -249,9 +250,31 @@ export function EmptyState({ motif = 'sprig', title, body, action }: { motif?: M
   );
 }
 
+/** Pulsing placeholder block; still under reduced motion. */
+export function Skeleton({ style }: { style?: StyleProp<ViewStyle> }) {
+  const reduce = useReducedMotion();
+  const o = useSharedValue(1);
+  useEffect(() => {
+    if (!reduce) o.set(withRepeat(withTiming(0.45, { duration: 700 }), -1, true));
+  }, [o, reduce]);
+  const pulse = useAnimatedStyle(() => ({ opacity: o.value }));
+  return <Animated.View style={[{ backgroundColor: C.sunk, borderRadius: R.sm }, style, pulse]} />;
+}
+
+/** Content loading: two product-card shaped placeholders, matching the layout that replaces them. */
 export const Loading = () => (
-  <View style={{ padding: 48, alignItems: 'center' }}>
-    <ActivityIndicator color={C.primary} size="large" />
+  <View accessible accessibilityLabel="Loading" style={{ flexDirection: 'row', gap: S.md, paddingHorizontal: S.lg, paddingVertical: S.sm }}>
+    {[0, 1].map((k) => (
+      <View key={k} style={[card, { flex: 1, padding: S.md, gap: S.sm }]}>
+        <Skeleton style={{ height: 110, borderRadius: R.md }} />
+        <Skeleton style={{ height: 14, width: '85%' }} />
+        <Skeleton style={{ height: 12, width: '50%' }} />
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+          <Skeleton style={{ height: 18, width: '40%' }} />
+          <Skeleton style={{ height: 40, width: 40, borderRadius: R.md }} />
+        </View>
+      </View>
+    ))}
   </View>
 );
 
@@ -260,7 +283,7 @@ export function SectionTitle({ title, action, onAction }: { title: string; actio
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: S.lg, marginTop: S.xl, marginBottom: S.sm }}>
       <Txt v="title">{title}</Txt>
       {action && (
-        <Pressable onPress={onAction} hitSlop={12} accessibilityRole="link" style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+        <Pressable android_ripple={{ color: C.ripple }} onPress={onAction} hitSlop={12} accessibilityRole="link" style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 2 }}>
           <Txt v="label" style={{ color: C.primary }}>
             {action}
           </Txt>

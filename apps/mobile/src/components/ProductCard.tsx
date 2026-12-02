@@ -72,7 +72,7 @@ export function QtyStepper({ value, onChange, min = 0, max = 10, h = 36 }: { val
   const key = { width: h, height: h, borderRadius: R.md - 2, alignItems: 'center', justifyContent: 'center' } as const;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm }}>
-      <Pressable
+      <Pressable android_ripple={{ color: C.ripple }}
         accessibilityRole="button"
         accessibilityLabel={remove ? 'Remove' : 'Decrease quantity'}
         accessibilityState={{ disabled: floor }}
@@ -85,7 +85,7 @@ export function QtyStepper({ value, onChange, min = 0, max = 10, h = 36 }: { val
       <Txt v="label" style={{ minWidth: 18, textAlign: 'center', fontVariant: ['tabular-nums'] }} accessibilityLabel={`Quantity ${value}`}>
         {value}
       </Txt>
-      <Pressable
+      <Pressable android_ripple={{ color: C.ripple }}
         accessibilityRole="button"
         accessibilityLabel="Increase quantity"
         accessibilityState={{ disabled: top }}

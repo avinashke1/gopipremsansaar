@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
-import { FlatList, Pressable, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppBar, Button, EmptyState, Icon, IconButton, Txt } from '@/components/ui';
+import { AppBar, Button, card, EmptyState, Icon, IconButton, Txt } from '@/components/ui';
 import { useApp } from '@/store/app';
 import { C, R, S } from '@/theme';
 
@@ -24,7 +24,7 @@ export default function Addresses() {
         renderItem={({ item: a }) => {
           const isDef = a.id === def;
           return (
-            <View style={{ backgroundColor: C.card, borderRadius: R.lg, borderWidth: isDef ? 1.5 : 1, borderColor: isDef ? C.primary : C.line, padding: S.lg, paddingRight: S.xs, flexDirection: 'row' }}>
+            <View style={{ ...card, borderWidth: isDef ? 1.5 : StyleSheet.hairlineWidth, borderColor: isDef ? C.primary : C.line, padding: S.lg, paddingRight: S.xs, flexDirection: 'row' }}>
               <View style={{ flex: 1, gap: 2 }}>
                 <View style={{ flexDirection: 'row', gap: S.sm, alignItems: 'center' }}>
                   <Txt v="label">{a.label}</Txt>
@@ -41,7 +41,7 @@ export default function Addresses() {
                   {a.line1}, {a.locality}, {a.city}, {a.state} {a.pin}
                 </Txt>
                 {!isDef && (
-                  <Pressable onPress={() => setDefault(a.id)} style={{ minHeight: 44, justifyContent: 'center' }} accessibilityRole="button">
+                  <Pressable android_ripple={{ color: C.ripple }} onPress={() => setDefault(a.id)} style={{ minHeight: 44, justifyContent: 'center' }} accessibilityRole="button">
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                       <Icon name="check-circle-outline" size={18} color={C.accentInk} />
                       <Txt v="label" style={{ color: C.accentInk }}>

@@ -1,18 +1,21 @@
 import { router } from 'expo-router';
-import { FlatList, useWindowDimensions, View } from 'react-native';
+import { FlatList, Pressable, View } from 'react-native';
 
-import { ProductCard } from '@/components/ProductCard';
-import { Button, EmptyState, TabHeader, Txt } from '@/components/ui';
+import { Packshot } from '@/components/Packshot';
+import { StampAdd, WishHeart } from '@/components/ProductCard';
+import { Button, card, Divider, EmptyState, Price, TabHeader, Txt } from '@/components/ui';
 import type { Product } from '@/data/catalog';
-import { productById } from '@/services/api';
+import { categoryById, productById } from '@/services/api';
 import { useApp } from '@/store/app';
-import { C, S } from '@/theme';
+import { C, DYES, R, S } from '@/theme';
 
 export default function Wishlist() {
-  const { width } = useWindowDimensions();
   const ids = useApp((s) => s.wishlist);
+  const cart = useApp((s) => s.cart);
+  const add = useApp((s) => s.addToCart);
   const items = ids.map(productById).filter((p): p is Product => !!p);
-  const w = (width - S.lg * 2 - S.md) / 2;
+  const addable = items.filter((p) => p.stock > 0 && !cart[p.id]);
+
   return (
     <View style={{ flex: 1, backgroundColor: C.ground }}>
       <TabHeader title="Wishlist">
@@ -24,11 +27,43 @@ export default function Wishlist() {
       </TabHeader>
       <FlatList
         data={items}
-        numColumns={2}
         keyExtractor={(p) => p.id}
-        columnWrapperStyle={{ gap: S.md }}
-        contentContainerStyle={{ padding: S.lg, gap: S.md, paddingBottom: S.xxl + S.lg }}
-        renderItem={({ item }) => <ProductCard product={item} width={w} />}
+        contentContainerStyle={{ padding: S.lg, paddingBottom: S.xxl + S.xl }}
+        ItemSeparatorComponent={() => <Divider />}
+        renderItem={({ item: p }) => {
+          const dye = categoryById(p.categoryId)?.dye ?? 'leaf';
+          return (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, paddingVertical: S.md }}>
+              <Pressable onPress={() => router.push(`/product/${p.id}`)} accessibilityRole="link" accessibilityLabel={p.name} style={({ pressed }) => ({ flex: 1, flexDirection: 'row', alignItems: 'center', gap: S.md, opacity: pressed ? 0.8 : 1 })}>
+                <View style={{ width: 72, height: 72, borderRadius: R.md, backgroundColor: DYES[dye].tint, alignItems: 'center', justifyContent: 'flex-end' }}>
+                  <Packshot form={p.form} dye={dye} size={56} />
+                </View>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Txt v="label" numberOfLines={2}>
+                    {p.name}
+                  </Txt>
+                  <Txt v="bodySm" style={{ color: C.inkMute }}>
+                    {p.pack}
+                  </Txt>
+                  <Price price={p.price} mrp={p.mrp} />
+                </View>
+              </Pressable>
+              <View style={{ alignItems: 'flex-end', gap: S.xs }}>
+                <View style={{ marginTop: -8, marginRight: -8 }}>
+                  <WishHeart id={p.id} />
+                </View>
+                <StampAdd product={p} size={36} />
+              </View>
+            </View>
+          );
+        }}
+        ListFooterComponent={
+          addable.length > 1 ? (
+            <View style={[card, { marginTop: S.lg, padding: S.md }]}>
+              <Button title={`Add all ${addable.length} to cart`} icon="cart-plus" onPress={() => addable.forEach((p) => add(p.id))} />
+            </View>
+          ) : undefined
+        }
         ListEmptyComponent={
           <EmptyState
             motif="leaf"
