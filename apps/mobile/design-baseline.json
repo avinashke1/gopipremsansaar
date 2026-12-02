@@ -1,9 +1,9 @@
 {
   "tool": "mobile-redesign-app",
   "version": 1,
-  "date": "2026-12-01",
+  "date": "2026-12-02",
   "pass": "static + committed emulator screenshots (docs/screenshots); live emulator pass pending",
-  "mode": "preserve (Pichwai lotus-pond system already chosen; finish applying it)",
+  "mode": "overhaul (owner-approved Tulsi & Kesar + commerce-kit layouts from owner references)",
   "designScore": "A-",
   "slopScore": "A",
   "categories": {
@@ -76,7 +76,8 @@
       "tell": 37,
       "phase": 2,
       "summary": "Spinner-only loading on home rails, categories, product grid and product detail; the 180ms mock delay makes it flash",
-      "status": "open"
+      "status": "fixed",
+      "resolution": "skeleton card placeholders"
     },
     {
       "id": "FINDING-008",
@@ -85,7 +86,8 @@
       "tell": 35,
       "phase": 3,
       "summary": "28 of 31 Pressables give no press feedback (cards, tiles, rows, offer banners)",
-      "status": "open"
+      "status": "fixed",
+      "resolution": "ripple on every Pressable lacking feedback"
     },
     {
       "id": "FINDING-009",
@@ -103,7 +105,8 @@
       "tell": 3,
       "phase": 4,
       "summary": "Mixed surface language and card stacks: shadow cards (product, category, cart line, orders) next to bordered cards; order details is 5 stacked cards plus 2 notices; checkout wraps each step in a card",
-      "status": "open"
+      "status": "fixed",
+      "resolution": "one lifted card style; list rows use hairlines"
     },
     {
       "id": "FINDING-011",
@@ -120,7 +123,8 @@
       "tell": 34,
       "phase": 4,
       "summary": "Address form: locality, city, state lack autoComplete hints; recipient phone lacks autoComplete=tel",
-      "status": "open"
+      "status": "fixed",
+      "resolution": "address autoComplete + keyboard Next chain"
     },
     {
       "id": "FINDING-013",
@@ -129,7 +133,24 @@
       "tell": 30,
       "phase": 4,
       "summary": "Profile header greets 'Namaste, {name}'; account screens read better content-first",
-      "status": "open"
+      "status": "fixed",
+      "resolution": "Profile header is an account card, no greeting"
+    },
+    {
+      "id": "FINDING-014",
+      "impact": "high",
+      "category": "forms",
+      "summary": "Address form needed the keyboard closed between fields; Save sat under the system nav bar",
+      "status": "fixed",
+      "resolution": "Next-key chaining, padding KeyboardAvoidingView, Save pinned above insets"
+    },
+    {
+      "id": "FINDING-015",
+      "impact": "medium",
+      "category": "typography",
+      "summary": "Android clipped '% off' in price rows (sibling Texts)",
+      "status": "fixed",
+      "resolution": "Price as one nested-span paragraph"
     }
   ],
   "dismissed": [
@@ -140,8 +161,15 @@
     "tab navigator label/badge sizes and Badge primitive internals: navigator config, not screen styling"
   ],
   "unverified": [
+    "signed-in Profile header on device",
     "1.3x font scale",
     "TalkBack pass",
-    "keyboard over sticky footers on device"
+    "onboarding and Search restyle on device",
+    "Help, Addresses and Login visual pass after Phase C"
+  ],
+  "open": [
+    "FINDING-006 dark mode (deferred, light mode approved)",
+    "FINDING-009 PIN and sort sheets still separate Modals",
+    "FINDING-011 search back fallback"
   ]
 }
