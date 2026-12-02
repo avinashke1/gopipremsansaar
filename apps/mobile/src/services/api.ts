@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { CATEGORIES, PRODUCTS, type Product } from '@/data/catalog';
 
-export type Sort = 'popular' | 'priceAsc' | 'priceDesc';
+export type Sort = 'popular' | 'priceAsc' | 'priceDesc' | 'trending';
 export type ProductQuery = {
   categoryId?: string;
   q?: string;
@@ -33,6 +33,8 @@ function listProducts(p: ProductQuery): Product[] {
   if (p.sort === 'priceAsc') out = [...out].sort((a, b) => a.price - b.price);
   if (p.sort === 'priceDesc') out = [...out].sort((a, b) => b.price - a.price);
   if (p.sort === 'popular' || p.flag === 'bestseller') out = [...out].sort((a, b) => b.popularity - a.popularity);
+  // Trending = most rated in the demo seed; the backend will rank by recent orders.
+  if (p.sort === 'trending') out = [...out].sort((a, b) => b.ratingCount - a.ratingCount);
   return p.flag ? out.slice(0, 10) : out;
 }
 

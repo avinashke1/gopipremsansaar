@@ -1,9 +1,9 @@
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppBar, Divider, Icon, type IconName, Notice, Txt } from '@/components/ui';
+import { AppBar, card, Divider, Icon, type IconName, Notice, Txt } from '@/components/ui';
 import { STORE } from '@/config/store';
-import { C, R, S } from '@/theme';
+import { C, S } from '@/theme';
 
 const POLICIES: [IconName, string][] = [
   ['truck-outline', 'Shipping policy'],
@@ -24,7 +24,7 @@ export default function Help() {
       <AppBar title="Help & policies" />
       <ScrollView contentContainerStyle={{ padding: S.lg, gap: S.lg, paddingBottom: insets.bottom + S.lg }}>
         <Txt v="title">Contact {STORE.name}</Txt>
-        <View style={{ backgroundColor: C.card, borderRadius: R.lg, borderWidth: 1, borderColor: C.line }}>
+        <View style={card}>
           {contact.map(([icon, label, value], i) => (
             <View key={label}>
               {i > 0 && <Divider style={{ marginLeft: 56 }} />}
@@ -39,7 +39,7 @@ export default function Help() {
           ))}
         </View>
         <Txt v="title">Policies</Txt>
-        <View style={{ backgroundColor: C.card, borderRadius: R.lg, borderWidth: 1, borderColor: C.line }}>
+        <View style={card}>
           {POLICIES.map(([icon, label], i) => (
             <View key={label}>
               {i > 0 && <Divider style={{ marginLeft: 56 }} />}

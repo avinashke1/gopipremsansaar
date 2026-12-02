@@ -5,11 +5,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { Grow, Motif } from '@/components/Motif';
-import { AppBar, Button, DemoTag, Divider, EmptyState, Notice, Txt } from '@/components/ui';
+import { AppBar, Button, card, DemoTag, Divider, EmptyState, Icon, Notice, Txt } from '@/components/ui';
 import { rupees } from '@/lib/pricing';
 import { etaText } from '@/components/Pin';
 import { mockStage, TRACKING_STAGES, useApp } from '@/store/app';
-import { C, R, S } from '@/theme';
+import { C, S } from '@/theme';
 
 export default function OrderScreen() {
   const insets = useSafeAreaInsets();
@@ -31,15 +31,20 @@ export default function OrderScreen() {
       <AppBar title={placed ? 'Order placed' : 'Order details'} right={placed ? undefined : null} />
       <ScrollView contentContainerStyle={{ padding: S.lg, gap: S.lg, paddingBottom: insets.bottom + S.xxl }}>
         {placed && (
-          <Animated.View entering={FadeIn.duration(400)} style={{ backgroundColor: C.primaryTint, borderRadius: R.lg, overflow: 'hidden' }}>
-            <View style={{ padding: S.xl, alignItems: 'center', gap: S.sm }}>
-              <View style={{ height: 80, justifyContent: 'flex-end' }}>
-                <Grow height={80} delay={200} duration={800}>
-                  <Motif size={80} />
-                </Grow>
+          <Animated.View entering={FadeIn.duration(400)}>
+            <View style={{ paddingVertical: S.lg, alignItems: 'center', gap: S.sm }}>
+              <View style={{ width: 148, height: 148, borderRadius: 74, backgroundColor: C.primaryTint, alignItems: 'center', justifyContent: 'center', marginBottom: S.sm }}>
+                <View style={{ height: 96, justifyContent: 'flex-end' }}>
+                  <Grow height={96} delay={200} duration={800}>
+                    <Motif size={96} />
+                  </Grow>
+                </View>
+                <View style={{ position: 'absolute', right: 10, bottom: 10, width: 40, height: 40, borderRadius: 20, backgroundColor: C.accent, borderWidth: 3, borderColor: C.ground, alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name="check" size={22} color={C.onPrimary} />
+                </View>
               </View>
               <Txt v="headline" style={{ color: C.primaryDeep, textAlign: 'center' }}>
-                Thank you, your order is in
+                Your order is placed
               </Txt>
               <Txt v="body" style={{ color: C.inkSoft, textAlign: 'center' }}>
                 {order.number} · {rupees(order.total)}
@@ -49,7 +54,7 @@ export default function OrderScreen() {
           </Animated.View>
         )}
 
-        <View style={{ backgroundColor: C.card, borderRadius: R.lg, borderWidth: 1, borderColor: C.line, padding: S.lg, gap: S.xs }}>
+        <View style={{ ...card, padding: S.lg, gap: S.xs }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
             <Txt v="titleSm">{order.number}</Txt>
             <DemoTag text="MOCK TRACKING" />
@@ -62,7 +67,7 @@ export default function OrderScreen() {
           </Txt>
         </View>
 
-        <View style={{ backgroundColor: C.card, borderRadius: R.lg, borderWidth: 1, borderColor: C.line, padding: S.lg }}>
+        <View style={{ ...card, padding: S.lg }}>
           {TRACKING_STAGES.map((s, i) => {
             const done = i <= stage;
             const current = i === stage;
@@ -90,7 +95,7 @@ export default function OrderScreen() {
             : 'Turn on WhatsApp order updates from Profile to get confirmation and delivery messages.'}
         </Notice>
 
-        <View style={{ backgroundColor: C.card, borderRadius: R.lg, borderWidth: 1, borderColor: C.line, padding: S.lg, gap: S.sm }}>
+        <View style={{ ...card, padding: S.lg, gap: S.sm }}>
           <Txt v="titleSm">Items</Txt>
           {order.lines.map((l) => (
             <View key={l.productId} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: S.md }}>
@@ -110,7 +115,7 @@ export default function OrderScreen() {
           <Txt v="bodySm">{order.payment === 'phonepe' ? 'PhonePe (demo, not charged)' : 'UPI QR · pending verification'}</Txt>
         </View>
 
-        <View style={{ backgroundColor: C.card, borderRadius: R.lg, borderWidth: 1, borderColor: C.line, padding: S.lg, gap: 2 }}>
+        <View style={{ ...card, padding: S.lg, gap: 2 }}>
           <Txt v="titleSm">Delivery address</Txt>
           <Txt v="bodySm" style={{ color: C.ink }}>
             {order.address.name} · {order.address.phone}

@@ -30,6 +30,7 @@ export const C = {
   whatsapp: '#25D366', // brand green, WhatsApp icon only
   scrim: 'rgba(28,38,32,0.45)',
   ripple: 'rgba(28,38,32,0.08)',
+  rippleOnDark: 'rgba(255,255,255,0.2)',
 } as const;
 
 // Category stages. Keys are catalogue data; values are sacred-herb tints.
@@ -75,13 +76,29 @@ export const T = {
 } satisfies Record<string, TextStyle>;
 
 export const S = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
-export const R = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, pill: 999 } as const;
+export const R = { xs: 4, sm: 8, md: 12, lg: 18, xl: 24, pill: 999 } as const;
 
-// Sticky bars only; content is grouped by space and hairlines, never by card shadows.
+// Elevation: lift for cards and tiles (border does the work on Android, shadow adds depth), bar for sticky footers, fab for the cart button.
+export const lift = {
+  shadowColor: '#1C2620',
+  shadowOpacity: 0.06,
+  shadowRadius: 12,
+  shadowOffset: { width: 0, height: 4 },
+  elevation: 2,
+} as const;
+
 export const shadow = {
   shadowColor: '#1C2620',
   shadowOpacity: 0.06,
   shadowRadius: 8,
   shadowOffset: { width: 0, height: -2 },
-  elevation: 3,
+  elevation: 8,
+} as const;
+
+export const fab = {
+  shadowColor: '#AD5212',
+  shadowOpacity: 0.3,
+  shadowRadius: 10,
+  shadowOffset: { width: 0, height: 4 },
+  elevation: 6,
 } as const;

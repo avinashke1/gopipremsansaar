@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { FlatList, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Motif } from '@/components/Motif';
@@ -11,7 +11,7 @@ import { AppBar, Button, DemoTag, Divider, Dots, EmptyState, Icon, IconButton, L
 import { rupees } from '@/lib/pricing';
 import { categoryById, useProduct, useProducts } from '@/services/api';
 import { cartCount, useApp } from '@/store/app';
-import { C, DYES, R, S } from '@/theme';
+import { C, DYES, R, S, shadow } from '@/theme';
 
 export default function ProductScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -54,7 +54,7 @@ export default function ProductScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: C.ground }}>
-      <AppBar right={<><WishHeart id={p.id} />{cartAction}</>} />
+      <AppBar right={cartAction} />
       <ScrollView contentContainerStyle={{ paddingBottom: 120 + insets.bottom }}>
         <FlatList
           data={slides}
@@ -64,7 +64,7 @@ export default function ProductScreen() {
           keyExtractor={(s) => s}
           onMomentumScrollEnd={(e) => setSlide(Math.round(e.nativeEvent.contentOffset.x / width))}
           renderItem={({ item }) => (
-            <View style={{ width, height: width * 0.86, backgroundColor: d.tint, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+            <View style={{ width, height: width * 0.86, backgroundColor: d.tint, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderBottomLeftRadius: R.xl, borderBottomRightRadius: R.xl }}>
               {item === 'ingredients' ? (
                 <View style={{ backgroundColor: C.card, borderRadius: R.lg, padding: S.xl, width: width * 0.72, gap: S.md, alignItems: 'center' }}>
                   <Motif size={56} />
@@ -82,7 +82,14 @@ export default function ProductScreen() {
         <Dots n={slides.length} i={slide} label={`Image ${slide + 1} of ${slides.length}`} style={{ alignSelf: 'center', marginTop: S.md }} />
 
         <View style={{ padding: S.lg, gap: S.md }}>
-          <Txt v="headline">{p.name}</Txt>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: S.sm }}>
+            <Txt v="headline" style={{ flex: 1 }}>
+              {p.name}
+            </Txt>
+            <View style={{ marginTop: -8, marginRight: -12 }}>
+              <WishHeart id={p.id} size={26} />
+            </View>
+          </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm, flexWrap: 'wrap' }}>
             <Txt v="bodySm">
               {p.brand} · {cat?.name} · {p.pack}
@@ -131,35 +138,31 @@ export default function ProductScreen() {
 
         <Divider style={{ marginHorizontal: S.lg }} />
 
-        <View style={{ padding: S.lg, gap: S.lg }}>
-          <Block title="About this product">{p.shortDescription} Full description, approved usage and claims will be supplied by the brand after regulatory review.</Block>
-          <Block title="Ingredients">{p.ingredients.join(', ')}</Block>
-          <Block title="How to use">Directions for use will be printed on the pack. Follow the label or your practitioner’s advice.</Block>
-          <Block title="Storage">Store in a cool, dry place away from direct sunlight. Keep out of reach of children.</Block>
-          <View style={{ gap: S.sm }}>
-            <Txt v="titleSm">Product details</Txt>
-            <View style={{ borderWidth: 1, borderColor: C.line, borderRadius: R.md, backgroundColor: C.card }}>
-              {[
-                ['SKU', p.sku],
-                ['Pack size', p.pack],
-                ['Net weight (shipping)', `${p.weightGrams} g`],
-                ['HSN code', p.hsn],
-                ['GST rate', `${p.gstRate}%`],
-                ['Manufacturer', 'To be supplied'],
-                ['Batch / expiry', 'Printed on pack'],
-              ].map(([k, v], i) => (
-                <View key={k}>
-                  {i > 0 && <Divider />}
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', padding: S.md, gap: S.md }}>
-                    <Txt v="bodySm">{k}</Txt>
-                    <Txt v="labelMd" style={{ flexShrink: 1, textAlign: 'right' }}>
-                      {v}
-                    </Txt>
-                  </View>
-                </View>
-              ))}
-            </View>
-          </View>
+        <View style={{ paddingHorizontal: S.lg }}>
+          <Fold title="About this product" open>
+            {p.shortDescription} Full description, approved usage and claims will be supplied by the brand after regulatory review.
+          </Fold>
+          <Fold title="Ingredients">{p.ingredients.join(', ')}</Fold>
+          <Fold title="How to use">Directions for use will be printed on the pack. Follow the label or your practitioner’s advice.</Fold>
+          <Fold title="Storage">Store in a cool, dry place away from direct sunlight. Keep out of reach of children.</Fold>
+          <Fold title="Product details">
+            {[
+              ['SKU', p.sku],
+              ['Pack size', p.pack],
+              ['Net weight (shipping)', `${p.weightGrams} g`],
+              ['HSN code', p.hsn],
+              ['GST rate', `${p.gstRate}%`],
+              ['Manufacturer', 'To be supplied'],
+              ['Batch / expiry', 'Printed on pack'],
+            ].map(([k, v]) => (
+              <View key={k} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6, gap: S.md }}>
+                <Txt v="bodySm">{k}</Txt>
+                <Txt v="labelMd" style={{ flexShrink: 1, textAlign: 'right' }}>
+                  {v}
+                </Txt>
+              </View>
+            ))}
+          </Fold>
         </View>
 
         <SectionTitle title="More from this range" />
@@ -185,7 +188,7 @@ export default function ProductScreen() {
           </Pressable>
         </View>
       )}
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: C.card, borderTopWidth: 1, borderTopColor: C.line, padding: S.md, paddingBottom: insets.bottom + S.md, flexDirection: 'row', gap: S.md }}>
+      <View style={[{ position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: C.card, padding: S.lg, paddingBottom: insets.bottom + S.md, flexDirection: 'row', gap: S.md, borderTopLeftRadius: R.xl, borderTopRightRadius: R.xl }, shadow]}>
         {out ? (
           <Button title="Out of stock" disabled style={{ flex: 1 }} />
         ) : (
@@ -199,13 +202,28 @@ export default function ProductScreen() {
   );
 }
 
-function Block({ title, children }: { title: string; children: React.ReactNode }) {
+/** Expandable detail row with a chevron, like a product spec sheet. */
+function Fold({ title, children, open: start = false }: { title: string; children: React.ReactNode; open?: boolean }) {
+  const [open, setOpen] = useState(start);
   return (
-    <View style={{ gap: 4 }}>
-      <Txt v="titleSm">{title}</Txt>
-      <Txt v="body" style={{ color: C.inkSoft }}>
-        {children}
-      </Txt>
+    <View style={{ borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line }}>
+      <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityState={{ expanded: open }} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 56 }}>
+        <Txt v="titleSm" style={{ flex: 1 }}>
+          {title}
+        </Txt>
+        <Icon name={open ? 'chevron-up' : 'chevron-down'} size={22} color={C.inkSoft} />
+      </Pressable>
+      {open && (
+        <View style={{ paddingBottom: S.lg }}>
+          {typeof children === 'string' ? (
+            <Txt v="body" style={{ color: C.inkSoft }}>
+              {children}
+            </Txt>
+          ) : (
+            children
+          )}
+        </View>
+      )}
     </View>
   );
 }

@@ -5,11 +5,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { etaText } from '@/components/Pin';
 import { cartLines, PriceSummary, quoteFor } from '@/components/PriceSummary';
-import { AppBar, Button, DemoTag, Icon, type IconName, Notice, Txt } from '@/components/ui';
+import { AppBar, Button, card, DemoTag, Icon, type IconName, Notice, Txt } from '@/components/ui';
 import { STORE } from '@/config/store';
 import { rupees } from '@/lib/pricing';
 import { useApp } from '@/store/app';
-import { C, R, S } from '@/theme';
+import { C, S } from '@/theme';
 
 type Pay = 'phonepe' | 'qr';
 
@@ -135,7 +135,7 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
         </View>
         <Txt v="title">{title}</Txt>
       </View>
-      <View style={{ backgroundColor: C.card, borderRadius: R.lg, borderWidth: 1, borderColor: C.line, padding: S.lg, gap: S.md }}>{children}</View>
+      <View style={{ ...card, padding: S.lg, gap: S.md }}>{children}</View>
     </View>
   );
 }

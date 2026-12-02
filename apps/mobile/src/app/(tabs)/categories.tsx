@@ -21,25 +21,22 @@ export default function Categories() {
           numColumns={2}
           keyExtractor={(c) => c.id}
           columnWrapperStyle={{ gap: S.md }}
-          contentContainerStyle={{ padding: S.lg, gap: S.lg }}
+          contentContainerStyle={{ padding: S.lg, gap: S.lg, paddingBottom: S.xxl + S.lg }}
           renderItem={({ item: c }) => {
             const d = DYES[c.dye];
             return (
-              <Pressable onPress={() => router.push(`/category/${c.id}`)} accessibilityRole="link" style={({ pressed }) => ({ width: w, opacity: pressed ? 0.85 : 1 })}>
-                <View style={{ height: 112, borderRadius: R.lg, backgroundColor: d.tint, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' }}>
-                  <Packshot form={c.form} dye={c.dye} size={72} />
-                </View>
-                <View style={{ paddingTop: S.sm, gap: 2 }}>
-                  <Txt v="label" numberOfLines={2}>
-                    {c.name}
-                  </Txt>
-                  <Txt v="bodySm" numberOfLines={2}>
-                    {c.description}
-                  </Txt>
-                  <Txt v="labelSm" style={{ color: C.inkMute, marginTop: 2 }}>
-                    {productCount(c.id)} products
-                  </Txt>
-                </View>
+              <Pressable
+                onPress={() => router.push(`/category/${c.id}`)}
+                accessibilityRole="link"
+                accessibilityLabel={`${c.name}, ${productCount(c.id)} products`}
+                style={({ pressed }) => ({ width: w, minHeight: 176, borderRadius: R.lg, backgroundColor: d.tint, borderWidth: 1, borderColor: d.ink + '40', alignItems: 'center', padding: S.md, gap: S.sm, opacity: pressed ? 0.8 : 1 })}>
+                <Packshot form={c.form} dye={c.dye} size={78} />
+                <Txt v="label" numberOfLines={2} style={{ textAlign: 'center', color: d.deep }}>
+                  {c.name}
+                </Txt>
+                <Txt v="labelSm" style={{ color: C.inkMute }}>
+                  {productCount(c.id)} products
+                </Txt>
               </Pressable>
             );
           }}

@@ -27,7 +27,7 @@ export default function Wishlist() {
         numColumns={2}
         keyExtractor={(p) => p.id}
         columnWrapperStyle={{ gap: S.md }}
-        contentContainerStyle={{ padding: S.lg, gap: S.md }}
+        contentContainerStyle={{ padding: S.lg, gap: S.md, paddingBottom: S.xxl + S.lg }}
         renderItem={({ item }) => <ProductCard product={item} width={w} />}
         ListEmptyComponent={
           <EmptyState

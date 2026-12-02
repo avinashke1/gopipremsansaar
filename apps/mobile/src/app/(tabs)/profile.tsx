@@ -2,10 +2,10 @@ import Constants from 'expo-constants';
 import { router, type Href } from 'expo-router';
 import { Pressable, ScrollView, Switch, View } from 'react-native';
 
-import { Button, Divider, Icon, type IconName, TabHeader, Txt } from '@/components/ui';
+import { Button, card, Divider, Icon, type IconName, TabHeader, Txt } from '@/components/ui';
 import { STORE } from '@/config/store';
 import { useApp } from '@/store/app';
-import { C, R, S } from '@/theme';
+import { C, S } from '@/theme';
 
 export default function Profile() {
   const user = useApp((s) => s.user);
@@ -66,7 +66,7 @@ export default function Profile() {
 }
 
 function Group({ children }: { children: React.ReactNode }) {
-  return <View style={{ backgroundColor: C.card, borderRadius: R.lg, borderWidth: 1, borderColor: C.line, overflow: 'hidden' }}>{children}</View>;
+  return <View style={{ ...card, overflow: 'hidden' }}>{children}</View>;
 }
 
 function Row({ icon, label, value, to }: { icon: IconName; label: string; value?: string; to: Href }) {

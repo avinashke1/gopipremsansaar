@@ -6,7 +6,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View, type P
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { rupees } from '@/lib/pricing';
-import { C, F, R, S, T } from '@/theme';
+import { C, F, lift, R, S, T } from '@/theme';
 
 import { Grow, Motif, type MotifKind } from './Motif';
 
@@ -38,9 +38,9 @@ export function Button({ title, kind = 'filled', icon, loading, disabled, style,
       android_ripple={{ color: C.ripple }}
       style={({ pressed }) => [
         {
-          minHeight: 48,
+          minHeight: 52,
           paddingHorizontal: S.lg,
-          borderRadius: R.md,
+          borderRadius: 16,
           backgroundColor: off && kind !== 'text' && kind !== 'outlined' ? C.sunk : k.bg,
           borderWidth: k.border ? 1.5 : 0,
           borderColor: off ? C.line : k.border,
@@ -262,15 +262,19 @@ export function SectionTitle({ title, action, onAction }: { title: string; actio
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: S.lg, marginTop: S.xl, marginBottom: S.sm }}>
       <Txt v="title">{title}</Txt>
       {action && (
-        <Pressable onPress={onAction} hitSlop={12} accessibilityRole="link" style={{ minHeight: 48, justifyContent: 'center' }}>
-          <Txt v="label" style={{ color: C.accentInk }}>
+        <Pressable onPress={onAction} hitSlop={12} accessibilityRole="link" style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+          <Txt v="label" style={{ color: C.primary }}>
             {action}
           </Txt>
+          <Icon name="chevron-right" size={18} color={C.primary} />
         </Pressable>
       )}
     </View>
   );
 }
+
+/** White lifted surface: product cards, tiles, grouped sections. */
+export const card = { backgroundColor: C.card, borderRadius: R.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, ...lift } as const;
 
 export const Divider = ({ style }: { style?: ViewStyle }) => <View style={[{ height: StyleSheet.hairlineWidth, backgroundColor: C.line }, style]} />;
 

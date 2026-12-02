@@ -4,9 +4,9 @@ import { STORE } from '@/config/store';
 import type { Product } from '@/data/catalog';
 import { quote, rupees } from '@/lib/pricing';
 import { productById } from '@/services/api';
-import { C, R, S } from '@/theme';
+import { C, S } from '@/theme';
 
-import { Divider, Txt } from './ui';
+import { card, Divider, Txt } from './ui';
 
 export type Line = { product: Product; qty: number };
 
@@ -34,7 +34,7 @@ export function PriceSummary({ q }: { q: ReturnType<typeof quote> }) {
   );
   const inter = q.zone === 'otherState';
   return (
-    <View style={{ backgroundColor: C.card, borderRadius: R.lg, borderWidth: 1, borderColor: C.line, padding: S.lg, gap: S.sm }}>
+    <View style={{ ...card, padding: S.lg, gap: S.sm }}>
       <Txt v="titleSm">Price details</Txt>
       {row('Total MRP', rupees(q.mrpTotal))}
       {q.discount > 0 && row('Discount on MRP', '−' + rupees(q.discount), { tone: C.success })}
