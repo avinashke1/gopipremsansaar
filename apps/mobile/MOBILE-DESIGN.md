@@ -31,8 +31,8 @@ Tabs `home` (Sansaar, no dock), `care`, `jhula`, `cart`; dock shows Sansaar, Car
 - Keep `predictiveBackGestureEnabled` false: React Native only handles that callback from Android 16, so Back closed the app on 13–15.
 - Reviews: verified buyers with a delivered order only, one per product (all sizes of a jhula share). No sample ratings. Offensive words block posting (`lib/profanity.ts`). The check is on-device until the server owns it.
 - Seva Mandal card on Sansaar opens https://gopipremsevamandal.org in the browser.
-- Adding to the cart pops a small matki of makhan on that item's own picture only (`AddedPop`, inside `ProductArt` and over the product gallery); no screen-wide add animation.
-- Invoice: `lib/invoice.ts` HTML through the Android print screen (Save as PDF). Marked demo until a GSTIN and real payments exist.
+- Adding to the cart pops a small mor pankh on that item's own picture only (`AddedPop`, inside `ProductArt` and over the product gallery); no screen-wide add animation.
+- Invoice: `lib/invoice.ts` HTML saved as a PDF straight to Downloads (`lib/saveInvoice.ts` + `modules/save-download`); below Android 10 it opens the print screen instead. Marked demo until a GSTIN and real payments exist.
 
 ## Logo and accounts
 

@@ -3,7 +3,7 @@ import { useEffect, type ComponentType, type ReactNode } from 'react';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Ellipse, G, Line, Path, Rect } from 'react-native-svg';
 
-import { BANSURI_SHAPES, brandShapes, MATKI_SHAPES, type Shape } from '@/lib/logo';
+import { brandShapes, MATKI_SHAPES, PANKH_SHAPES, type Shape } from '@/lib/logo';
 import { C } from '@/theme';
 
 export type MotifKind = 'sprig' | 'leaf' | 'seed';
@@ -103,11 +103,11 @@ export function Matki({ size = 44 }: { size?: number }) {
   );
 }
 
-/** The logo's own bansuri, marking a finished step of the order journey. */
-export function Bansuri({ size = 40 }: { size?: number }) {
+/** A lifelike mor pankh; `size` is its height. */
+export function MorPankh({ size = 48 }: { size?: number }) {
   return (
-    <Svg width={size} height={size * 0.8} viewBox="-50 -46 100 80">
-      {draw(BANSURI_SHAPES)}
+    <Svg width={(size * 100) / 170} height={size} viewBox="0 0 100 170">
+      {draw(PANKH_SHAPES)}
     </Svg>
   );
 }

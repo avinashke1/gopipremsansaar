@@ -56,8 +56,36 @@ export const MATKI_SHAPES: Shape[] = [
   ...charan(['translate(41 78) rotate(-5) scale(1.35)', 'translate(59 78) rotate(5) scale(-1.35 1.35)']),
 ];
 
-/** The bansuri with its mor pankh, outlined for a white card. viewBox "-50 -46 100 80". */
-export const BANSURI_SHAPES: Shape[] = [feather('translate(8 -22) scale(0.62)', true), bansuri('rotate(-17)', true)];
+// A lifelike mor pankh for the sky and the cart: loose strands off a curved quill, and the layered eye.
+const strands = (from: number, to: number, count: number, side: 1 | -1, long: number): string =>
+  Array.from({ length: count }, (_, i) => {
+    const t = i / (count - 1);
+    const y = from + (to - from) * t;
+    const reach = (long + ((i * 7) % 5) * 1.6) * side; // uneven ends, as on a real feather
+    const u = Math.min(1, Math.max(0, (168 - y) / 112)); // where the curved quill is at this height
+    return `M${50 - 10 * u * (1 - u)} ${y}q${reach * 0.55} ${-6 - 10 * t} ${reach * (1 - 0.45 * t)} ${-22 - 20 * t}`;
+  }).join('');
+const strand = (d: string, stroke: string, width = 1): Shape => ['path', { d, stroke, strokeWidth: width, fill: 'none', strokeLinecap: 'round' }];
+const oval = (cy: number, rx: number, ry: number, fill: string): Shape => ['ellipse', { cx: 50, cy, rx, ry, fill }];
+
+/** viewBox "0 0 100 170". */
+export const PANKH_SHAPES: Shape[] = [
+  strand('M50 168Q45 118 50 56', '#B9A267', 2.4),
+  ...([-1, 1] as const).flatMap((side) => [
+    strand(strands(150, 62, 17, side, 30), '#2F7D4F', 0.9),
+    strand(strands(144, 58, 14, side, 36), '#8A8A36', 0.8),
+    strand(strands(96, 40, 12, side, 34), '#1F7A6A', 1.1),
+  ]),
+  strand('M50 40q-3 -16 -16 -30M50 38q-2 -18 -7 -34M50 38q1 -18 3 -36M50 39q4 -16 13 -32M50 42q8 -14 22 -26M50 44q-10 -12 -26 -22', '#3C8A58', 0.9),
+  oval(58, 25, 31, '#2F7D4F'),
+  oval(59, 22, 27, '#B98A2E'),
+  oval(61, 18.5, 22, '#D9A93A'),
+  oval(63, 15.5, 18, '#12998F'),
+  // the blue kidney-shaped heart, with its notch at the foot
+  ['path', { d: 'M50 52C63 52 66 66 60 74C57 78 53 75 50 71C47 75 43 78 40 74C34 66 37 52 50 52Z', fill: '#1B3F9C' }],
+  oval(63, 6, 7.5, '#0B1747'),
+  strand('M50 168Q45 118 50 76', '#D8C58A', 1),
+];
 
 export const svgText = (shapes: Shape[]): string =>
   shapes

@@ -1,8 +1,10 @@
-// Vrindavan winter morning behind the Sansaar greeting: a weak sun, temple shikhars, drifting fog and falling petals.
+// Vrindavan winter morning behind the Sansaar greeting: a weak sun, temple shikhars, drifting fog, falling petals and mor pankh.
 import { useEffect } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Defs, Ellipse, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+
+import { MorPankh } from './Motif';
 
 // Winter fog (kohra) banks: [top as a share of the sky, width as a share of the screen, height, drift ms, opacity]
 const FOG: [number, number, number, number, number][] = [
@@ -46,15 +48,29 @@ const PETALS: [number, number, number, number, string][] = [
   [0.93, 3300, 7200, 11, '#F4C95D'],
 ];
 
-function Petal({ x, delay, ms, size, color, height }: { x: number; delay: number; ms: number; size: number; color: string; height: number }) {
+// [x as a share of width, delay ms, fall ms, height]
+const PANKH: [number, number, number, number][] = [
+  [0.15, 1500, 11000, 30],
+  [0.54, 5200, 12500, 24],
+  [0.71, 200, 10000, 28],
+];
+
+// A feather floats down, rocking from side to side; a petal (a colour) tumbles.
+function Petal({ x, delay, ms, size, color, height }: { x: number; delay: number; ms: number; size: number; color?: string; height: number }) {
   const p = useSharedValue(0);
   useEffect(() => {
     p.set(withDelay(delay, withRepeat(withTiming(1, { duration: ms, easing: Easing.linear }), -1)));
   }, [delay, ms, p]);
   const style = useAnimatedStyle(() => ({
     opacity: p.value === 0 ? 0 : Math.min(1, (1 - p.value) * 3),
-    transform: [{ translateY: p.value * height }, { translateX: Math.sin(p.value * 9) * 14 }, { rotate: `${p.value * 540}deg` }],
+    transform: [{ translateY: p.value * height }, { translateX: Math.sin(p.value * 9) * 14 }, { rotate: color ? `${p.value * 540}deg` : `${Math.cos(p.value * 9) * 35}deg` }],
   }));
+  if (!color)
+    return (
+      <Animated.View style={[{ position: 'absolute', top: -size, left: x }, style]}>
+        <MorPankh size={size} />
+      </Animated.View>
+    );
   return <Animated.View style={[{ position: 'absolute', top: -size, left: x, width: size, height: size * 1.4, borderTopLeftRadius: size, borderBottomRightRadius: size, backgroundColor: color }, style]} />;
 }
 
@@ -85,6 +101,7 @@ export function Sky({ height }: { height: number }) {
         <Fog key={ms} i={i} top={top * height} w={w * width} h={h} ms={ms} opacity={opacity} screen={width} still={reduce} />
       ))}
       {!reduce && PETALS.map(([x, delay, ms, size, color]) => <Petal key={x} x={x * width} delay={delay} ms={ms} size={size} color={color} height={height} />)}
+      {!reduce && PANKH.map(([x, delay, ms, size]) => <Petal key={x} x={x * width} delay={delay} ms={ms} size={size} height={height} />)}
     </View>
   );
 }

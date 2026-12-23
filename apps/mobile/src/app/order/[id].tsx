@@ -1,4 +1,3 @@
-import { printAsync } from 'expo-print';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -6,10 +5,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { MatkiProgress } from '@/components/MatkiProgress';
-import { Bansuri, BrandMark, Grow, Motif } from '@/components/Motif';
+import { BrandMark, Grow, MorPankh, Motif } from '@/components/Motif';
 import { AppBar, Button, card, DemoTag, Divider, EmptyState, Icon, Notice, Txt } from '@/components/ui';
 import { STORE } from '@/config/store';
 import { invoiceHtml } from '@/lib/invoice';
+import { saveInvoice } from '@/lib/saveInvoice';
 import { rupees } from '@/lib/pricing';
 import { etaText } from '@/components/Pin';
 import { ProductArt } from '@/components/ProductCard';
@@ -31,6 +31,7 @@ export default function OrderScreen() {
 
   const [saving, setSaving] = useState(false);
   const [invoiceError, setInvoiceError] = useState(false);
+  const [savedAs, setSavedAs] = useState('');
 
   if (!order) return (<View style={{ flex: 1, backgroundColor: C.ground }}><AppBar title="Order" /><EmptyState title="Order not found" body="It may belong to another account." /></View>);
   const stage = mockStage(order, now);
@@ -39,24 +40,24 @@ export default function OrderScreen() {
   const download = async () => {
     setSaving(true);
     setInvoiceError(false);
+    setSavedAs('');
     const at = new Date();
     const when = (d: Date) => d.toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
     const a = order.address;
     try {
-      await printAsync({
-        html: invoiceHtml({
-          store: STORE,
-          number: order.number,
-          placedAt: when(created),
-          asOf: when(at),
-          stages: TRACKING_STAGES,
-          stage: mockStage(order, at.getTime()),
-          payment: order.payment === 'phonepe' ? 'PhonePe (demo, not charged)' : 'UPI QR, pending verification',
-          address: { name: a.name, phone: a.phone, lines: `${a.line1}, ${a.locality}, ${a.city}, ${a.state} ${a.pin}` },
-          items: order.lines.map((l) => ({ name: l.name, hsn: productById(l.productId)?.hsn ?? 'not set', qty: l.qty, price: l.price, gstRate: l.gstRate })),
-          total: order.total,
-        }),
+      const html = invoiceHtml({
+        store: STORE,
+        number: order.number,
+        placedAt: when(created),
+        asOf: when(at),
+        stages: TRACKING_STAGES,
+        stage: mockStage(order, at.getTime()),
+        payment: order.payment === 'phonepe' ? 'PhonePe (demo, not charged)' : 'UPI QR, pending verification',
+        address: { name: a.name, phone: a.phone, lines: `${a.line1}, ${a.locality}, ${a.city}, ${a.state} ${a.pin}` },
+        items: order.lines.map((l) => ({ name: l.name, hsn: productById(l.productId)?.hsn ?? 'not set', qty: l.qty, price: l.price, gstRate: l.gstRate })),
+        total: order.total,
       });
+      setSavedAs((await saveInvoice(html, order.number)) ?? '');
     } catch (e) {
       // Closing the print screen without saving also rejects; that is not a failure.
       if (!/did not complete/i.test(String(e))) setInvoiceError(true);
@@ -124,7 +125,13 @@ export default function OrderScreen() {
             return (
               <View key={s} style={{ flexDirection: 'row', gap: S.md }} accessibilityLabel={`${s}: ${done ? (current ? 'current' : 'done') : 'pending'}`}>
                 <View style={{ alignItems: 'center', width: 28 }}>
-                  {done ? <Bansuri /> : <Motif kind="seed" size={28} color={C.line} />}
+                  {done ? (
+                    <View style={{ transform: [{ rotate: '28deg' }] }}>
+                      <MorPankh size={40} />
+                    </View>
+                  ) : (
+                    <Motif kind="seed" size={28} color={C.line} />
+                  )}
                   {!last && <View style={{ width: 2, flex: 1, minHeight: 18, backgroundColor: i < stage ? C.primary : C.line }} />}
                 </View>
                 <View style={{ flex: 1, paddingBottom: last ? 0 : S.md, paddingTop: 3 }}>
@@ -194,7 +201,7 @@ export default function OrderScreen() {
         <View style={{ gap: S.sm }}>
           <Button title="Download invoice" icon="download" kind="outlined" loading={saving} onPress={download} />
           <Txt v="bodySm" style={{ textAlign: 'center', color: C.inkMute }}>
-            {invoiceError ? 'The invoice was not saved. Try again.' : 'Choose “Save as PDF” to keep it. It shows the order status at the time you download.'}
+            {invoiceError ? 'The invoice was not saved. Try again.' : savedAs ? `Saved to Downloads as ${savedAs}` : 'Saves a PDF to your Downloads folder, with the order status as of now.'}
           </Txt>
         </View>
 
