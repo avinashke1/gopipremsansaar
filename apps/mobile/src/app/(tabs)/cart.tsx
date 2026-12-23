@@ -1,16 +1,14 @@
 import { router } from 'expo-router';
 import { Pressable, ScrollView, View } from 'react-native';
 
-import { Packshot } from '@/components/Packshot';
 import { DeliveryEstimate } from '@/components/Pin';
 import { cartLines, PriceSummary, quoteFor } from '@/components/PriceSummary';
-import { QtyStepper } from '@/components/ProductCard';
-import { Button, Divider, EmptyState, Icon, IconButton, TabHeader, Txt } from '@/components/ui';
-import { STORE } from '@/config/store';
+import { ProductArt, QtyStepper } from '@/components/ProductCard';
+import { Button, Divider, EmptyState, Icon, IconButton, TabHeader, card, Txt } from '@/components/ui';
+import { STORE, WORLDS } from '@/config/store';
 import { rupees } from '@/lib/pricing';
-import { categoryById } from '@/services/api';
 import { cartCount, useApp } from '@/store/app';
-import { C, DYES, R, S, shadow } from '@/theme';
+import { C, Pal, PALETTES, R, S } from '@/theme';
 
 export default function Cart() {
   const cart = useApp((s) => s.cart);
@@ -28,7 +26,7 @@ export default function Cart() {
     return (
       <View style={{ flex: 1, backgroundColor: C.ground }}>
         <TabHeader title="My cart" />
-        <EmptyState title="Your cart is empty" body="Add something from a range you like, it will wait here." action={<Button title="Start shopping" kind="tonal" onPress={() => router.push('/home')} />} />
+        <EmptyState title="Your cart is empty" body="Add from Ayurveda or Jhula, it will wait here." action={<Button title="Start shopping" kind="tonal" onPress={() => router.push('/home')} />} />
       </View>
     );
 
@@ -40,7 +38,7 @@ export default function Cart() {
           {n} {n === 1 ? 'item' : 'items'}
         </Txt>
       </TabHeader>
-      <ScrollView contentContainerStyle={{ padding: S.lg, gap: S.lg, paddingBottom: 140 }}>
+      <ScrollView contentContainerStyle={{ padding: S.lg, gap: S.lg }}>
         <View style={{ backgroundColor: C.accentTint, borderRadius: R.md, padding: S.md, gap: S.sm }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm }}>
             <Icon name="truck-fast-outline" size={20} color={C.accentInk} />
@@ -53,16 +51,23 @@ export default function Cart() {
           </View>
         </View>
 
-        <View>
-          {lines.map(({ product: p, qty }, i) => {
+        {(['care', 'jhula'] as const).map((world) => {
+          const group = lines.filter((l) => l.product.world === world);
+          if (!group.length) return null;
+          return (
+            <Pal key={world} value={PALETTES[world]}>
+              <View style={[card, { paddingHorizontal: S.md }]}>
+                <Txt v="titleSm" style={{ color: PALETTES[world].primary, paddingTop: S.md }}>
+                  {WORLDS[world].name}
+                </Txt>
+                {group.map(({ product: p, qty }, i) => {
             const short = qty > p.stock;
-            const dye = categoryById(p.categoryId)?.dye ?? 'leaf';
             return (
               <View key={p.id}>
                 {i > 0 && <Divider />}
                 <View style={{ flexDirection: 'row', gap: S.md, paddingVertical: S.lg }}>
-                  <Pressable android_ripple={{ color: C.ripple }} onPress={() => router.push(`/product/${p.id}`)} style={{ width: 84, height: 84, borderRadius: R.md, backgroundColor: DYES[dye].tint, alignItems: 'center', justifyContent: 'flex-end' }} accessibilityRole="link" accessibilityLabel={p.name}>
-                    <Packshot form={p.form} dye={dye} size={64} />
+                  <Pressable onPress={() => router.push(`/product/${p.id}`)} accessibilityRole="link" accessibilityLabel={p.name}>
+                    <ProductArt product={p} width={84} height={96} radius={R.md + 4} />
                   </Pressable>
                   <View style={{ flex: 1, gap: 2 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
@@ -97,8 +102,8 @@ export default function Cart() {
                       hitSlop={8}
                       style={{ alignSelf: 'flex-start', minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 4 }}
                       accessibilityRole="button">
-                      <Icon name="heart-outline" size={16} color={C.primary} />
-                      <Txt v="labelSm" style={{ color: C.primary }}>
+                      <Icon name="heart-outline" size={16} color={PALETTES[world].primary} />
+                      <Txt v="labelSm" style={{ color: PALETTES[world].primary }}>
                         Save for later
                       </Txt>
                     </Pressable>
@@ -107,13 +112,17 @@ export default function Cart() {
               </View>
             );
           })}
-        </View>
+              </View>
+            </Pal>
+          );
+        })}
+
 
         <DeliveryEstimate itemTotal={q.itemTotal} />
         <PriceSummary q={q} />
       </ScrollView>
 
-      <View style={[{ position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: C.card, paddingHorizontal: S.lg, paddingTop: S.md, paddingBottom: 30, borderTopLeftRadius: R.xl, borderTopRightRadius: R.xl }, shadow]}>
+      <View style={{ paddingHorizontal: S.lg, paddingTop: S.sm }}>
         <Pressable
           disabled={stockIssues.length > 0}
           accessibilityRole="button"
@@ -121,11 +130,11 @@ export default function Cart() {
           accessibilityLabel={`Go to checkout, ${q.zone ? 'total' : 'subtotal'} ${rupees(q.total)}`}
           onPress={() => router.push(user ? '/checkout' : { pathname: '/login', params: { next: '/checkout' } })}
           android_ripple={{ color: C.rippleOnDark }}
-          style={{ minHeight: 60, borderRadius: R.lg, backgroundColor: stockIssues.length ? C.sunk : C.primary, flexDirection: 'row', alignItems: 'center', paddingLeft: S.xl, paddingRight: S.sm, overflow: 'hidden' }}>
+          style={{ minHeight: 60, borderRadius: R.pill, backgroundColor: stockIssues.length ? C.sunk : C.primary, flexDirection: 'row', alignItems: 'center', paddingLeft: S.xl, paddingRight: S.sm, overflow: 'hidden' }}>
           <Txt v="button" style={{ flex: 1, color: stockIssues.length ? C.inkMute : C.onPrimary, fontSize: 17 }}>
             Go to checkout
           </Txt>
-          <View style={{ backgroundColor: C.primaryDeep, borderRadius: R.md, paddingHorizontal: S.md, paddingVertical: 6 }}>
+          <View style={{ backgroundColor: C.primaryDeep, borderRadius: R.pill, paddingHorizontal: S.lg, paddingVertical: 8 }}>
             <Txt v="price" style={{ color: C.onPrimary }}>
               {rupees(q.total)}
             </Txt>

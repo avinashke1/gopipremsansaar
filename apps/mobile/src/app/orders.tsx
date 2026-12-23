@@ -3,12 +3,12 @@ import { useState } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Packshot } from '@/components/Packshot';
+import { ProductArt } from '@/components/ProductCard';
 import { AppBar, Button, card, Chip, EmptyState, Txt } from '@/components/ui';
 import { rupees } from '@/lib/pricing';
-import { categoryById, productById } from '@/services/api';
-import { mockStage, TRACKING_STAGES, useApp } from '@/store/app';
-import { C, DYES, R, S } from '@/theme';
+import { productById } from '@/services/api';
+import { mockStage, TRACKING_STAGES, useApp, useMyOrders } from '@/store/app';
+import { C, R, S } from '@/theme';
 
 const FILTERS = ['All', 'In progress', 'Delivered'] as const;
 const LAST = TRACKING_STAGES.length - 1;
@@ -16,7 +16,7 @@ const itemCount = (lines: { qty: number }[]) => lines.reduce((a, l) => a + l.qty
 
 export default function Orders() {
   const insets = useSafeAreaInsets();
-  const orders = useApp((s) => s.orders);
+  const orders = useMyOrders();
   const reorder = useApp((s) => s.reorder);
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('All');
   const shown = orders.filter((o) => filter === 'All' || (filter === 'Delivered') === (mockStage(o) === LAST));
@@ -64,14 +64,9 @@ export default function Orders() {
                   </View>
                 </View>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm }}>
-                  {items.slice(0, 4).map((p) => {
-                    const dye = categoryById(p!.categoryId)?.dye ?? 'leaf';
-                    return (
-                      <View key={p!.id} style={{ width: 52, height: 52, borderRadius: R.md, backgroundColor: DYES[dye].tint, alignItems: 'center', justifyContent: 'flex-end' }}>
-                        <Packshot form={p!.form} dye={dye} size={38} />
-                      </View>
-                    );
-                  })}
+                  {items.slice(0, 4).map((p) => (
+                    <ProductArt key={p.id} product={p} width={52} height={60} radius={R.md} />
+                  ))}
                   {items.length > 4 && <Txt v="label" style={{ color: C.inkSoft }}>+{items.length - 4}</Txt>}
                   <View style={{ flex: 1 }} />
                   <Txt v="priceMd" style={{ fontSize: 18 }}>

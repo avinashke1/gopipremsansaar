@@ -20,7 +20,7 @@ export default function Login() {
   const submit = () => {
     setTried(true);
     if (!validPhone(phone) || password.length < 6) return;
-    signIn({ name: 'Guest shopper', phone });
+    signIn({ name: '', phone });
     router.replace((next as '/checkout') ?? '/home');
   };
 
@@ -38,7 +38,7 @@ export default function Login() {
       <Button title="Sign in" onPress={submit} />
       <Button title="Create an account" kind="outlined" onPress={() => router.push({ pathname: '/register', params: next ? { next } : {} })} />
       <Button title="Continue as guest" kind="text" onPress={() => router.replace('/home')} />
-      <Notice title="Demo sign-in">Accounts are stored only on this phone until the Ojasvya Care server is connected. Any number and password of 6+ characters works.</Notice>
+      <Notice title="Demo sign-in">Accounts are stored only on this phone until the Gopi Prem server is connected. Any number and password of 6+ characters works.</Notice>
     </AuthShell>
   );
 }

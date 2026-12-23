@@ -27,7 +27,7 @@ export function PriceSummary({ q }: { q: ReturnType<typeof quote> }) {
       <Txt v={o.strong ? 'titleSm' : 'bodySm'} style={{ color: o.strong ? C.ink : C.inkSoft }}>
         {k}
       </Txt>
-      <Txt v={o.strong ? 'price' : 'bodySm'} style={{ color: o.tone ?? (o.strong ? C.ink : C.ink), fontVariant: ['tabular-nums'] }}>
+      <Txt v={o.strong ? 'price' : 'bodySm'} style={{ color: o.tone ?? (o.strong ? C.ink : C.ink) }}>
         {v}
       </Txt>
     </View>

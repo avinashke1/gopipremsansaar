@@ -3,44 +3,37 @@ import { router, type Href } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, Switch, View } from 'react-native';
 
+import { Avatar } from '@/components/Avatar';
 import { BrandMark } from '@/components/Motif';
-import { Button, card, Divider, Icon, type IconName, TabHeader, Txt } from '@/components/ui';
+import { Button, card, Divider, Icon, type IconName, AppBar, Txt } from '@/components/ui';
 import { STORE } from '@/config/store';
-import { useApp } from '@/store/app';
-import { C, F, R, S } from '@/theme';
+import { rupees } from '@/lib/pricing';
+import { realName } from '@/lib/userName';
+import { mockStage, TRACKING_STAGES, useApp, useMyOrders } from '@/store/app';
+import { C, R, S } from '@/theme';
 
 export default function Profile() {
   const user = useApp((s) => s.user);
-  const orders = useApp((s) => s.orders.length);
+  const orders = useMyOrders();
   const addresses = useApp((s) => s.addresses.length);
   const wishes = useApp((s) => s.wishlist.length);
   const wa = useApp((s) => s.whatsappOptIn);
   const setWa = useApp((s) => s.setWhatsapp);
   const signOut = useApp((s) => s.signOut);
-  const initials = user?.name
-    .split(' ')
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase();
-
   return (
     <View style={{ flex: 1, backgroundColor: C.ground }}>
-      <TabHeader title="Profile" />
+      <AppBar title="Account" />
       <ScrollView contentContainerStyle={{ padding: S.lg, gap: S.lg, paddingBottom: S.xxl + S.xl }}>
         {user ? (
-          <View style={[card, { padding: S.lg, flexDirection: 'row', alignItems: 'center', gap: S.lg }]}>
-            <View style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: C.primary, alignItems: 'center', justifyContent: 'center' }}>
-              <Txt v="title" style={{ color: C.onPrimary, fontFamily: F.displayBold }}>
-                {initials}
-              </Txt>
-            </View>
+          <Pressable onPress={() => router.push('/account-edit')} accessibilityRole="button" accessibilityLabel="Edit profile" android_ripple={{ color: C.ripple }} style={[card, { padding: S.lg, flexDirection: 'row', alignItems: 'center', gap: S.lg, overflow: 'hidden' }]}>
+            <Avatar name={user.name} photo={user.photo} />
             <View style={{ flex: 1, gap: 2 }}>
-              <Txt v="title">{user.name}</Txt>
+              <Txt v="title">{realName(user.name) || 'Add your name'}</Txt>
               <Txt v="bodySm">+91 {user.phone}</Txt>
               {user.email && <Txt v="bodySm">{user.email}</Txt>}
             </View>
-          </View>
+            <Icon name="pencil-outline" color={C.primary} />
+          </Pressable>
         ) : (
           <View style={[card, { padding: S.lg, gap: S.lg }]}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
@@ -57,8 +50,18 @@ export default function Profile() {
           </View>
         )}
 
-        <Group>
-          <Row icon="package-variant" label="My orders" value={orders ? String(orders) : undefined} to="/orders" />
+        {orders.length > 0 && (
+          <Group title="Latest orders">
+            {orders.slice(0, 3).map((o, i) => (
+              <Row key={o.id} icon="truck-fast-outline" label={`${rupees(o.total)} · ${TRACKING_STAGES[mockStage(o)]}`} to={`/order/${o.id}`} last={i === Math.min(orders.length, 3) - 1} />
+            ))}
+          </Group>
+        )}
+
+        <Group title="Your account">
+          {user && <Row icon="account-edit-outline" label="Edit profile and photo" to="/account-edit" />}
+          {user && <Row icon="credit-card-outline" label="Payment preference" value={user.payment === 'qr' ? 'UPI QR' : 'PhonePe'} to="/account-edit" />}
+          <Row icon="package-variant" label="My orders" value={orders.length ? String(orders.length) : undefined} to="/orders" />
           <Row icon="map-marker-outline" label="Saved addresses" value={addresses ? String(addresses) : undefined} to="/addresses" />
           <Row icon="heart-outline" label="Wishlist" value={wishes ? String(wishes) : undefined} to="/wishlist" last />
         </Group>
@@ -84,7 +87,7 @@ export default function Profile() {
 
         <Group title="Support">
           <Row icon="lifebuoy" label="Help & support" to="/help" />
-          <Row icon="shield-check-outline" label="Policies" to="/help" last />
+          <Row icon="shield-check-outline" label="Policies" to="/policies" last />
         </Group>
 
         {user && (

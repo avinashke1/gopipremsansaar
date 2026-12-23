@@ -2,7 +2,12 @@
 // Mirrors the backend seed; the UI reads it only through src/services/api.ts.
 import type { Dye } from '@/theme';
 
-export type Form = 'bottle' | 'dropper' | 'jar' | 'pouch' | 'box' | 'tube' | 'bar';
+export type World = 'care' | 'jhula';
+export type JhulaForm = 'jhulaArch' | 'jhulaBeam' | 'jhulaRound';
+export type Form = 'bottle' | 'dropper' | 'jar' | 'pouch' | 'box' | 'tube' | 'bar' | JhulaForm;
+
+/** DEMO swing details. Each idol size is its own product; `model` groups the sizes. */
+export type JhulaSpecs = { model: string; size: number; idolUpTo: string; dimensions: string; seat: string; finish: string; inBox: string; care: string };
 
 export type Category = {
   id: string;
@@ -11,6 +16,7 @@ export type Category = {
   dye: Dye;
   form: Form;
   featured: boolean;
+  world: World;
 };
 
 export type Product = {
@@ -35,6 +41,8 @@ export type Product = {
   prescriptionRequired: boolean;
   medicalSupervision: boolean;
   weightGrams: number;
+  world: World;
+  specs?: JhulaSpecs;
 };
 
 type Seed = [name: string, form: Form, pack: string, mrp: number, off: number, ingredients: string];
@@ -186,9 +194,9 @@ const SEED: CatSeed[] = [
 const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 const PERSONAL_CARE_FORMS: Form[] = ['bar', 'tube'];
 
-export const CATEGORIES: Category[] = SEED.map(([id, name, description, dye, form, featured]) => ({ id, name, description, dye, form, featured }));
+const CARE_CATEGORIES: Category[] = SEED.map(([id, name, description, dye, form, featured]) => ({ id, name, description, dye, form, featured, world: 'care' }));
 
-export const PRODUCTS: Product[] = SEED.flatMap(([catId, , , , , , items], ci) =>
+const CARE_PRODUCTS: Product[] = SEED.flatMap(([catId, , , , , , items], ci) =>
   items.map(([name, form, pack, mrpR, off, ing], i): Product => {
     const h = hash(name);
     const mrp = mrpR * 100;
@@ -196,10 +204,10 @@ export const PRODUCTS: Product[] = SEED.flatMap(([catId, , , , , , items], ci) =
     const stockRoll = h % 23;
     return {
       id: `${catId}-${i + 1}`,
-      sku: `OJC-${String(ci + 1).padStart(2, '0')}${String(i + 1).padStart(2, '0')}`,
+      sku: `GPC-${String(ci + 1).padStart(2, '0')}${String(i + 1).padStart(2, '0')}`,
       categoryId: catId,
       name,
-      brand: 'Ojasvya Care',
+      brand: 'Gopi Prem Ayurveda',
       form,
       pack,
       mrp,
@@ -216,6 +224,83 @@ export const PRODUCTS: Product[] = SEED.flatMap(([catId, , , , , , items], ci) =
       prescriptionRequired: catId === 'tablets' && i === 1,
       medicalSupervision: catId === 'diabetes' || catId === 'heart',
       weightGrams: 100 + (h % 900),
+      world: 'care',
     };
   }),
 );
+
+// DEMO jhulas. Prices, sizes, dimensions and weights are placeholders until the maker supplies them.
+type Swing = [model: string, name: string, shape: 'arch' | 'beam' | 'round', sizes: number[], basePrice: number];
+const SWINGS: Swing[] = [
+  ['vrindavan', 'Vrindavan Arch Jhula', 'arch', [2, 3, 4], 3899],
+  ['nandgaon', 'Nandgaon Arch Jhula', 'arch', [1, 2, 3], 2499],
+  ['kadamb', 'Kadamb Beam Jhula', 'beam', [1, 2, 3], 2499],
+  ['yamuna', 'Yamuna Beam Jhula', 'beam', [3, 4, 5], 4199],
+  ['gokul', 'Gokul Round Jhula', 'round', [2, 3, 4], 3099],
+  ['barsana', 'Barsana Round Jhula', 'round', [0, 1, 2], 1899],
+];
+const SHAPES = { arch: ['jhulaArch', 'Arch jhulas', 'madder'], beam: ['jhulaBeam', 'Beam jhulas', 'gold'], round: ['jhulaRound', 'Round jhulas', 'indigo'] } as const;
+
+const JHULA_CATEGORIES: Category[] = Object.entries(SHAPES).map(([id, [form, name, dye]]) => ({
+  id: `jhula-${id}`,
+  name,
+  description: `Gold plated swings for Laddu Gopal with ${id === 'arch' ? 'an arched' : id === 'beam' ? 'a straight beam' : 'a rounded'} top.`,
+  dye,
+  form,
+  featured: true,
+  world: 'jhula',
+}));
+
+const JHULA_PRODUCTS: Product[] = SWINGS.flatMap(([model, name, shape, sizes, base], i) =>
+  sizes.map((size, k): Product => {
+    const h = hash(model);
+    const price = (base + k * 400) * 100;
+    return {
+      id: `jh-${model}-${size}`,
+      sku: `GPJ-${String(i + 1).padStart(2, '0')}${String(size).padStart(2, '0')}`,
+      categoryId: `jhula-${shape}`,
+      name,
+      brand: 'Gopi Prem Jhula',
+      form: SHAPES[shape][0],
+      pack: `Size No. ${size}`,
+      mrp: price + (i % 2 ? 0 : 50000),
+      price,
+      stock: 4 + ((h + size) % 12),
+      gstRate: 18,
+      hsn: 'To be supplied',
+      ingredients: [],
+      shortDescription: `A gold plated swing for a Laddu Gopal of size No. ${size}, with seat and cushion. The idol is not included.`,
+      rating: 4.3 + ((h % 6) / 10),
+      ratingCount: 18 + (h % 120),
+      popularity: 400 + (h % 500) - k,
+      isNew: i >= 4,
+      prescriptionRequired: false,
+      medicalSupervision: false,
+      weightGrams: 900 + size * 300,
+      world: 'jhula',
+      specs: {
+        model,
+        size,
+        idolUpTo: `${2 + size * 0.5} in`,
+        dimensions: `${8 + size * 2} × ${6 + size} in`,
+        seat: `${2.5 + size} × ${2 + size * 0.7} in`.replace(/(\d\.\d)\d+/g, '$1'),
+        finish: 'Gold plated brass',
+        inBox: 'Frame, seat, cushion, chains',
+        care: 'Wipe with a dry, soft cloth',
+      },
+    };
+  }),
+);
+
+export const CATEGORIES: Category[] = [...CARE_CATEGORIES, ...JHULA_CATEGORIES];
+export const PRODUCTS: Product[] = [...CARE_PRODUCTS, ...JHULA_PRODUCTS];
+
+/** Listings show a swing once, not once per idol size: keeps the middle size of each model, in list order. */
+export function onePerModel(list: Product[]): Product[] {
+  const middle = new Map<string, string>();
+  for (const [model, , , sizes] of SWINGS) {
+    const have = sizes.filter((n) => list.some((p) => p.id === `jh-${model}-${n}`));
+    if (have.length) middle.set(model, `jh-${model}-${have[Math.floor(have.length / 2)]}`);
+  }
+  return list.filter((p) => !p.specs || middle.get(p.specs.model) === p.id);
+}

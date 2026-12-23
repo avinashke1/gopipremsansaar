@@ -1,13 +1,12 @@
 import { router } from 'expo-router';
 import { FlatList, Pressable, View } from 'react-native';
 
-import { Packshot } from '@/components/Packshot';
-import { StampAdd, WishHeart } from '@/components/ProductCard';
-import { Button, card, Divider, EmptyState, Price, TabHeader, Txt } from '@/components/ui';
+import { ProductArt, StampAdd, WishHeart } from '@/components/ProductCard';
+import { Button, card, Divider, EmptyState, Price, AppBar, Txt } from '@/components/ui';
 import type { Product } from '@/data/catalog';
-import { categoryById, productById } from '@/services/api';
+import { productById } from '@/services/api';
 import { useApp } from '@/store/app';
-import { C, DYES, R, S } from '@/theme';
+import { C, R, S } from '@/theme';
 
 export default function Wishlist() {
   const ids = useApp((s) => s.wishlist);
@@ -18,26 +17,17 @@ export default function Wishlist() {
 
   return (
     <View style={{ flex: 1, backgroundColor: C.ground }}>
-      <TabHeader title="Wishlist">
-        {items.length > 0 && (
-          <Txt v="bodySm">
-            {items.length} saved {items.length === 1 ? 'item' : 'items'}
-          </Txt>
-        )}
-      </TabHeader>
+      <AppBar title={items.length ? `Wishlist (${items.length})` : 'Wishlist'} />
       <FlatList
         data={items}
         keyExtractor={(p) => p.id}
         contentContainerStyle={{ padding: S.lg, paddingBottom: S.xxl + S.xl }}
         ItemSeparatorComponent={() => <Divider />}
         renderItem={({ item: p }) => {
-          const dye = categoryById(p.categoryId)?.dye ?? 'leaf';
           return (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, paddingVertical: S.md }}>
               <Pressable onPress={() => router.push(`/product/${p.id}`)} accessibilityRole="link" accessibilityLabel={p.name} style={({ pressed }) => ({ flex: 1, flexDirection: 'row', alignItems: 'center', gap: S.md, opacity: pressed ? 0.8 : 1 })}>
-                <View style={{ width: 72, height: 72, borderRadius: R.md, backgroundColor: DYES[dye].tint, alignItems: 'center', justifyContent: 'flex-end' }}>
-                  <Packshot form={p.form} dye={dye} size={56} />
-                </View>
+                <ProductArt product={p} width={72} height={84} radius={R.md} />
                 <View style={{ flex: 1, gap: 2 }}>
                   <Txt v="label" numberOfLines={2}>
                     {p.name}
@@ -52,7 +42,7 @@ export default function Wishlist() {
                 <View style={{ marginTop: -8, marginRight: -8 }}>
                   <WishHeart id={p.id} />
                 </View>
-                <StampAdd product={p} size={36} />
+                <StampAdd product={p} size={40} />
               </View>
             </View>
           );
@@ -69,7 +59,7 @@ export default function Wishlist() {
             motif="leaf"
             title="Nothing saved yet"
             body="Tap the heart on any product to keep it here for later."
-            action={<Button title="Explore ranges" kind="tonal" onPress={() => router.push('/categories')} />}
+            action={<Button title="Start shopping" kind="tonal" onPress={() => router.navigate('/home')} />}
           />
         }
       />

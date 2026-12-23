@@ -1,8 +1,11 @@
 // Illustrated DEMO packshots. Every form shares one 100x120 frame and one ground line, so products sit at the same scale.
+import { View } from 'react-native';
 import Svg, { Ellipse, G, Line, Path, Rect } from 'react-native-svg';
 
 import type { Form } from '@/data/catalog';
-import { C, DYES, type Dye } from '@/theme';
+import { C, DYES, PALETTES, type Dye } from '@/theme';
+
+import { Jhula } from './Jhula';
 
 import { MotifG, type MotifKind } from './Motif';
 
@@ -14,6 +17,13 @@ const WHITE = '#FAF6EE';
 
 export function Packshot({ form, dye, size = 120, motif = 'sprig' }: { form: Form; dye: Dye; size?: number; motif?: MotifKind }) {
   const d = DYES[dye];
+  // Same 100x120 footprint as the packs, so thumbnails need no special case.
+  if (form === 'jhulaArch' || form === 'jhulaBeam' || form === 'jhulaRound')
+    return (
+      <View style={{ width: size, height: size * 1.2, justifyContent: 'flex-end' }}>
+        <Jhula shape={form.slice(5).toLowerCase() as 'arch' | 'beam' | 'round'} width={size} seat={PALETTES.jhula.primary} />
+      </View>
+    );
   return (
     <Svg width={size} height={size * 1.2} viewBox="0 0 100 120">
       <Ellipse cx={50} cy={110} rx={form === 'bar' ? 40 : 30} ry={4} fill="#3A2A12" opacity={0.13} />

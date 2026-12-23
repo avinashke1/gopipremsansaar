@@ -1,11 +1,16 @@
 // Client state, persisted on device. Server-owned data (orders, addresses, auth) moves to the API in the backend milestone.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
+import { useShallow } from 'zustand/react/shallow';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { PRODUCTS } from '@/data/catalog';
+import { PRODUCTS, type World } from '@/data/catalog';
+import { emptyPersonal, mergePersonal, ownOrders, stampOrders, type Personal } from '@/lib/account';
+import { isClean } from '@/lib/profanity';
+import { hasBought, reviewKey, validStars, type Review } from '@/lib/reviews';
 
-export type User = { name: string; phone: string; email?: string };
+export type Payment = 'phonepe' | 'qr';
+export type User = { name: string; phone: string; email?: string; photo?: string; payment?: Payment };
 export type Address = {
   id: string;
   label: string;
@@ -26,6 +31,7 @@ export type Order = {
   lines: OrderLine[];
   total: number;
   payment: 'phonepe' | 'qr';
+  phone?: string; // the account that bought it
   address: Address;
   demo: true;
 };
@@ -38,7 +44,11 @@ export const TRACKING_STAGES = ['Order confirmed', 'Preparing order', 'Packed', 
 
 type State = {
   onboarded: boolean;
+  lastWorld: World; // which shop the dock returns to
+  idolSize: number | null; // the shopper's Laddu Gopal size
   user: User | null;
+  profiles: Record<string, User>; // by phone, so a profile survives sign-out
+  saved: Record<string, Personal<Address>>; // signed-out accounts' addresses and lists, by phone
   pin: string | null;
   cart: Record<string, number>;
   wishlist: string[];
@@ -48,9 +58,13 @@ type State = {
   defaultAddressId: string | null;
   orders: Order[];
   whatsappOptIn: boolean;
+  reviews: Review[];
 
   setOnboarded: () => void;
+  setWorld: (w: World) => void;
+  setIdolSize: (n: number | null) => void;
   signIn: (u: User) => void;
+  updateUser: (patch: Partial<User>) => void;
   signOut: () => void;
   setPin: (pin: string) => void;
   setQty: (id: string, qty: number) => void;
@@ -65,15 +79,21 @@ type State = {
   setDefaultAddress: (id: string) => void;
   placeOrder: (o: Omit<Order, 'id' | 'number' | 'createdAt' | 'demo'>) => Order;
   setWhatsapp: (v: boolean) => void;
+  addReview: (productId: string, stars: number, text: string) => boolean; // false when not allowed
 };
 
 const MAX_QTY = 10;
+const personal = (s: State): Personal<Address> => ({ addresses: s.addresses, defaultAddressId: s.defaultAddressId, wishlist: s.wishlist, recent: s.recent });
 
 export const useApp = create<State>()(
   persist(
     (set, get) => ({
       onboarded: false,
+      lastWorld: 'care',
+      idolSize: null,
       user: null,
+      profiles: {},
+      saved: {},
       pin: null,
       cart: {},
       wishlist: [],
@@ -83,10 +103,30 @@ export const useApp = create<State>()(
       defaultAddressId: null,
       orders: [],
       whatsappOptIn: false,
+      reviews: [],
 
       setOnboarded: () => set({ onboarded: true }),
-      signIn: (user) => set({ user }),
-      signOut: () => set({ user: null }),
+      setWorld: (lastWorld) => set({ lastWorld }),
+      setIdolSize: (idolSize) => set({ idolSize }),
+      // Signing in again restores the saved profile; anything typed now (a new name) wins over it.
+      signIn: (u) => set((s) => {
+        const user = { ...s.profiles[u.phone], ...u, name: u.name || s.profiles[u.phone]?.name || '' };
+        const saved = { ...s.saved };
+        // Switching numbers without signing out: put the first account's things away, not into the second.
+        const switching = s.user && s.user.phone !== u.phone;
+        if (switching) saved[s.user!.phone] = personal(s);
+        const mine = mergePersonal(switching ? emptyPersonal<Address>() : personal(s), saved[u.phone]);
+        delete saved[u.phone];
+        return { user, profiles: { ...s.profiles, [u.phone]: user }, saved, orders: stampOrders(s.orders, switching ? s.user!.phone : u.phone), ...mine };
+      }),
+      updateUser: (patch) => set((s) => {
+        if (!s.user) return {};
+        const user = { ...s.user, ...patch };
+        return { user, profiles: { ...s.profiles, [user.phone]: user } };
+      }),
+      signOut: () => set((s) => (s.user
+        ? { user: null, profiles: { ...s.profiles, [s.user.phone]: s.user }, saved: { ...s.saved, [s.user.phone]: personal(s) }, orders: stampOrders(s.orders, s.user.phone), ...emptyPersonal<Address>() }
+        : {})),
       setPin: (pin) => set({ pin }),
       setQty: (id, qty) =>
         set((s) => {
@@ -123,8 +163,9 @@ export const useApp = create<State>()(
         const now = new Date();
         const order: Order = {
           ...o,
+          phone: get().user?.phone,
           id: String(now.getTime()),
-          number: `OJC-DEMO-${String(now.getTime()).slice(-6)}`,
+          number: `GPS-DEMO-${String(now.getTime()).slice(-6)}`,
           createdAt: now.toISOString(),
           demo: true,
         };
@@ -132,9 +173,21 @@ export const useApp = create<State>()(
         return order;
       },
       setWhatsapp: (whatsappOptIn) => set({ whatsappOptIn }),
+      addReview: (productId, stars, text) => {
+        const { user, orders, reviews } = get();
+        const key = reviewKey(productId);
+        if (!user || !validStars(stars) || !isClean(text) || !hasBought(orders, user.phone, key, (o) => mockStage(o) === TRACKING_STAGES.length - 1)) return false;
+        const review: Review = { key, phone: user.phone, name: isClean(user.name) ? user.name : '', stars, text: text.trim().slice(0, 500), createdAt: new Date().toISOString() };
+        // One review per buyer and product; posting again replaces it.
+        set({ reviews: [review, ...reviews.filter((r) => !(r.key === key && r.phone === user.phone))] });
+        return true;
+      },
     }),
     { name: 'ojasvya-app', storage: createJSONStorage(() => AsyncStorage), version: 1 },
   ),
 );
 
 export const cartCount = (cart: Record<string, number>) => Object.values(cart).reduce((a, b) => a + b, 0);
+
+/** The signed-in account's orders; none when signed out. */
+export const useMyOrders = () => useApp(useShallow((s) => ownOrders(s.orders, s.user?.phone)));

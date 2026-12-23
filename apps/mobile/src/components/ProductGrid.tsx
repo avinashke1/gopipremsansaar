@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState, type ReactElement } from 'react';
 import { FlatList, Modal, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -5,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Product } from '@/data/catalog';
 import { rupees } from '@/lib/pricing';
 import { useProducts, type ProductQuery, type Sort } from '@/services/api';
-import { C, R, S } from '@/theme';
+import { R, S, usePal } from '@/theme';
 
 import { ProductCard } from './ProductCard';
 import { Chip, EmptyState, Icon, Loading, Txt } from './ui';
@@ -15,21 +16,24 @@ const SORTS: [Sort, string][] = [
   ['priceAsc', 'Price: low to high'],
   ['priceDesc', 'Price: high to low'],
 ];
-const PRICES: [string, [number, number]][] = [
-  [`Under ${rupees(29900)}`, [0, 29899]],
-  [`${rupees(29900)} – ${rupees(49900)}`, [29900, 49900]],
-  [`Over ${rupees(49900)}`, [49901, 1e9]],
+const band = (lo: number, hi: number): [string, [number, number]][] => [
+  [`Under ${rupees(lo)}`, [0, lo - 1]],
+  [`${rupees(lo)} – ${rupees(hi)}`, [lo, hi]],
+  [`Over ${rupees(hi)}`, [hi + 1, 1e9]],
 ];
+const PRICES = { care: band(29900, 49900), jhula: band(250000, 400000) };
 
 /** Filterable, sortable 2-column product list. */
 export function ProductGrid({ query, header }: { query: ProductQuery; header?: ReactElement }) {
+  const C = usePal();
+  const prices = PRICES[query.world ?? 'care'];
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [sort, setSort] = useState<Sort>('popular');
   const [inStock, setInStock] = useState(false);
   const [price, setPrice] = useState<number | null>(null);
   const [sortOpen, setSortOpen] = useState(false);
-  const res = useProducts({ ...query, sort, inStock, price: price == null ? null : PRICES[price][1] });
+  const res = useProducts({ ...query, sort, inStock, price: price == null ? null : prices[price][1] });
   const w = (width - S.lg * 2 - S.md) / 2;
   const filtered = inStock || price != null;
 
@@ -47,7 +51,7 @@ export function ProductGrid({ query, header }: { query: ProductQuery; header?: R
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: S.sm, paddingHorizontal: S.lg }}>
             <Chip label={`Sort: ${SORTS.find(([k]) => k === sort)?.[1]}`} icon="sort-variant" selected={sort !== 'popular'} onPress={() => setSortOpen(true)} />
             <Chip label="In stock" icon="package-variant-closed" selected={inStock} onPress={() => setInStock(!inStock)} />
-            {PRICES.map(([l], i) => (
+            {(query.world ? prices : []).map(([l], i) => (
               <Chip key={l} label={l} selected={price === i} onPress={() => setPrice(price === i ? null : i)} />
             ))}
           </ScrollView>
@@ -76,6 +80,8 @@ export function ProductGrid({ query, header }: { query: ProductQuery; header?: R
                     setPrice(null);
                   }}
                 />
+              ) : query.world && query.q ? (
+                <Chip label="Search Ayurveda and Jhula" icon="magnify" onPress={() => router.setParams({ world: undefined })} />
               ) : undefined
             }
           />

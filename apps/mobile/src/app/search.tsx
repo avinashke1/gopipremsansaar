@@ -8,13 +8,20 @@ import { ProductGrid } from '@/components/ProductGrid';
 import { Chip, Divider, Icon, IconButton, Txt } from '@/components/ui';
 import { suggestions } from '@/services/api';
 import { useApp } from '@/store/app';
-import { C, R, S, T } from '@/theme';
+import type { World } from '@/data/catalog';
+import { Pal, PALETTES, R, S, T } from '@/theme';
 
-const POPULAR = ['Ashwagandha', 'Triphala', 'Hair oil', 'Herbal tea', 'Amla', 'Neem'];
+const POPULAR = {
+  care: ['Ashwagandha', 'Triphala', 'Hair oil', 'Herbal tea', 'Amla', 'Neem'],
+  jhula: ['Arch', 'Beam', 'Round', 'Vrindavan'],
+  all: ['Ashwagandha', 'Arch', 'Triphala', 'Beam', 'Amla'],
+};
 
 export default function Search() {
   const insets = useSafeAreaInsets();
-  const params = useLocalSearchParams<{ q?: string }>();
+  const params = useLocalSearchParams<{ q?: string; world?: World }>();
+  const world = params.world;
+  const C = PALETTES[world ?? 'sansaar'];
   const [text, setText] = useState(params.q ?? '');
   const [query, setQuery] = useState(params.q ?? '');
   const searches = useApp((s) => s.searches);
@@ -28,9 +35,10 @@ export default function Search() {
     if (t) searched(t);
   };
   const typing = text.trim() !== query;
-  const sugg = typing ? suggestions(text) : [];
+  const sugg = typing ? suggestions(text, world) : [];
 
   return (
+    <Pal value={C}>
     <View style={{ flex: 1, backgroundColor: C.ground }}>
       <View style={{ paddingTop: insets.top, backgroundColor: C.ground, borderBottomWidth: 1, borderBottomColor: C.line }}>
         <StatusBar style="dark" />
@@ -44,7 +52,7 @@ export default function Search() {
               onChangeText={setText}
               onSubmitEditing={() => run(text)}
               returnKeyType="search"
-              placeholder="Search products, herbs, ranges"
+              placeholder={world === 'jhula' ? 'Search jhulas' : world === 'care' ? 'Search by herb or concern' : 'Search Ayurveda and Jhula'}
               placeholderTextColor={C.inkMute}
               cursorColor={C.primary}
               accessibilityLabel="Search"
@@ -81,7 +89,7 @@ export default function Search() {
           </Pressable>
         </ScrollView>
       ) : query ? (
-        <ProductGrid query={{ q: query }} />
+        <ProductGrid query={{ q: query, world }} />
       ) : (
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: S.lg, gap: S.xl, paddingBottom: insets.bottom + S.lg }}>
           {searches.length > 0 && (
@@ -105,7 +113,7 @@ export default function Search() {
           <View style={{ gap: S.md }}>
             <Txt v="titleSm">Popular searches</Txt>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: S.sm }}>
-              {POPULAR.map((p) => (
+              {POPULAR[world ?? 'all'].map((p) => (
                 <Chip key={p} label={p} icon="trending-up" onPress={() => run(p)} />
               ))}
             </View>
@@ -113,5 +121,6 @@ export default function Search() {
         </ScrollView>
       )}
     </View>
+    </Pal>
   );
 }

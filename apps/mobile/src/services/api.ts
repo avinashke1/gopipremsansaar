@@ -2,7 +2,7 @@
 // shortcut: in-memory mock, swap the fetchers for HTTP calls to the NestJS API in the backend milestone (hooks stay the same).
 import { useQuery } from '@tanstack/react-query';
 
-import { CATEGORIES, PRODUCTS, type Product } from '@/data/catalog';
+import { CATEGORIES, onePerModel, PRODUCTS, type Product, type World } from '@/data/catalog';
 
 export type Sort = 'popular' | 'priceAsc' | 'priceDesc' | 'trending';
 export type ProductQuery = {
@@ -13,6 +13,8 @@ export type ProductQuery = {
   price?: [number, number] | null; // paise
   ids?: string[];
   flag?: 'bestseller' | 'new';
+  world?: World;
+  size?: number; // idol size, Jhula only
 };
 
 const delay = <T,>(v: T) => new Promise<T>((r) => setTimeout(() => r(v), 180));
@@ -22,6 +24,8 @@ function listProducts(p: ProductQuery): Product[] {
   const cats = q ? CATEGORIES.filter((c) => c.name.toLowerCase().includes(q)).map((c) => c.id) : [];
   let out = PRODUCTS.filter(
     (x) =>
+      (!p.world || x.world === p.world) &&
+      (p.size == null || x.specs?.size === p.size) &&
       (!p.categoryId || x.categoryId === p.categoryId) &&
       (!p.ids || p.ids.includes(x.id)) &&
       (!q || x.name.toLowerCase().includes(q) || x.brand.toLowerCase().includes(q) || cats.includes(x.categoryId) || x.ingredients.some((i) => i.toLowerCase().includes(q))) &&
@@ -35,12 +39,14 @@ function listProducts(p: ProductQuery): Product[] {
   if (p.sort === 'popular' || p.flag === 'bestseller') out = [...out].sort((a, b) => b.popularity - a.popularity);
   // Trending = most rated in the demo seed; the backend will rank by recent orders.
   if (p.sort === 'trending') out = [...out].sort((a, b) => b.ratingCount - a.ratingCount);
+  if (!p.ids) out = onePerModel(out);
   return p.flag ? out.slice(0, 10) : out;
 }
 
-export const productCount = (categoryId: string) => PRODUCTS.filter((p) => p.categoryId === categoryId).length;
+export const productCount = (categoryId: string) => onePerModel(PRODUCTS.filter((p) => p.categoryId === categoryId)).length;
+export const sizesOf = (model: string) => PRODUCTS.filter((p) => p.specs?.model === model);
 
-export const useCategories = () => useQuery({ queryKey: ['categories'], queryFn: () => delay(CATEGORIES) });
+export const useCategories = (world: World) => useQuery({ queryKey: ['categories', world], queryFn: () => delay(CATEGORIES.filter((c) => c.world === world)) });
 export const useCategory = (id: string) => useQuery({ queryKey: ['category', id], queryFn: () => delay(CATEGORIES.find((c) => c.id === id) ?? null) });
 export const useProducts = (p: ProductQuery) => useQuery({ queryKey: ['products', p], queryFn: () => delay(listProducts(p)) });
 export const useProduct = (id: string) => useQuery({ queryKey: ['product', id], queryFn: () => delay(PRODUCTS.find((x) => x.id === id) ?? null) });
@@ -49,11 +55,11 @@ export const useProduct = (id: string) => useQuery({ queryKey: ['product', id], 
 export const productById = (id: string) => PRODUCTS.find((x) => x.id === id);
 export const categoryById = (id: string) => CATEGORIES.find((c) => c.id === id);
 
-export function suggestions(q: string) {
+export function suggestions(q: string, world?: World) {
   const s = q.trim().toLowerCase();
   if (!s) return [];
   return [
-    ...CATEGORIES.filter((c) => c.name.toLowerCase().includes(s)).map((c) => ({ kind: 'category' as const, id: c.id, label: c.name })),
-    ...PRODUCTS.filter((p) => p.name.toLowerCase().includes(s)).map((p) => ({ kind: 'product' as const, id: p.id, label: p.name })),
+    ...CATEGORIES.filter((c) => (!world || c.world === world) && c.name.toLowerCase().includes(s)).map((c) => ({ kind: 'category' as const, id: c.id, label: c.name })),
+    ...onePerModel(PRODUCTS).filter((p) => (!world || p.world === world) && p.name.toLowerCase().includes(s)).map((p) => ({ kind: 'product' as const, id: p.id, label: p.name })),
   ].slice(0, 8);
 }

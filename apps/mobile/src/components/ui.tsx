@@ -7,9 +7,9 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View, type P
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { rupees } from '@/lib/pricing';
-import { C, F, lift, R, S, T } from '@/theme';
+import { C, F, lift, type Palette, R, S, T, usePal } from '@/theme';
 
-import { Grow, Motif, type MotifKind } from './Motif';
+import { BrandMark, Grow, Motif, type MotifKind } from './Motif';
 
 export type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
 export const Icon = ({ name, size = 22, color = C.ink }: { name: IconName; size?: number; color?: string }) => (
@@ -21,15 +21,16 @@ export function Txt({ v = 'body', style, ...p }: TextProps & { v?: keyof typeof 
 }
 
 type BtnKind = 'filled' | 'tonal' | 'outlined' | 'text';
-const BTN: Record<BtnKind, { bg: string; fg: string; border?: string }> = {
-  filled: { bg: C.primary, fg: C.onPrimary },
-  tonal: { bg: C.primaryTint, fg: C.primaryDeep },
-  outlined: { bg: 'transparent', fg: C.primary, border: C.primary },
-  text: { bg: 'transparent', fg: C.primary },
-};
+const btnColors = (c: Palette): Record<BtnKind, { bg: string; fg: string; border?: string }> => ({
+  filled: { bg: c.primary, fg: c.onPrimary },
+  tonal: { bg: c.primaryTint, fg: c.primaryDeep },
+  outlined: { bg: 'transparent', fg: c.primary, border: c.primary },
+  text: { bg: 'transparent', fg: c.primary },
+});
 
 export function Button({ title, kind = 'filled', icon, loading, disabled, style, ...p }: PressableProps & { title: string; kind?: BtnKind; icon?: IconName; loading?: boolean; style?: StyleProp<ViewStyle> }) {
-  const k = BTN[kind];
+  const C = usePal();
+  const k = btnColors(C)[kind];
   const off = disabled || loading;
   return (
     <Pressable
@@ -41,7 +42,7 @@ export function Button({ title, kind = 'filled', icon, loading, disabled, style,
         {
           minHeight: 52,
           paddingHorizontal: S.lg,
-          borderRadius: 16,
+          borderRadius: R.pill,
           backgroundColor: off && kind !== 'text' && kind !== 'outlined' ? C.sunk : k.bg,
           borderWidth: k.border ? 1.5 : 0,
           borderColor: off ? C.line : k.border,
@@ -81,6 +82,7 @@ export const Badge = ({ n, style }: { n: number; style?: ViewStyle }) => (
 );
 
 export function Chip({ label, selected, onPress, icon }: { label: string; selected?: boolean; onPress?: () => void; icon?: IconName }) {
+  const C = usePal();
   return (
     <Pressable
       accessibilityRole="button"
@@ -88,19 +90,19 @@ export function Chip({ label, selected, onPress, icon }: { label: string; select
       onPress={onPress}
       android_ripple={{ color: C.ripple }}
       style={{
-        height: 36,
-        paddingHorizontal: S.md,
+        height: 40,
+        paddingHorizontal: S.lg,
         borderRadius: R.pill,
         borderWidth: 1,
         borderColor: selected ? C.primary : C.line,
-        backgroundColor: selected ? C.primaryTint : C.card,
+        backgroundColor: selected ? C.primary : C.card,
         flexDirection: 'row',
         alignItems: 'center',
         gap: 6,
         overflow: 'hidden',
       }}>
-      {selected ? <Icon name="check" size={16} color={C.primary} /> : icon ? <Icon name={icon} size={16} color={C.inkSoft} /> : null}
-      <Txt v="labelMd" style={{ color: selected ? C.primaryDeep : C.inkSoft }}>
+      {selected ? <Icon name="check" size={16} color={C.onPrimary} /> : icon ? <Icon name={icon} size={16} color={C.inkSoft} /> : null}
+      <Txt v="labelMd" style={{ color: selected ? C.onPrimary : C.inkSoft }}>
         {label}
       </Txt>
     </Pressable>
@@ -110,6 +112,7 @@ export function Chip({ label, selected, onPress, icon }: { label: string; select
 /** Top app bar for pushed screens: back, title, optional actions. */
 export function AppBar({ title, right, back = true }: { title?: string; right?: ReactNode; back?: boolean }) {
   const insets = useSafeAreaInsets();
+  const C = usePal();
   return (
     <View style={{ paddingTop: insets.top, backgroundColor: C.ground, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line }}>
       <StatusBar style="dark" />
@@ -127,6 +130,7 @@ export function AppBar({ title, right, back = true }: { title?: string; right?: 
 /** Header for the tab roots: large title on the ground, hairline below. */
 export function TabHeader({ title, right, children }: { title: string; right?: ReactNode; children?: ReactNode }) {
   const insets = useSafeAreaInsets();
+  const C = usePal();
   return (
     <View style={{ backgroundColor: C.ground, paddingTop: insets.top + S.sm, paddingHorizontal: S.lg, paddingBottom: S.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line }}>
       <StatusBar style="dark" />
@@ -162,6 +166,7 @@ export function Price({ price, mrp, size = 'md', pct = true }: { price: number; 
 }
 
 export function Field({ label, error, hint, prefix, ...p }: ComponentProps<typeof TextInput> & { label: string; error?: string | null; hint?: string; prefix?: string }) {
+  const C = usePal();
   const [focus, setFocus] = useState(false);
   const box = { minHeight: 50, borderWidth: 1.5, borderColor: error ? C.danger : focus ? C.primary : C.line, borderRadius: R.md, backgroundColor: C.card };
   return (
@@ -233,11 +238,11 @@ export function Notice({ tone = 'info', icon = 'information-outline', iconColor,
   );
 }
 
-export function EmptyState({ motif = 'sprig', title, body, action }: { motif?: MotifKind; title: string; body: string; action?: ReactNode }) {
+export function EmptyState({ motif, title, body, action }: { motif?: MotifKind; title: string; body: string; action?: ReactNode }) {
   return (
     <View style={{ alignItems: 'center', paddingHorizontal: S.xxl, paddingVertical: 56, gap: S.md }}>
       <Grow height={76}>
-        <Motif kind={motif} size={76} />
+        {motif ? <Motif kind={motif} size={76} /> : <BrandMark size={76} />}
       </Grow>
       <Txt v="title" style={{ textAlign: 'center' }}>
         {title}
@@ -252,6 +257,7 @@ export function EmptyState({ motif = 'sprig', title, body, action }: { motif?: M
 
 /** Pulsing placeholder block; still under reduced motion. */
 export function Skeleton({ style }: { style?: StyleProp<ViewStyle> }) {
+  const C = usePal();
   const reduce = useReducedMotion();
   const o = useSharedValue(1);
   useEffect(() => {
@@ -279,6 +285,7 @@ export const Loading = () => (
 );
 
 export function SectionTitle({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
+  const C = usePal();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: S.lg, marginTop: S.xl, marginBottom: S.sm }}>
       <Txt v="title">{title}</Txt>
@@ -298,12 +305,3 @@ export function SectionTitle({ title, action, onAction }: { title: string; actio
 export const card = { backgroundColor: C.card, borderRadius: R.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, ...lift } as const;
 
 export const Divider = ({ style }: { style?: ViewStyle }) => <View style={[{ height: StyleSheet.hairlineWidth, backgroundColor: C.line }, style]} />;
-
-/** Page indicator for carousels and onboarding. */
-export const Dots = ({ n, i, label, style }: { n: number; i: number; label: string; style?: ViewStyle }) => (
-  <View accessible accessibilityLabel={label} style={[{ flexDirection: 'row', gap: 6 }, style]}>
-    {Array.from({ length: n }, (_, k) => (
-      <View key={k} style={{ height: 6, width: k === i ? 20 : 6, borderRadius: 3, backgroundColor: k === i ? C.accent : C.line }} />
-    ))}
-  </View>
-);

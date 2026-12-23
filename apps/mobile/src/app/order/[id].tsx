@@ -1,22 +1,26 @@
+import { printAsync } from 'expo-print';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
-import { Grow, Motif } from '@/components/Motif';
+import { MatkiProgress } from '@/components/MatkiProgress';
+import { Bansuri, BrandMark, Grow, Motif } from '@/components/Motif';
 import { AppBar, Button, card, DemoTag, Divider, EmptyState, Icon, Notice, Txt } from '@/components/ui';
+import { STORE } from '@/config/store';
+import { invoiceHtml } from '@/lib/invoice';
 import { rupees } from '@/lib/pricing';
 import { etaText } from '@/components/Pin';
-import { mockStage, TRACKING_STAGES, useApp } from '@/store/app';
-import { categoryById, productById } from '@/services/api';
-import { Packshot } from '@/components/Packshot';
-import { C, DYES, R, S } from '@/theme';
+import { ProductArt } from '@/components/ProductCard';
+import { mockStage, TRACKING_STAGES, useApp, useMyOrders } from '@/store/app';
+import { productById } from '@/services/api';
+import { C, R, S } from '@/theme';
 
 export default function OrderScreen() {
   const insets = useSafeAreaInsets();
   const { id, placed } = useLocalSearchParams<{ id: string; placed?: string }>();
-  const order = useApp((s) => s.orders.find((o) => o.id === id));
+  const order = useMyOrders().find((o) => o.id === id);
   const whatsapp = useApp((s) => s.whatsappOptIn);
   const reorder = useApp((s) => s.reorder);
   const [now, setNow] = useState(() => Date.now());
@@ -25,9 +29,41 @@ export default function OrderScreen() {
     return () => clearInterval(t);
   }, []);
 
+  const [saving, setSaving] = useState(false);
+  const [invoiceError, setInvoiceError] = useState(false);
+
   if (!order) return (<View style={{ flex: 1, backgroundColor: C.ground }}><AppBar title="Order" /><EmptyState title="Order not found" body="It may belong to another account." /></View>);
   const stage = mockStage(order, now);
   const created = new Date(order.createdAt);
+
+  const download = async () => {
+    setSaving(true);
+    setInvoiceError(false);
+    const at = new Date();
+    const when = (d: Date) => d.toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+    const a = order.address;
+    try {
+      await printAsync({
+        html: invoiceHtml({
+          store: STORE,
+          number: order.number,
+          placedAt: when(created),
+          asOf: when(at),
+          stages: TRACKING_STAGES,
+          stage: mockStage(order, at.getTime()),
+          payment: order.payment === 'phonepe' ? 'PhonePe (demo, not charged)' : 'UPI QR, pending verification',
+          address: { name: a.name, phone: a.phone, lines: `${a.line1}, ${a.locality}, ${a.city}, ${a.state} ${a.pin}` },
+          items: order.lines.map((l) => ({ name: l.name, hsn: productById(l.productId)?.hsn ?? 'not set', qty: l.qty, price: l.price, gstRate: l.gstRate })),
+          total: order.total,
+        }),
+      });
+    } catch (e) {
+      // Closing the print screen without saving also rejects; that is not a failure.
+      if (!/did not complete/i.test(String(e))) setInvoiceError(true);
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: C.ground }}>
@@ -36,21 +72,25 @@ export default function OrderScreen() {
         {placed && (
           <Animated.View entering={FadeIn.duration(400)}>
             <View style={{ paddingVertical: S.lg, alignItems: 'center', gap: S.sm }}>
+              {/* Texts stretch: a shrink-wrapped one clips its last word on Android. */}
               <View style={{ width: 148, height: 148, borderRadius: 74, backgroundColor: C.primaryTint, alignItems: 'center', justifyContent: 'center', marginBottom: S.sm }}>
                 <View style={{ height: 96, justifyContent: 'flex-end' }}>
                   <Grow height={96} delay={200} duration={800}>
-                    <Motif size={96} />
+                    <BrandMark size={96} />
                   </Grow>
                 </View>
-                <View style={{ position: 'absolute', right: 10, bottom: 10, width: 40, height: 40, borderRadius: 20, backgroundColor: C.accent, borderWidth: 3, borderColor: C.ground, alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ position: 'absolute', right: 10, bottom: 10, width: 40, height: 40, borderRadius: 20, backgroundColor: C.success, borderWidth: 3, borderColor: C.ground, alignItems: 'center', justifyContent: 'center' }}>
                   <Icon name="check" size={22} color={C.onPrimary} />
                 </View>
               </View>
-              <Txt v="headline" style={{ color: C.primaryDeep, textAlign: 'center' }}>
+              <Txt v="headline" style={{ color: C.primaryDeep, textAlign: 'center', alignSelf: 'stretch' }}>
                 Your order is placed
               </Txt>
-              <Txt v="body" style={{ color: C.inkSoft, textAlign: 'center' }}>
-                {order.number} · {rupees(order.total)}
+              <Txt v="priceLg" style={{ textAlign: 'center', alignSelf: 'stretch' }}>
+                {rupees(order.total)}
+              </Txt>
+              <Txt v="body" style={{ color: C.inkSoft, textAlign: 'center', alignSelf: 'stretch' }}>
+                {order.number}
               </Txt>
               <DemoTag text="DEMO ORDER · NO PAYMENT TAKEN" style={{ alignSelf: 'center', borderColor: C.primary }} />
             </View>
@@ -72,6 +112,7 @@ export default function OrderScreen() {
             </View>
             <DemoTag text="MOCK" />
           </View>
+          <MatkiProgress progress={stage / (TRACKING_STAGES.length - 1)} />
           <Txt v="bodySm" style={{ color: C.inkMute }}>
             Courier: Demo Courier · AWB {order.number.slice(-6)}DM
           </Txt>
@@ -83,7 +124,7 @@ export default function OrderScreen() {
             return (
               <View key={s} style={{ flexDirection: 'row', gap: S.md }} accessibilityLabel={`${s}: ${done ? (current ? 'current' : 'done') : 'pending'}`}>
                 <View style={{ alignItems: 'center', width: 28 }}>
-                  <Motif kind={done ? 'leaf' : 'seed'} size={28} color={current ? C.accent : done ? C.primary : C.line} />
+                  {done ? <Bansuri /> : <Motif kind="seed" size={28} color={C.line} />}
                   {!last && <View style={{ width: 2, flex: 1, minHeight: 18, backgroundColor: i < stage ? C.primary : C.line }} />}
                 </View>
                 <View style={{ flex: 1, paddingBottom: last ? 0 : S.md, paddingTop: 3 }}>
@@ -108,12 +149,9 @@ export default function OrderScreen() {
           <Txt v="titleSm">Items</Txt>
           {order.lines.map((l) => {
             const p = productById(l.productId);
-            const dye = (p && categoryById(p.categoryId)?.dye) || 'leaf';
             return (
               <View key={l.productId} style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
-                <View style={{ width: 48, height: 48, borderRadius: R.sm, backgroundColor: DYES[dye].tint, alignItems: 'center', justifyContent: 'flex-end' }}>
-                  {p && <Packshot form={p.form} dye={dye} size={36} />}
-                </View>
+                {p && <ProductArt product={p} width={48} height={56} radius={R.sm} />}
                 <View style={{ flex: 1 }}>
                   <Txt v="labelMd" numberOfLines={1}>
                     {l.name}
@@ -128,8 +166,12 @@ export default function OrderScreen() {
           })}
           <Divider />
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Txt v="titleSm">Paid</Txt>
-            <Txt v="price">{rupees(order.total)}</Txt>
+            <Txt v="titleSm" style={{ flex: 1 }}>
+              Paid
+            </Txt>
+            <Txt v="price" style={{ flexShrink: 0, paddingLeft: S.sm }}>
+              {rupees(order.total)}
+            </Txt>
           </View>
           <Txt v="bodySm">{order.payment === 'phonepe' ? 'PhonePe (demo, not charged)' : 'UPI QR · pending verification'}</Txt>
         </View>
@@ -149,9 +191,12 @@ export default function OrderScreen() {
           </View>
         </View>
 
-        <Notice tone="warn" icon="file-document-outline" title="Tax invoice">
-          A GST invoice will be available to download once the store’s GSTIN and business details are configured.
-        </Notice>
+        <View style={{ gap: S.sm }}>
+          <Button title="Download invoice" icon="download" kind="outlined" loading={saving} onPress={download} />
+          <Txt v="bodySm" style={{ textAlign: 'center', color: C.inkMute }}>
+            {invoiceError ? 'The invoice was not saved. Try again.' : 'Choose “Save as PDF” to keep it. It shows the order status at the time you download.'}
+          </Txt>
+        </View>
 
         {placed ? (
           <Button title="Continue shopping" onPress={() => router.replace('/home')} />

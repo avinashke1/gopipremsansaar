@@ -1,8 +1,9 @@
-// Tulsi, the one herb drawn in the app: brand mark, empty states, order steps and every animation.
-import { useEffect, type ReactNode } from 'react';
+// Tulsi (Care's herb) for empty states and order steps, the swing icon, and the Sansaar brand mark.
+import { useEffect, type ComponentType, type ReactNode } from 'react';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
-import Svg, { Circle, G, Line, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Ellipse, G, Line, Path, Rect } from 'react-native-svg';
 
+import { BANSURI_SHAPES, brandShapes, MATKI_SHAPES, type Shape } from '@/lib/logo';
 import { C } from '@/theme';
 
 export type MotifKind = 'sprig' | 'leaf' | 'seed';
@@ -54,12 +55,59 @@ export function Motif({ kind = 'sprig', color = C.primary, tip, vein, size = 40 
   );
 }
 
-/** App mark: a tulsi sprig on a soft tulsi square. */
-export function BrandMark({ size = 40, ground = C.primaryTint }: { size?: number; ground?: string }) {
+function SwingStrokes({ color }: { color: string }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 40 40">
-      <Rect x={0} y={0} width={40} height={40} rx={11} fill={ground} />
-      <MotifG kind="sprig" y={20} s={0.82} />
+    <>
+      <Path d="M9 33V13q5 1 7-2q2-1 4-5q2 4 4 5q2 3 7 2v20" stroke={color} strokeWidth={2.4} fill="none" strokeLinecap="round" />
+      <Path d="M16 13v12M24 13v12" stroke={color} strokeWidth={1.6} />
+      <Rect x={13} y={24} width={14} height={4} rx={2} fill={color} />
+    </>
+  );
+}
+
+/** The swing alone, as an icon (no icon font has one). */
+export function SwingIcon({ size = 22, color }: { size?: number; color: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="6 5 28 30">
+      <SwingStrokes color={color} />
+    </Svg>
+  );
+}
+
+const TAGS: Record<Shape[0], ComponentType<any>> = { g: G, path: Path, rect: Rect, circle: Circle, ellipse: Ellipse };
+const draw = (shapes: Shape[]): ReactNode =>
+  shapes.map(([tag, props, children], i) => {
+    const Tag = TAGS[tag];
+    return (
+      <Tag key={i} {...props}>
+        {children && draw(children)}
+      </Tag>
+    );
+  });
+
+/** App mark: the gopi's matki with a bansuri, mor pankh and Shree Radha charan. */
+export function BrandMark({ size = 40, ground = C.primaryDeep }: { size?: number; ground?: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 100 100">
+      {draw(brandShapes(ground))}
+    </Svg>
+  );
+}
+
+/** The logo's matki full of makhan, for the delivery progress. */
+export function Matki({ size = 44 }: { size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="10 20 80 80">
+      {draw(MATKI_SHAPES)}
+    </Svg>
+  );
+}
+
+/** The logo's own bansuri, marking a finished step of the order journey. */
+export function Bansuri({ size = 40 }: { size?: number }) {
+  return (
+    <Svg width={size} height={size * 0.8} viewBox="-50 -46 100 80">
+      {draw(BANSURI_SHAPES)}
     </Svg>
   );
 }

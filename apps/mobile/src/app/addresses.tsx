@@ -51,7 +51,10 @@ export default function Addresses() {
                   </Pressable>
                 )}
               </View>
-              <IconButton name="trash-can-outline" color={C.inkSoft} label={`Delete ${a.label} address`} onPress={() => remove(a.id)} />
+              <View>
+                <IconButton name="pencil-outline" color={C.inkSoft} label={`Edit ${a.label} address`} onPress={() => router.push({ pathname: '/address-new', params: { id: a.id } })} />
+                <IconButton name="trash-can-outline" color={C.inkSoft} label={`Delete ${a.label} address`} onPress={() => remove(a.id)} />
+              </View>
             </View>
           );
         }}

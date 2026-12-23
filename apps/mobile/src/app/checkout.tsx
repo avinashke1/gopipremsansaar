@@ -3,15 +3,14 @@ import { useState, type ReactNode } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Packshot } from '@/components/Packshot';
 import { etaText } from '@/components/Pin';
+import { ProductArt } from '@/components/ProductCard';
 import { cartLines, PriceSummary, quoteFor } from '@/components/PriceSummary';
 import { AppBar, card, DemoTag, Icon, type IconName, Notice, Txt } from '@/components/ui';
 import { STORE } from '@/config/store';
 import { rupees } from '@/lib/pricing';
-import { categoryById } from '@/services/api';
 import { useApp } from '@/store/app';
-import { C, DYES, R, S, shadow } from '@/theme';
+import { C, R, S, shadow } from '@/theme';
 
 type Pay = 'phonepe' | 'qr';
 
@@ -23,7 +22,7 @@ export default function Checkout() {
   const defaultId = useApp((s) => s.defaultAddressId);
   const setDefault = useApp((s) => s.setDefaultAddress);
   const placeOrder = useApp((s) => s.placeOrder);
-  const [pay, setPay] = useState<Pay>('phonepe');
+  const [pay, setPay] = useState<Pay>(user?.payment ?? 'phonepe');
   const [placing, setPlacing] = useState(false);
 
   const address = addresses.find((a) => a.id === defaultId) ?? addresses[0];
@@ -87,12 +86,9 @@ export default function Checkout() {
 
         <Section title={`Items (${count})`}>
           {lines.map((l) => {
-            const dye = categoryById(l.product.categoryId)?.dye ?? 'leaf';
             return (
               <View key={l.product.id} style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
-                <View style={{ width: 48, height: 48, borderRadius: R.sm, backgroundColor: DYES[dye].tint, alignItems: 'center', justifyContent: 'flex-end' }}>
-                  <Packshot form={l.product.form} dye={dye} size={36} />
-                </View>
+                <ProductArt product={l.product} width={48} height={56} radius={R.sm} />
                 <View style={{ flex: 1 }}>
                   <Txt v="labelMd" numberOfLines={1}>
                     {l.product.name}
@@ -145,7 +141,7 @@ export default function Checkout() {
           accessibilityState={{ disabled: blocked || placing, busy: placing }}
           accessibilityLabel={`${pay === 'qr' ? 'I have paid' : 'Place demo order'}, ${rupees(q.total)}`}
           android_ripple={{ color: C.rippleOnDark }}
-          style={{ minHeight: 60, borderRadius: R.lg, backgroundColor: blocked ? C.sunk : C.primary, flexDirection: 'row', alignItems: 'center', paddingLeft: S.xl, paddingRight: S.sm, overflow: 'hidden' }}>
+          style={{ minHeight: 60, borderRadius: R.pill, backgroundColor: blocked ? C.sunk : C.primary, flexDirection: 'row', alignItems: 'center', paddingLeft: S.xl, paddingRight: S.sm, overflow: 'hidden' }}>
           {placing ? <ActivityIndicator color={C.onPrimary} style={{ marginRight: S.sm }} /> : null}
           <Txt v="button" style={{ flex: 1, fontSize: 17, color: blocked ? C.inkMute : C.onPrimary }}>
             {placing ? 'Placing order' : pay === 'qr' ? 'I have paid' : 'Place demo order'}

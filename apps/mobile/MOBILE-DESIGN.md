@@ -1,53 +1,40 @@
-# Ojasvya Care: mobile design system
+# Gopi Prem Sansaar: mobile design system
 
-Read this before any UI change in `apps/mobile`. It records what the owner approved and where the tokens live.
+Read this before any UI change in `apps/mobile`.
 
 ## App Read
 
-E-commerce (DTC Ayurveda store) for Indian repeat shoppers. Calm, sattvic, modern commerce-kit language. Android first-class, iOS best-effort, web none. Posture: unified brand over native navigation.
+One app, two shops, for Indian shoppers on Android. **Gopi Prem Ayurveda** (Ayurvedic products, need-led repeat buying) and **Gopi Prem Jhula** (gold plated swings for Laddu Gopal, considered gift and seva buying). Dials: EXPRESSION 7, MOTION 4, DENSITY 4.
 
-Dials: EXPRESSION 6 (branded content, custom cart button in the tab bar), MOTION 4 (one herb motif animates key moments), DENSITY 4.
-
-## Direction history
-
-| Date | Direction | Owner verdict |
-|---|---|---|
-| 2026-12-01 | Botanical green, cream, muted gold (brief) | Rejected: boring |
-| 2026-12-01 | Pichwai lotus pond (night headers, rani pink, lotus borders) | Rejected: not modern or sleek |
-| 2026-12-01 | Apothecary minimal (ink buttons, Instrument Serif) | Rejected the font |
-| 2026-12-01 | **Tulsi & Kesar palette, Hind headings** | **Approved** |
-| 2026-12-02 | Flat hairline layouts | Rejected: not the UI they want |
-| 2026-12-02 | **Commerce-kit layouts from owner references** (`design_images/design_2.jpg` HyperMart, `design_3.jpg` Nectar; both are AVIF files) | Current |
+Layout "B" (two doors, floating dock) approved on 2026-12-23. Then, same day, the owner asked for: Care first and in **green**, **Sindoor** kept for Jhula, a **soothing** overall palette (we use "Yamuna" soft blue) and no black bars. Logo (approved): option D with a bansuri added and Shree Radha charan in place of the tilak (`BrandMark`, `design_images/logo-final.png`). Rejected before: botanical green/cream/gold, Pichwai lotus/night/rani pink, navy with marigold, plum with apricot, Instrument Serif, flat hairline layouts, near-black ribbon.
 
 ## Tokens (`src/theme.ts`)
 
-- **Colour `C`:** ground `#FAFAF6`, card `#FFFFFF`, sunk `#F0F1EA`, line `#E2E4DA`, ink `#1C2620` / inkSoft / inkMute. Primary tulsi `#2E5B46` (all buttons, active tab, selection), primaryTint, primaryDeep. Accent kesar `#D2691E` (fills only: cart button, progress, dots, current step); accentInk `#AD5212` for kesar text (offers, badges). success / danger / info (neel), each with a tint. `whatsapp` `#25D366` for the WhatsApp icon and toggles only. `stage` for packshot grounds.
-- **`DYES`:** category stages (tulsi, haldi, kumkum, neel, chandan, neem): `tint` behind packshots and tiles, `ink`/`deep` for labels.
-- **Type `T`:** Hind 600 for display, headline and title; Mukta for everything else. Roles: display, headline, title, titleSm, bodyLg, body, bodySm, button, label, labelMd, labelSm, tag, price, priceMd, priceLg. No literal font sizes in screens.
-- **Space `S`:** 4 · 8 · 12 · 16 · 24 · 32. Screen padding 16.
-- **Radius `R`:** xs 4 (tags), sm 8, md 12 (keys, thumbnails, inputs), lg 18 (cards, tiles, banners), xl 24 (sheet and footer tops), pill. Buttons are 16.
-- **Elevation:** `lift` (cards and tiles, always with a hairline border), `shadow` (sticky footers), `fab` (centre cart button).
+- **Palettes** `PALETTES.care | jhula | sansaar`, same keys. A screen wraps itself in `<Pal value={...}>`; parts read `usePal()`. `C` is the neutral Sansaar palette (cart, checkout, orders, account). In mixed lists the colour comes from the **product's** world.
+- `accent` is a fill only; write accent text with `accentInk`. Sindoor is close to `danger`, so errors always carry an icon or words.
+- **Type:** Sora for headings, Manrope for everything else.
+- **Radius:** cards 22, sheets 28, buttons and dock pill.
 
-## Components (`src/components`)
+## Components
 
-- `ui.tsx`: Button (filled / tonal / outlined / text, 52 tall), IconButton, Chip, Field (focus border, prefix), AppBar, TabHeader, Price (one text paragraph, see below), Notice (info / danger / warn / success, optional iconColor), EmptyState (grows a tulsi motif), Skeleton and Loading (card-shaped placeholders), SectionTitle (with a "See all ›" link), the `card` style, Dots, Divider, DemoTag.
-- `ProductCard.tsx`: ProductCard (white lifted card, packshot on a herb circle, rating, price left, rounded-square + right), StampAdd (+ that becomes a stepper; a tulsi sprig rises on add), QtyStepper (outlined minus, filled plus), WishHeart.
-- `Motif.tsx`: the only drawn motif is **tulsi** (`sprig`, `leaf`, `seed`), plus BrandMark and `Grow`, which reveals a child upward from the ground.
+`ProductCard` (two-up grid in both shops), `Carousel` (information cards on Sansaar and Ayurveda), `ProductRails` (Sansaar best sellers, daily routine, new, recently viewed), `Herbs` (Care's swaying art, partner of `Jhula`), `Sky` (home greeting; a foggy Vrindavan winter morning with falling petals, change it with the season), `WelcomeToast`, `Avatar`, `ProductArt`, `Dock`, `WorldHeader`, `SearchPill`, `OrderAgain`, `Jhula` (drawn swing; `sway` for large art only, off under reduced motion), `Packshot` (drawn packs and jhulas, placeholders until real photos arrive).
 
-## Patterns
+## Navigation
 
-- **Tab bar:** Home · Categories · **Cart** (raised kesar button) · Wishlist · Profile.
-- **Home:** brand row, pin-chip location, filled search, promo banners, bordered pastel category tiles, Trending now carousel, Order again card, rails.
-- **Sticky footers** (cart, checkout, product, address form): white with rounded top and the `shadow` token, and a big primary button with the total inside it.
-- **Grouped content:** `card` sections. In lists, separate rows with hairlines rather than stacking cards.
-- **Motion (tulsi only):** the intro grows a sprig; add to cart sends a sprig rising out of +; order placed grows a sprig in a tulsi circle with a kesar tick; empty states grow their motif; order steps show leaf for done and current (kesar), seed for pending. Everything respects reduced motion.
+Tabs `home` (Sansaar, no dock), `care`, `jhula`, `cart`; dock shows Sansaar, Care, Jhula, Search, Cart (Care always first). Pushes: `category/[id]`, `product/[id]`, `search?world=`, `categories`, `wishlist`, `profile`, `checkout`, `order/[id]`, `orders`, `addresses`, `address-new` (`?id=` edits), `account-edit`, `help`, `policies`, `policy/[id]`, `login`, `register`, `forgot-password`.
 
-## Android gotchas found on device
+## Android gotchas
 
-- Sibling `Text`s in a row clip their last word. Write mixed price strings as one `Txt` with nested spans (see `Price`).
-- Edge-to-edge does not resize for the keyboard. Wrap forms in `KeyboardAvoidingView behavior="padding"` on every platform, chain fields with `returnKeyType="next"`, and pin primary actions above `insets.bottom`.
-- Tab and FAB screens need about 50px of bottom padding so the raised cart button never covers content.
+- Sibling `Text`s in a row clip their last word: write mixed price strings as one `Txt` with nested spans.
+- Edge-to-edge does not resize for the keyboard: wrap forms in `KeyboardAvoidingView behavior="padding"`, pin primary actions above `insets.bottom`.
+- No `fontVariant: ['tabular-nums']`: Android measures Manrope's tabular figures narrower than it draws them and cuts amounts.
+- Keep `predictiveBackGestureEnabled` false: React Native only handles that callback from Android 16, so Back closed the app on 13–15.
+- Reviews: verified buyers with a delivered order only, one per product (all sizes of a jhula share). No sample ratings. Offensive words block posting (`lib/profanity.ts`). The check is on-device until the server owns it.
+- Seva Mandal card on Sansaar opens https://gopipremsevamandal.org in the browser.
+- Adding to the cart pops a small matki of makhan on that item's own picture only (`AddedPop`, inside `ProductArt` and over the product gallery); no screen-wide add animation.
+- Invoice: `lib/invoice.ts` HTML through the Android print screen (Save as PDF). Marked demo until a GSTIN and real payments exist.
 
-## Navigation (unchanged routes)
+## Logo and accounts
 
-`index → onboarding | (tabs)/home`; tabs `home, categories, cart, wishlist, profile`; pushes `category/[id]`, `product/[id]`, `search`, `checkout`, `order/[id]`, `orders`, `addresses`, `address-new`, `help`, `login`, `register`, `forgot-password`. Deep links: `/product/:id`, `/category/:id`, `/order/:id`. Android back is the default pop.
+- Logo shapes live in `src/lib/logo.ts`; the app and the invoice both draw from it. Launcher and splash PNGs are separate files.
+- Orders, addresses, wishlist and recently viewed belong to one account and are put away on sign-out (`src/lib/account.ts`). The cart and PIN code stay with the phone.

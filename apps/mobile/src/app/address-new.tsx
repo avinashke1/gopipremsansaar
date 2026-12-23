@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AuthShell, validPhone } from '@/components/AuthShell';
 import { AppBar, Button, Chip, Field, Txt } from '@/components/ui';
 import { stateForPin } from '@/lib/pinState';
+import { realName } from '@/lib/userName';
 import { isValidPin } from '@/lib/pricing';
 import { useApp } from '@/store/app';
 import { C, R, S, shadow } from '@/theme';
@@ -14,11 +15,23 @@ const LABELS = ['Home', 'Work', 'Other'];
 
 export default function AddressNew() {
   const insets = useSafeAreaInsets();
-  const { next } = useLocalSearchParams<{ next?: string }>(); // set when arriving from sign-up
+  // next: set when arriving from sign-up; id: set when editing a saved address
+  const { next, id } = useLocalSearchParams<{ next?: string; id?: string }>();
+  const old = useApp((s) => s.addresses.find((a) => a.id === id));
   const user = useApp((s) => s.user);
   const knownPin = useApp((s) => s.pin);
   const save = useApp((s) => s.saveAddress);
-  const [f, setF] = useState({ label: 'Home', name: user?.name ?? '', phone: user?.phone ?? '', line1: '', locality: '', city: '', state: '', pin: knownPin ?? '', instructions: '' });
+  const [f, setF] = useState({
+    label: old?.label ?? 'Home',
+    name: old ? realName(old.name) : realName(user?.name),
+    phone: old?.phone ?? user?.phone ?? '',
+    line1: old?.line1 ?? '',
+    locality: old?.locality ?? '',
+    city: old?.city ?? '',
+    state: old?.state ?? '',
+    pin: old?.pin ?? knownPin ?? '',
+    instructions: old?.instructions ?? '',
+  });
   const [tried, setTried] = useState(false);
   // Keyboard "next" walks the form in order, so the keyboard never has to be closed between fields.
   const pinR = useRef<TextInputInstance>(null);
@@ -53,7 +66,7 @@ export default function AddressNew() {
   const submit = () => {
     setTried(true);
     if (Object.values(errs).some(Boolean)) return;
-    save({ id: String(Date.now()), ...f, name: f.name.trim(), instructions: f.instructions.trim() || undefined });
+    save({ id: old?.id ?? String(Date.now()), ...f, name: f.name.trim(), instructions: f.instructions.trim() || undefined });
     if (next) router.replace(next as '/home');
     else router.back();
   };
@@ -107,7 +120,7 @@ export default function AddressNew() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.ground }} behavior="padding">
-      <AppBar title="New address" />
+      <AppBar title={old ? 'Edit address' : 'New address'} />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: S.lg, gap: S.lg, paddingBottom: S.xl }}>
         {fields}
       </ScrollView>

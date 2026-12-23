@@ -1,59 +1,59 @@
-import { ScrollView, View } from 'react-native';
+// Help & support: how to do things, and how to reach the store. Policies live on their own page.
+import { useState } from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppBar, card, Divider, Icon, type IconName, Notice, Txt } from '@/components/ui';
+import { InfoRow } from '@/components/InfoRow';
+import { AppBar, card, Divider, Icon, Notice, Txt } from '@/components/ui';
 import { STORE } from '@/config/store';
 import { C, S } from '@/theme';
 
-const POLICIES: [IconName, string][] = [
-  ['truck-outline', 'Shipping policy'],
-  ['backup-restore', 'Returns & refunds'],
-  ['shield-lock-outline', 'Privacy policy'],
-  ['file-document-outline', 'Terms of use'],
+const FAQ: [string, string][] = [
+  ['How do I track my order?', 'Open Account, then My orders, and pick the order. Courier updates in this preview are demo data.'],
+  ['How do I change my delivery address?', 'Open Account, then Saved addresses. Edit an address or add a new one before you place the order.'],
+  ['Which jhula size should I choose?', 'Measure your Laddu Gopal and pick the size on the product page. Each size shows the tallest idol it fits.'],
+  ['Was I charged?', 'No. This preview never takes a payment.'],
+  ['Can you advise which medicine to take?', 'No. Please ask a qualified practitioner, and follow the label.'],
 ];
 
 export default function Help() {
   const insets = useSafeAreaInsets();
-  const contact: [IconName, string, string | null][] = [
-    ['phone-outline', 'Call us', STORE.supportPhone],
-    ['email-outline', 'Email', STORE.supportEmail],
-    ['map-marker-outline', 'Registered address', STORE.address],
-  ];
+  const [open, setOpen] = useState<number | null>(0);
   return (
     <View style={{ flex: 1, backgroundColor: C.ground }}>
-      <AppBar title="Help & policies" />
+      <AppBar title="Help & support" />
       <ScrollView contentContainerStyle={{ padding: S.lg, gap: S.lg, paddingBottom: insets.bottom + S.lg }}>
-        <Txt v="title">Contact {STORE.name}</Txt>
+        <Txt v="title">Common questions</Txt>
         <View style={card}>
-          {contact.map(([icon, label, value], i) => (
-            <View key={label}>
-              {i > 0 && <Divider style={{ marginLeft: 56 }} />}
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.lg, padding: S.lg }}>
-                <Icon name={icon} color={C.inkSoft} />
-                <View style={{ flex: 1 }}>
-                  <Txt v="label">{label}</Txt>
-                  <Txt v="bodySm">{value ?? 'Not configured yet'}</Txt>
-                </View>
-              </View>
-            </View>
-          ))}
-        </View>
-        <Txt v="title">Policies</Txt>
-        <View style={card}>
-          {POLICIES.map(([icon, label], i) => (
-            <View key={label}>
-              {i > 0 && <Divider style={{ marginLeft: 56 }} />}
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.lg, padding: S.lg }}>
-                <Icon name={icon} color={C.inkSoft} />
+          {FAQ.map(([q, a], i) => (
+            <View key={q}>
+              {i > 0 && <Divider />}
+              <Pressable onPress={() => setOpen(open === i ? null : i)} accessibilityRole="button" accessibilityState={{ expanded: open === i }} android_ripple={{ color: C.ripple }} style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, padding: S.lg, minHeight: 56 }}>
                 <Txt v="label" style={{ flex: 1 }}>
-                  {label}
+                  {q}
                 </Txt>
-                <Txt v="bodySm">Awaiting brand text</Txt>
-              </View>
+                <Icon name={open === i ? 'chevron-up' : 'chevron-down'} color={C.inkMute} />
+              </Pressable>
+              {open === i && (
+                <Txt v="body" style={{ paddingHorizontal: S.lg, paddingBottom: S.lg, color: C.inkSoft }}>
+                  {a}
+                </Txt>
+              )}
             </View>
           ))}
         </View>
-        <Notice title="Preview build">Support contacts and policy documents are store settings. They appear here once the brand supplies them; nothing is shown in their place.</Notice>
+        <Txt v="title">Contact us</Txt>
+        <View style={card}>
+          <InfoRow icon="phone-outline" title="Call us" detail={STORE.supportPhone ?? 'Number not set up yet'} />
+          <Divider style={{ marginLeft: 56 }} />
+          <InfoRow icon="email-outline" title="Email" detail={STORE.supportEmail ?? 'Email not set up yet'} />
+          <Divider style={{ marginLeft: 56 }} />
+          <InfoRow icon="map-marker-outline" title="Registered address" detail={STORE.address ?? 'Not set up yet'} />
+        </View>
+        <View style={card}>
+          <InfoRow icon="shield-check-outline" title="Policies" detail="Shipping, returns, privacy and terms" to="/policies" />
+        </View>
+        <Notice title="Preview build">Contact details appear once the brand supplies them.</Notice>
       </ScrollView>
     </View>
   );

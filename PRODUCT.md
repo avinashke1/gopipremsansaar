@@ -20,7 +20,7 @@ Indian shoppers buying Ayurvedic medicine and wellness products on their phone, 
 
 ## Product Purpose
 
-A new brand's own store for Ayurvedic wellness products: browse 20 concern/format categories, check delivery to a PIN code, see transparent GST and shipping before paying, pay via PhonePe (or a manually verified QR), and track the order.
+A new brand's own store for Ayurvedic wellness products: browse two shops (Care: 20 concern/format categories; Jhula: swings by shape and idol size), check delivery to a PIN code, see transparent GST and shipping before paying, pay via PhonePe (or a manually verified QR), and track the order.
 
 ## Positioning
 
@@ -36,8 +36,9 @@ A new brand, not a marketplace. It wins on trust and calm: honest pricing breakd
 
 ## Brand Commitments
 
-- Name: **Ojasvya Care** (owner-supplied). Logo not yet supplied.
-- Visual direction: modern, calm, sattvic (owner, 2026-12-01). Approved system: Tulsi & Kesar palette (tulsi green primary, kesar accent, herb-tinted white ground, chandan/haldi/kumkum/neel product stages), Hind headings with Mukta body, light mode, tulsi sprig as the single motif and animation herb. Rejected earlier: botanical green/cream/gold (boring), Pichwai lotus-pond (not sleek).
+- Name: **Gopi Prem Sansaar** (owner, 2026-12-23), with two shops: **Gopi Prem Ayurveda** (Ayurvedic) and **Gopi Prem Jhula** (gold plated jhulas for Shri Krishna). Logo not yet supplied.
+- Visual direction and approved colours: see `apps/mobile/MOBILE-DESIGN.md`.
+- Jhula sizes, dimensions, weights, finish and prices in the app are DEMO until the maker supplies them.
 
 ## Evidence on Hand
 

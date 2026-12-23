@@ -4,17 +4,20 @@ import { View } from 'react-native';
 import { ProductGrid } from '@/components/ProductGrid';
 import { AppBar, IconButton, Notice, Txt } from '@/components/ui';
 import { useCategory } from '@/services/api';
-import { C, S } from '@/theme';
+import { Pal, PALETTES, S } from '@/theme';
 
 export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const cat = useCategory(id).data;
   const sensitive = id === 'diabetes' || id === 'heart';
+  const world = cat?.world ?? (id.startsWith('jhula-') ? 'jhula' : 'care');
+  const C = PALETTES[world];
   return (
+    <Pal value={C}>
     <View style={{ flex: 1, backgroundColor: C.ground }}>
-      <AppBar title={cat?.name ?? ''} right={<IconButton name="magnify" label="Search" onPress={() => router.push('/search')} />} />
+      <AppBar title={cat?.name ?? ''} right={<IconButton name="magnify" label="Search" onPress={() => router.push({ pathname: '/search', params: { world } })} />} />
       <ProductGrid
-        query={{ categoryId: id }}
+        query={{ categoryId: id, world }}
         header={
           <View style={{ paddingHorizontal: S.lg, gap: S.md, paddingBottom: S.xs }}>
             {cat && <Txt v="bodySm">{cat.description}</Txt>}
@@ -27,5 +30,6 @@ export default function CategoryScreen() {
         }
       />
     </View>
+    </Pal>
   );
 }
