@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { Pressable, ScrollView, View } from 'react-native';
 
+import { useCatalogUpdates } from '@/lib/catalogSync';
 import { DeliveryEstimate } from '@/components/Pin';
 import { cartLines, PriceSummary, quoteFor } from '@/components/PriceSummary';
 import { ProductArt, QtyStepper } from '@/components/ProductCard';
@@ -11,6 +12,8 @@ import { cartCount, useApp } from '@/store/app';
 import { C, Pal, PALETTES, R, S } from '@/theme';
 
 export default function Cart() {
+  'use no memo'; // see useCatalogUpdates
+  useCatalogUpdates();
   const cart = useApp((s) => s.cart);
   const pin = useApp((s) => s.pin);
   const user = useApp((s) => s.user);

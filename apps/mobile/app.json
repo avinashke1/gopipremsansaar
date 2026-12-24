@@ -5,15 +5,19 @@
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "ojasvyacare",
+    "scheme": "gopiprem",
     "userInterfaceStyle": "light",
     "backgroundColor": "#F5F8FC",
     "ios": {
-      "bundleIdentifier": "com.ojasvyacare.app",
+      "bundleIdentifier": "com.gopipremsansaar.app",
+      "infoPlist": {
+        "NSAppTransportSecurity": { "NSAllowsLocalNetworking": true }
+      },
       "supportsTablet": false
     },
     "android": {
-      "package": "com.ojasvyacare.app",
+      "package": "com.gopipremsansaar.app",
+      "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
       "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#2E4670",
@@ -28,6 +32,13 @@
     "plugins": [
       "expo-router",
       "expo-font",
+      ["expo-build-properties", { "android": { "usesCleartextTraffic": true } }],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Gopi Prem Sansaar uses your location to fill in your delivery address."
+        }
+      ],
       [
         "expo-splash-screen",
         {
@@ -42,7 +53,8 @@
           "cameraPermission": false,
           "microphonePermission": false
         }
-      ]
+      ],
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true,

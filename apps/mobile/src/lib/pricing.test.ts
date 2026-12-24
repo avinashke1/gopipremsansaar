@@ -24,6 +24,8 @@ assert.equal(qi.total, 105000);
 assert.equal(quote([{ mrp: 100, price: 100, qty: 1, gstRate: 18 }], { origin: '110001', dest: null, inclusive: true, rates }).zone, null);
 
 assert.equal(zoneFor('110001', '110092'), 'local');
+// From Vrindavan: Mathura is local, Noida and Ghaziabad are still Uttar Pradesh, Delhi and Haryana are not.
+assert.deepEqual(['281001', '201301', '201001', '110001', '122018', '121001'].map((pin) => zoneFor('281121', pin)), ['local', 'sameState', 'sameState', 'otherState', 'otherState', 'otherState']);
 assert.equal(isValidPin('012345'), false);
 assert.equal(isValidPin('11000'), false);
 assert.equal(rupees(129900), '₹1,299');

@@ -1,14 +1,18 @@
 import { router } from 'expo-router';
-import { FlatList, Pressable, useWindowDimensions, View } from 'react-native';
+import { FlatList, Pressable, useWindowDimensions, View, Image } from 'react-native';
 
+import { useCatalogUpdates } from '@/lib/catalogSync';
 import { Packshot } from '@/components/Packshot';
 import { AppBar, IconButton, Loading, Txt } from '@/components/ui';
+import { API } from '@/lib/server';
 import { productCount, useCategories } from '@/services/api';
 import { Pal, PALETTES, R, S } from '@/theme';
 
 const C = PALETTES.care;
 
 export default function Categories() {
+  'use no memo'; // see useCatalogUpdates
+  useCatalogUpdates();
   const { width } = useWindowDimensions();
   const cats = useCategories('care');
   const w = (width - S.lg * 2 - S.md) / 2;
@@ -32,7 +36,7 @@ export default function Categories() {
                 accessibilityRole="link"
                 accessibilityLabel={`${c.name}, ${productCount(c.id)} products`}
                 style={({ pressed }) => ({ width: w, minHeight: 176, borderRadius: R.lg, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, alignItems: 'center', padding: S.md, gap: S.sm, opacity: pressed ? 0.8 : 1 })}>
-                <Packshot form={c.form} dye={c.dye} size={78} />
+                {c.photo ? <Image source={{ uri: API + c.photo }} style={{ width: 78, height: 78, borderRadius: R.md }} /> : <Packshot form={c.form} dye={c.dye} size={78} />}
                 <Txt v="label" numberOfLines={2} style={{ textAlign: 'center', color: C.ink }}>
                   {c.name}
                 </Txt>

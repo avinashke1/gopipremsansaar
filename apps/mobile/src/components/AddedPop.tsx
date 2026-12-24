@@ -17,7 +17,7 @@ export function AddedPop({ id, size }: { id: string; size: number }) {
     if (qty > before.current) {
       t.set(0);
       // Never skipped: with animations off it would jump to the invisible end and the shopper would see nothing.
-      t.set(withTiming(1, { duration: 900, easing: Easing.out(Easing.quad), reduceMotion: ReduceMotion.Never }));
+      t.set(withTiming(1, { duration: 1300, easing: Easing.out(Easing.quad), reduceMotion: ReduceMotion.Never }));
     }
     before.current = qty;
   }, [qty, t]);

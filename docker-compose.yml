@@ -1,0 +1,10 @@
+# Local database only. 5433 because this laptop already uses 5432.
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: shop, POSTGRES_PASSWORD: shop-local, POSTGRES_DB: shop }
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: [shopdb:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U shop -d shop"], interval: 2s, retries: 30 }
+volumes:
+  shopdb:

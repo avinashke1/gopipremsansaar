@@ -9,10 +9,10 @@ import { STORE } from '@/config/store';
 import { C, S } from '@/theme';
 
 const FAQ: [string, string][] = [
-  ['How do I track my order?', 'Open Account, then My orders, and pick the order. Courier updates in this preview are demo data.'],
+  ['How do I track my order?', 'Open Account, then My orders, and pick the order. The status there is updated by our team as your order moves.'],
   ['How do I change my delivery address?', 'Open Account, then Saved addresses. Edit an address or add a new one before you place the order.'],
   ['Which jhula size should I choose?', 'Measure your Laddu Gopal and pick the size on the product page. Each size shows the tallest idol it fits.'],
-  ['Was I charged?', 'No. This preview never takes a payment.'],
+  ['Was I charged?', 'Money is taken only when you complete payment on the Razorpay page. An order in My orders shows what was paid.'],
   ['Can you advise which medicine to take?', 'No. Please ask a qualified practitioner, and follow the label.'],
 ];
 

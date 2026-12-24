@@ -7,6 +7,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { STORE } from '@/config/store';
 import type { Form, Product } from '@/data/catalog';
 import { rupees } from '@/lib/pricing';
+import { onePerModel, PRODUCTS } from '@/data/catalog';
 import { productById } from '@/services/api';
 import { PALETTES, R, S, usePal, type Dye } from '@/theme';
 
@@ -37,10 +38,12 @@ export const HOME_SLIDES: Slide[] = [
 // The Collection's highlights, hand-picked.
 const TOP = ['gc-gopal-v3', 'gc-shringar-set', 'gc-kanthi-v1', 'gc-winter-gota-v3', 'gc-winter-wool-v3'];
 const B = PALETTES.collection;
-export const TOP_SLIDES: Slide[] = TOP.flatMap((id) => {
-  const p = productById(id);
-  return p ? [{ title: p.name, text: `${p.pack} · ${rupees(p.price)}`, cta: 'View', to: `/product/${id}` as Href, bg: B.stage, fg: B.primaryDeep, art: null, product: p }] : [];
-});
+/** The hand-picked ones still on sale, topped up with the most popular. */
+export function topSlides(): Slide[] {
+  const picked = TOP.flatMap((id) => productById(id) ?? []);
+  const rest = onePerModel(PRODUCTS.filter((p) => p.world === 'collection' && !picked.includes(p))).sort((a, b) => b.popularity - a.popularity);
+  return [...picked, ...rest].slice(0, TOP.length).map((p) => ({ title: p.name, text: `${p.pack} · ${rupees(p.price)}`, cta: 'View', to: `/product/${p.id}` as Href, bg: B.stage, fg: B.primaryDeep, art: null, product: p }));
+}
 
 export function Carousel({ slides }: { slides: Slide[] }) {
   const pal = usePal();
@@ -54,7 +57,7 @@ export function Carousel({ slides }: { slides: Slide[] }) {
 
   // Advances on its own until the shopper swipes it.
   useEffect(() => {
-    if (reduce || touched) return;
+    if (reduce || touched || !slides.length) return;
     const t = setTimeout(() => {
       const next = (at + 1) % slides.length;
       list.current?.scrollToOffset({ offset: next * step, animated: true });

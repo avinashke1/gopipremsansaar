@@ -1,19 +1,19 @@
-import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { MatkiProgress } from '@/components/MatkiProgress';
 import { BrandMark, Grow, MorPankh, Motif } from '@/components/Motif';
-import { AppBar, Button, card, DemoTag, Divider, EmptyState, Icon, Notice, Txt } from '@/components/ui';
-import { STORE } from '@/config/store';
-import { invoiceHtml } from '@/lib/invoice';
+import { AppBar, Button, card, Chip, Divider, EmptyState, Field, Icon, Notice, Txt } from '@/components/ui';
+import { refreshOrders } from '@/lib/actions';
+import { api } from '@/lib/server';
 import { saveInvoice } from '@/lib/saveInvoice';
 import { rupees } from '@/lib/pricing';
 import { etaText } from '@/components/Pin';
 import { ProductArt } from '@/components/ProductCard';
-import { mockStage, TRACKING_STAGES, useApp, useMyOrders } from '@/store/app';
+import { isDelivered, TRACKING_STAGES, useApp, useMyOrders, type Order } from '@/store/app';
 import { useLocale, useT } from '@/lib/useT';
 import { productById } from '@/services/api';
 import { C, R, S } from '@/theme';
@@ -24,42 +24,31 @@ export default function OrderScreen() {
   const t = useT();
   const { id, placed } = useLocalSearchParams<{ id: string; placed?: string }>();
   const order = useMyOrders().find((o) => o.id === id);
-  const whatsapp = useApp((s) => s.whatsappOptIn);
   const reorder = useApp((s) => s.reorder);
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 15000);
-    return () => clearInterval(t);
-  }, []);
+  // Ask for the latest status while this screen is open.
+  useFocusEffect(useCallback(() => {
+    const load = () => refreshOrders().catch(() => {});
+    load();
+    const timer = setInterval(load, 15000);
+    return () => clearInterval(timer);
+  }, []));
 
   const [saving, setSaving] = useState(false);
   const [invoiceError, setInvoiceError] = useState(false);
   const [savedAs, setSavedAs] = useState('');
 
   if (!order) return (<View style={{ flex: 1, backgroundColor: C.ground }}><AppBar title="Order" /><EmptyState title="Order not found" body="It may belong to another account." /></View>);
-  const stage = mockStage(order, now);
+  const stage = order.stage;
+  const cancelled = order.status === 'CANCELLED';
   const created = new Date(order.createdAt);
 
   const download = async () => {
     setSaving(true);
     setInvoiceError(false);
     setSavedAs('');
-    const at = new Date();
-    const when = (d: Date) => d.toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
-    const a = order.address;
     try {
-      const html = invoiceHtml({
-        store: STORE,
-        number: order.number,
-        placedAt: when(created),
-        asOf: when(at),
-        stages: TRACKING_STAGES,
-        stage: mockStage(order, at.getTime()),
-        payment: order.payment === 'phonepe' ? 'PhonePe (demo, not charged)' : 'UPI QR, pending verification',
-        address: { name: a.name, phone: a.phone, lines: `${a.line1}, ${a.locality}, ${a.city}, ${a.state} ${a.pin}` },
-        items: order.lines.map((l) => ({ name: l.name, hsn: productById(l.productId)?.hsn ?? 'not set', qty: l.qty, price: l.price, gstRate: l.gstRate })),
-        total: order.total,
-      });
+      // The server writes the invoice, from what was actually charged.
+      const html = await api<string>(`/orders/${order.id}/invoice`, { text: true });
       setSavedAs((await saveInvoice(html, order.number)) ?? '');
     } catch (e) {
       // Closing the print screen without saving also rejects; that is not a failure.
@@ -96,7 +85,9 @@ export default function OrderScreen() {
               <Txt v="body" style={{ color: C.inkSoft, textAlign: 'center', alignSelf: 'stretch' }}>
                 {order.number}
               </Txt>
-              <DemoTag text="DEMO ORDER · NO PAYMENT TAKEN" style={{ alignSelf: 'center', borderColor: C.primary }} />
+              <Txt v="bodySm" style={{ textAlign: 'center', alignSelf: 'stretch' }}>
+                {order.payment}
+              </Txt>
             </View>
           </Animated.View>
         )}
@@ -108,22 +99,23 @@ export default function OrderScreen() {
             </View>
             <View style={{ flex: 1 }}>
               <Txt v="title" style={{ fontSize: 17 }}>
-                {stage === TRACKING_STAGES.length - 1 ? 'Delivered' : `Arriving ${etaText(order.address.pin, locale)}`}
+                {cancelled ? 'Cancelled' : isDelivered(order) ? 'Delivered' : `Arriving ${etaText(order.address.pin, locale)}`}
               </Txt>
               <Txt v="bodySm">
                 {order.number} · Placed {created.toLocaleDateString(locale, { day: 'numeric', month: 'short' })}
               </Txt>
             </View>
-            <DemoTag text="MOCK" />
           </View>
-          <MatkiProgress progress={stage / (TRACKING_STAGES.length - 1)} />
-          <Txt v="bodySm" style={{ color: C.inkMute }}>
-            Courier: Demo Courier · AWB {order.number.slice(-6)}DM
-          </Txt>
+          {!cancelled && <MatkiProgress progress={stage / (TRACKING_STAGES.length - 1)} />}
+          {order.courier || order.awb ? (
+            <Txt v="bodySm" raw style={{ color: C.inkMute }}>
+              {[order.courier, order.awb].filter(Boolean).join(' · ')}
+            </Txt>
+          ) : null}
           <View>
           {TRACKING_STAGES.map((s, i) => {
-            const done = i <= stage;
-            const current = i === stage;
+            const done = !cancelled && i <= stage;
+            const current = !cancelled && i === stage;
             const last = i === TRACKING_STAGES.length - 1;
             return (
               <View key={s} style={{ flexDirection: 'row', gap: S.md }} accessibilityLabel={`${s}: ${done ? (current ? 'current' : 'done') : 'pending'}`}>
@@ -141,19 +133,12 @@ export default function OrderScreen() {
                   <Txt v={current ? 'label' : 'body'} style={{ color: done ? C.ink : C.inkMute }}>
                     {s}
                   </Txt>
-                  {current && <Txt v="bodySm">Latest update · {new Date(Math.min(now, Date.parse(order.createdAt) + stage * 120000)).toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' })}</Txt>}
                 </View>
               </View>
             );
           })}
           </View>
         </View>
-
-        <Notice icon="whatsapp" iconColor={C.whatsapp} tone={whatsapp ? 'success' : 'info'} title={whatsapp ? 'WhatsApp updates on' : 'WhatsApp updates off'}>
-          {whatsapp
-            ? 'You will get order updates on WhatsApp once our messaging account is connected. No message has been sent for this demo order.'
-            : 'Turn on WhatsApp order updates from Profile to get confirmation and delivery messages.'}
-        </Notice>
 
         <View style={{ ...card, padding: S.lg, gap: S.sm }}>
           <Txt v="titleSm">Items</Txt>
@@ -177,13 +162,13 @@ export default function OrderScreen() {
           <Divider />
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             <Txt v="titleSm" style={{ flex: 1 }}>
-              Paid
+              Total
             </Txt>
             <Txt v="price" style={{ flexShrink: 0, paddingLeft: S.sm }}>
               {rupees(order.total)}
             </Txt>
           </View>
-          <Txt v="bodySm">{order.payment === 'phonepe' ? 'PhonePe (demo, not charged)' : 'UPI QR · pending verification'}</Txt>
+          <Txt v="bodySm">{order.payment}</Txt>
         </View>
 
         <View style={{ ...card, padding: S.lg, flexDirection: 'row', gap: S.md }}>
@@ -200,6 +185,8 @@ export default function OrderScreen() {
             </Txt>
           </View>
         </View>
+
+        {isDelivered(order) && order.paymentMode !== 'replacement' && <ReturnRequest order={order} />}
 
         <View style={{ gap: S.sm }}>
           <Button title="Download invoice" icon="download" kind="outlined" loading={saving} onPress={download} />
@@ -224,6 +211,44 @@ export default function OrderScreen() {
           </View>
         )}
       </ScrollView>
+    </View>
+  );
+}
+
+/** Ask for a replacement or a refund; the owner decides it in the admin website. */
+function ReturnRequest({ order }: { order: Order }) {
+  const [open, setOpen] = useState(false);
+  const [type, setType] = useState<'replace' | 'refund'>('replace');
+  const [reason, setReason] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const last = order.returns[order.returns.length - 1];
+
+  if (last && last.status !== 'REJECTED')
+    return <Notice icon="swap-horizontal" title={last.status === 'DONE' ? (last.type === 'refund' ? 'Refund approved' : 'Replacement approved') : 'Your request is being reviewed'}>{last.status === 'DONE' && last.type === 'replace' ? 'A free replacement order is in My orders.' : 'We will update you here.'}</Notice>;
+  if (!open) return <Button title="Replace or return" kind="outlined" icon="swap-horizontal" onPress={() => setOpen(true)} />;
+
+  const send = async () => {
+    setBusy(true);
+    setError('');
+    try {
+      await api(`/orders/${order.id}/return`, { body: { type, reason } });
+      await refreshOrders();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+    setBusy(false);
+  };
+
+  return (
+    <View style={{ ...card, padding: S.lg, gap: S.md }}>
+      <View style={{ flexDirection: 'row', gap: S.sm }}>
+        <Chip label="Replacement" selected={type === 'replace'} onPress={() => setType('replace')} />
+        <Chip label="Refund" selected={type === 'refund'} onPress={() => setType('refund')} />
+      </View>
+      <Field label="What is wrong?" value={reason} onChangeText={setReason} multiline />
+      {error ? <Notice tone="warn" icon="alert-circle-outline" title={error} /> : null}
+      <Button title="Send request" loading={busy} onPress={send} />
     </View>
   );
 }

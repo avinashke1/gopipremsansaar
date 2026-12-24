@@ -5,7 +5,8 @@ import { useCallback } from 'react';
 import { Image, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Carousel, TOP_SLIDES } from '@/components/Carousel';
+import { useCatalogUpdates } from '@/lib/catalogSync';
+import { Carousel, topSlides } from '@/components/Carousel';
 import { Packshot } from '@/components/Packshot';
 import { ProductCard } from '@/components/ProductCard';
 import { SearchPill } from '@/components/SearchPill';
@@ -13,6 +14,7 @@ import { Loading, SectionTitle, Txt } from '@/components/ui';
 import { WorldHeader } from '@/components/WorldHeader';
 import { PRODUCTS } from '@/data/catalog';
 import { photosOf } from '@/data/photos';
+import { API } from '@/lib/server';
 import { useCategories, useProducts } from '@/services/api';
 import { useApp } from '@/store/app';
 import { Pal, PALETTES, S } from '@/theme';
@@ -20,6 +22,8 @@ import { Pal, PALETTES, S } from '@/theme';
 const C = PALETTES.collection;
 
 export default function Collection() {
+  'use no memo'; // see useCatalogUpdates
+  useCatalogUpdates();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const cardW = (width - S.lg * 2 - S.md) / 2;
@@ -37,13 +41,13 @@ export default function Collection() {
           <View style={{ paddingHorizontal: S.lg, paddingVertical: S.md }}>
             <SearchPill label="Search the Collection" world="collection" />
           </View>
-          <Carousel slides={TOP_SLIDES} />
+          <Carousel slides={topSlides()} />
           <SectionTitle title="Shop by range" />
           {/* Picture tiles, so the ranges never read as past or suggested searches. */}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: S.lg, rowGap: S.md }}>
             {cats.data?.map((c) => {
               const first = PRODUCTS.find((p) => p.categoryId === c.id);
-              const photo = first && photosOf(first)?.[0];
+              const photo = c.photo ? { uri: API + c.photo } : first && photosOf(first)?.[0];
               return (
                 <Pressable key={c.id} onPress={() => router.push(`/category/${c.id}`)} accessibilityRole="link" accessibilityLabel={c.name} style={({ pressed }) => ({ width: (width - S.lg * 2) / 4, alignItems: 'center', gap: 6, opacity: pressed ? 0.7 : 1 })}>
                   <View style={{ width: 68, height: 68, borderRadius: 34, borderWidth: 2, borderColor: C.primary, backgroundColor: C.stage, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>

@@ -1,5 +1,7 @@
 // All money in integer paise. The backend will recompute every quote; this mirrors it for display.
 
+import { stateForPin } from './pinState.ts';
+
 export type Rates = { local: number; sameState: number; otherState: number; freeAbove: number };
 export type Zone = 'local' | 'sameState' | 'otherState';
 export type QuoteLine = { price: number; mrp: number; qty: number; gstRate: number };
@@ -9,10 +11,12 @@ export const rupees = (paise: number) =>
 
 export const isValidPin = (pin: string) => /^[1-8]\d{5}$/.test(pin);
 
-// shortcut: PIN-prefix zoning (3 digits = local, 2 = same state) approximates postal circles; replace with courier serviceability API.
+// shortcut: "local" is the same 3-digit PIN prefix; replace with the courier's serviceability API.
+// Same state decides CGST+SGST against IGST, and one state (UP: 20 to 28) spans many prefixes.
 export function zoneFor(origin: string, dest: string): Zone {
   if (origin.slice(0, 3) === dest.slice(0, 3)) return 'local';
-  if (origin.slice(0, 2) === dest.slice(0, 2)) return 'sameState';
+  const state = stateForPin(origin);
+  if (state && state === stateForPin(dest)) return 'sameState';
   return 'otherState';
 }
 

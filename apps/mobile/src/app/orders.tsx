@@ -1,27 +1,31 @@
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useCatalogUpdates } from '@/lib/catalogSync';
 import { ProductArt } from '@/components/ProductCard';
 import { AppBar, Button, card, Chip, EmptyState, Txt } from '@/components/ui';
 import { rupees } from '@/lib/pricing';
 import { productById } from '@/services/api';
-import { mockStage, TRACKING_STAGES, useApp, useMyOrders } from '@/store/app';
+import { isDelivered, stageName, useApp, useMyOrders } from '@/store/app';
+import { refreshOrders } from '@/lib/actions';
 import { useLocale } from '@/lib/useT';
 import { C, R, S } from '@/theme';
 
 const FILTERS = ['All', 'In progress', 'Delivered'] as const;
-const LAST = TRACKING_STAGES.length - 1;
 const itemCount = (lines: { qty: number }[]) => lines.reduce((a, l) => a + l.qty, 0);
 
 export default function Orders() {
+  'use no memo'; // see useCatalogUpdates
+  useCatalogUpdates();
   const insets = useSafeAreaInsets();
   const locale = useLocale();
   const orders = useMyOrders();
   const reorder = useApp((s) => s.reorder);
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('All');
-  const shown = orders.filter((o) => filter === 'All' || (filter === 'Delivered') === (mockStage(o) === LAST));
+  useFocusEffect(useCallback(() => { refreshOrders().catch(() => {}); }, []));
+  const shown = orders.filter((o) => filter === 'All' || (filter === 'Delivered') === isDelivered(o));
 
   return (
     <View style={{ flex: 1, backgroundColor: C.ground }}>
@@ -47,11 +51,11 @@ export default function Orders() {
           )
         }
         renderItem={({ item: o }) => {
-          const delivered = mockStage(o) === LAST;
+          const delivered = isDelivered(o);
           const items = o.lines.map((l) => productById(l.productId)).filter((p) => !!p);
           return (
             <View style={[card, { padding: S.lg, gap: S.md }]}>
-              <Pressable onPress={() => router.push(`/order/${o.id}`)} accessibilityRole="link" accessibilityLabel={`Order ${o.number}, ${TRACKING_STAGES[mockStage(o)]}`} style={({ pressed }) => ({ gap: S.md, opacity: pressed ? 0.8 : 1 })}>
+              <Pressable onPress={() => router.push(`/order/${o.id}`)} accessibilityRole="link" accessibilityLabel={`Order ${o.number}, ${stageName(o)}`} style={({ pressed }) => ({ gap: S.md, opacity: pressed ? 0.8 : 1 })}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: S.sm }}>
                   <View style={{ flex: 1 }}>
                     <Txt v="titleSm">{o.number}</Txt>
@@ -61,7 +65,7 @@ export default function Orders() {
                   </View>
                   <View style={{ backgroundColor: delivered ? C.successTint : C.accentTint, borderRadius: R.pill, paddingHorizontal: S.sm, paddingVertical: 2 }}>
                     <Txt v="labelSm" style={{ color: delivered ? C.success : C.accentInk }}>
-                      {TRACKING_STAGES[mockStage(o)]}
+                      {stageName(o)}
                     </Txt>
                   </View>
                 </View>

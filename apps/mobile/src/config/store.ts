@@ -7,9 +7,8 @@ export const STORE = {
   supportEmail: null as string | null,
   address: null as string | null,
   gstin: null as string | null,
-  merchantQr: null as number | null, // require('@/assets/payments/phonepe-merchant-qr.png') when supplied
 
-  originPin: '110001', // demo origin (New Delhi)
+  originPin: '281121', // dispatched from Vrindavan, Mathura
   pricesIncludeGst: true,
   // Demo fallback rates in paise, not carrier prices.
   shipping: { local: 4000, sameState: 6000, otherState: 9000, freeAbove: 99900 },

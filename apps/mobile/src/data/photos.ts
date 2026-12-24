@@ -2,6 +2,8 @@
 // Anything without a photo keeps its drawn packshot. Kept out of catalog.ts, which node tests import.
 import type { ImageSourcePropType } from 'react-native';
 
+import { API } from '@/lib/server';
+
 import type { Product } from './catalog';
 
 const PHOTOS: Record<string, ImageSourcePropType[]> = {
@@ -13,4 +15,8 @@ const PHOTOS: Record<string, ImageSourcePropType[]> = {
   'gc-shringar-set': [require('../../assets/products/shringar-set.jpg')],
 };
 
-export const photosOf = (p: Product) => PHOTOS[p.id] ?? (p.variant ? PHOTOS[`gc-${p.variant.group}`] : undefined);
+/** The server's photos when it sent a list (even an empty one); the bundled ones only before the first sync. */
+export const photosOf = (p: Product) => {
+  if (p.photos) return p.photos.length ? p.photos.map((path): ImageSourcePropType => ({ uri: API + path })) : undefined;
+  return PHOTOS[p.id] ?? (p.variant ? PHOTOS[`gc-${p.variant.group}`] : undefined);
+};

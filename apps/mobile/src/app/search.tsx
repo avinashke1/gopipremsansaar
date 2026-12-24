@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Carousel, TOP_SLIDES } from '@/components/Carousel';
+import { useCatalogUpdates } from '@/lib/catalogSync';
+import { Carousel, topSlides } from '@/components/Carousel';
 import { ProductGrid } from '@/components/ProductGrid';
 import { Chip, Divider, Icon, IconButton, Txt } from '@/components/ui';
 import { suggestions } from '@/services/api';
@@ -21,6 +22,8 @@ const POPULAR = {
 };
 
 export default function Search() {
+  'use no memo'; // see useCatalogUpdates
+  useCatalogUpdates();
   const insets = useSafeAreaInsets();
   const t = useT();
   const params = useLocalSearchParams<{ q?: string; world?: World }>();
@@ -99,7 +102,7 @@ export default function Search() {
           {/* The Collection shows its top products here instead of past searches. */}
           {world === 'collection' ? (
             <View style={{ marginHorizontal: -S.lg }}>
-              <Carousel slides={TOP_SLIDES} />
+              <Carousel slides={topSlides()} />
             </View>
           ) : searches.length > 0 && (
             <View style={{ gap: S.sm }}>

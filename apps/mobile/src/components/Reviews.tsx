@@ -6,14 +6,13 @@ import { Pressable, View } from 'react-native';
 import { isClean } from '@/lib/profanity';
 import { hasBought, reviewKey, summary } from '@/lib/reviews';
 import { firstName } from '@/lib/userName';
-import { mockStage, TRACKING_STAGES, useApp, type Order } from '@/store/app';
+import { isDelivered, useApp } from '@/store/app';
 import { useLocale } from '@/lib/useT';
 import { R, S, usePal } from '@/theme';
 
 import { Avatar } from './Avatar';
 import { Button, card, Field, Icon, Txt } from './ui';
 
-const delivered = (o: Order) => mockStage(o) === TRACKING_STAGES.length - 1;
 const STARS = [1, 2, 3, 4, 5];
 const GOLD = '#D99A14';
 
@@ -38,7 +37,7 @@ export function Reviews({ productId }: { productId: string }) {
   const list = all.filter((r) => r.key === key);
   const { count, average } = summary(list);
   const mine = user ? list.find((r) => r.phone === user.phone) : undefined;
-  const eligible = !!user && hasBought(orders, user.phone, key, delivered);
+  const eligible = !!user && hasBought(orders, user.phone, key, isDelivered);
   const [writing, setWriting] = useState(false);
   const [stars, setStars] = useState(0);
   const [text, setText] = useState('');

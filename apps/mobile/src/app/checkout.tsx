@@ -1,21 +1,27 @@
 import { Redirect, router } from 'expo-router';
-import { useState, type ReactNode } from 'react';
-import { ActivityIndicator, Image, Pressable, ScrollView, View } from 'react-native';
+import * as WebBrowser from 'expo-web-browser';
+import { useRef, useState, type ReactNode } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useCatalogUpdates } from '@/lib/catalogSync';
 import { etaText } from '@/components/Pin';
 import { ProductArt } from '@/components/ProductCard';
 import { cartLines, PriceSummary, quoteFor } from '@/components/PriceSummary';
-import { AppBar, card, DemoTag, Icon, type IconName, Notice, Txt } from '@/components/ui';
-import { STORE } from '@/config/store';
+import { AppBar, card, Icon, type IconName, Notice, Txt } from '@/components/ui';
 import { rupees } from '@/lib/pricing';
 import { useLocale, useT } from '@/lib/useT';
-import { useApp } from '@/store/app';
+import { refreshOrders } from '@/lib/actions';
+import { API, api } from '@/lib/server';
+import { AREA_MESSAGE, isServiceable } from '@/lib/serviceArea';
+import { useApp, type Order } from '@/store/app';
 import { C, R, S, shadow } from '@/theme';
 
-type Pay = 'phonepe' | 'qr';
+const newKey = () => `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
 export default function Checkout() {
+  'use no memo'; // see useCatalogUpdates
+  useCatalogUpdates();
   const insets = useSafeAreaInsets();
   const locale = useLocale();
   const t = useT();
@@ -24,30 +30,44 @@ export default function Checkout() {
   const addresses = useApp((s) => s.addresses);
   const defaultId = useApp((s) => s.defaultAddressId);
   const setDefault = useApp((s) => s.setDefaultAddress);
-  const placeOrder = useApp((s) => s.placeOrder);
-  const [pay, setPay] = useState<Pay>(user?.payment ?? 'phonepe');
+  const [error, setError] = useState('');
+  // The same key for retries of one cart, so a double tap can't order twice.
+  const attempt = useRef({ cart: '', key: '' });
   const [placing, setPlacing] = useState(false);
 
   const address = addresses.find((a) => a.id === defaultId) ?? addresses[0];
   const lines = cartLines(cart);
   const q = quoteFor(lines, address?.pin ?? null);
-  const blocked = !address || lines.some((l) => l.qty > l.product.stock) || (pay === 'qr' && !STORE.merchantQr);
+  const served = !!address && isServiceable(address.pin);
+  const blocked = !served || lines.some((l) => l.qty > l.product.stock);
 
   if (!user) return <Redirect href={{ pathname: '/login', params: { next: '/checkout' } }} />;
   if (!lines.length && !placing) return <Redirect href="/cart" />;
 
-  const place = () => {
+  const place = async () => {
     setPlacing(true);
-    // shortcut: order is created on-device; backend milestone moves this to POST /orders + PhonePe initiate with server-side totals.
-    setTimeout(() => {
-      const o = placeOrder({
-        lines: lines.map((l) => ({ productId: l.product.id, name: l.product.variant ? `${l.product.name}, ${l.product.variant.label}` : l.product.name, qty: l.qty, price: l.product.price, mrp: l.product.mrp, gstRate: l.product.gstRate })),
-        total: q.total,
-        payment: pay,
-        address: address!,
-      });
-      router.replace({ pathname: '/order/[id]', params: { id: o.id, placed: '1' } });
-    }, 900);
+    setError('');
+    try {
+      const items = lines.map((l) => ({ productId: l.product.id, qty: l.qty }));
+      const signature = JSON.stringify([items, address!.id]);
+      if (attempt.current.cart !== signature) attempt.current = { cart: signature, key: newKey() };
+      let order = await api<Order>('/orders', { body: { lines: items, address, requestKey: attempt.current.key } });
+      if (order.payPath) {
+        await WebBrowser.openAuthSessionAsync(API + order.payPath, 'gopiprem://paid');
+        order = await api<Order>(`/orders/${order.id}`);
+      }
+      if (order.status === 'CONFIRMED') {
+        await refreshOrders().catch(() => {});
+        router.replace({ pathname: '/order/[id]', params: { id: order.id, placed: '1' } });
+        useApp.setState({ cart: {} });
+        return;
+      }
+      attempt.current = { cart: '', key: '' };
+      setError('The payment was not completed. Your Matki is unchanged.');
+    } catch (e) {
+      setError((e as Error).message);
+    }
+    setPlacing(false);
   };
   const count = lines.reduce((a, l) => a + l.qty, 0);
 
@@ -72,9 +92,8 @@ export default function Checkout() {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: S.xs }}>
                 <Icon name="truck-delivery-outline" size={18} color={C.primary} />
                 <Txt v="labelMd" style={{ color: C.primary }}>
-                  Arrives {etaText(address.pin, locale)}
+                  {served ? `Arrives ${etaText(address.pin, locale)}` : AREA_MESSAGE}
                 </Txt>
-                <DemoTag text="MOCK ESTIMATE" />
               </View>
             </View>
           ) : (
@@ -108,29 +127,9 @@ export default function Checkout() {
           })}
         </Section>
 
-        <Section title="Payment method">
-          <Option on={pay === 'phonepe'} onPress={() => setPay('phonepe')} icon="cellphone">
-            <Txt v="label">PhonePe</Txt>
-            <Txt v="bodySm">UPI, cards, net banking and wallets via the PhonePe secure checkout.</Txt>
-          </Option>
-          <Option on={pay === 'qr'} onPress={() => setPay('qr')} icon="qrcode-scan">
-            <Txt v="label">Scan & pay with UPI QR</Txt>
-            <Txt v="bodySm">Pay from any UPI app. Order is confirmed after our team verifies the payment.</Txt>
-          </Option>
-          {pay === 'qr' &&
-            (STORE.merchantQr ? (
-              <View style={{ alignItems: 'center', gap: S.sm }}>
-                <Image source={STORE.merchantQr} style={{ width: 200, height: 200 }} accessibilityLabel="Merchant UPI QR code" />
-                <Txt v="label">Pay exactly {rupees(q.total)}</Txt>
-              </View>
-            ) : (
-              <Notice tone="warn" icon="qrcode-remove" title="QR payment not configured">
-                The store’s merchant QR has not been added yet. Choose PhonePe to continue.
-              </Notice>
-            ))}
-          {pay === 'phonepe' && (
-            <Notice title="Demo payment">PhonePe is not connected in this preview. Placing the order creates a demo order and no money is charged.</Notice>
-          )}
+        <Section title="Payment">
+          <Txt v="bodySm">UPI (PhonePe, Google Pay and others), credit and debit cards and net banking, on Razorpay’s secure page.</Txt>
+          {error ? <Notice tone="warn" icon="alert-circle-outline" title={error} /> : null}
         </Section>
 
         <PriceSummary q={q} />
@@ -142,12 +141,12 @@ export default function Checkout() {
           onPress={place}
           accessibilityRole="button"
           accessibilityState={{ disabled: blocked || placing, busy: placing }}
-          accessibilityLabel={`${pay === 'qr' ? 'I have paid' : 'Place demo order'}, ${rupees(q.total)}`}
+          accessibilityLabel={`Pay, ${rupees(q.total)}`}
           android_ripple={{ color: C.rippleOnDark }}
           style={{ minHeight: 60, borderRadius: R.pill, backgroundColor: blocked ? C.sunk : C.primary, flexDirection: 'row', alignItems: 'center', paddingLeft: S.xl, paddingRight: S.sm, overflow: 'hidden' }}>
           {placing ? <ActivityIndicator color={C.onPrimary} style={{ marginRight: S.sm }} /> : null}
           <Txt v="button" style={{ flex: 1, fontSize: 17, color: blocked ? C.inkMute : C.onPrimary }}>
-            {placing ? 'Placing order' : pay === 'qr' ? 'I have paid' : 'Place demo order'}
+            {placing ? 'Placing order' : 'Pay'}
           </Txt>
           <View style={{ backgroundColor: blocked ? C.line : C.primaryDeep, borderRadius: R.md, paddingHorizontal: S.md, paddingVertical: 6 }}>
             <Txt v="price" style={{ color: blocked ? C.inkMute : C.onPrimary }}>
@@ -156,7 +155,7 @@ export default function Checkout() {
           </View>
         </Pressable>
         <Txt v="labelSm" style={{ textAlign: 'center', color: C.inkMute, marginTop: 6 }}>
-          {address ? 'Demo checkout · no money is charged' : 'Add a delivery address to continue'}
+          {!address ? 'Add a delivery address to continue' : served ? 'Secure payment by Razorpay' : AREA_MESSAGE}
         </Txt>
       </View>
     </View>

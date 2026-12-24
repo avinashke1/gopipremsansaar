@@ -1,11 +1,13 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, type TextInputInstance, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AuthShell, validPhone } from '@/components/AuthShell';
 import { AppBar, Button, Chip, Field, Txt } from '@/components/ui';
+import { findAddress, type Found } from '@/lib/location';
 import { stateForPin } from '@/lib/pinState';
+import { AREA_MESSAGE, isServiceable } from '@/lib/serviceArea';
 import { realName } from '@/lib/userName';
 import { isValidPin } from '@/lib/pricing';
 import { useApp } from '@/store/app';
@@ -33,6 +35,22 @@ export default function AddressNew() {
     instructions: old?.instructions ?? '',
   });
   const [tried, setTried] = useState(false);
+  // A new form starts by looking the address up.
+  const [locating, setLocating] = useState<'busy' | 'failed' | undefined>(old ? undefined : 'busy');
+  // Fills only what is still empty, so it never overwrites typing.
+  const filled = (found: Found | null) => {
+    setLocating(found ? undefined : 'failed');
+    if (found) setF((o) => ({ ...o, line1: o.line1 || found.line1, locality: o.locality || found.locality, city: o.city || found.city, state: o.state || found.state, pin: o.pin || found.pin }));
+  };
+  const locate = () => {
+    setLocating('busy');
+    findAddress().then(filled);
+  };
+  const isNew = !old;
+  useEffect(() => {
+    if (isNew) findAddress().then(filled);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when a new form opens
+  }, []);
   // Keyboard "next" walks the form in order, so the keyboard never has to be closed between fields.
   const pinR = useRef<TextInputInstance>(null);
   const line1R = useRef<TextInputInstance>(null);
@@ -59,7 +77,7 @@ export default function AddressNew() {
     locality: !f.locality.trim() ? 'Enter locality or area' : undefined,
     city: !f.city.trim() ? 'Enter city' : undefined,
     state: !f.state.trim() ? 'Enter state' : undefined,
-    pin: !isValidPin(f.pin) ? 'Enter a valid 6-digit PIN code' : undefined,
+    pin: !isValidPin(f.pin) ? 'Enter a valid 6-digit PIN code' : !isServiceable(f.pin) ? AREA_MESSAGE : undefined,
   };
   const e = (k: keyof typeof f) => (tried ? errs[k] : undefined);
 
@@ -73,7 +91,9 @@ export default function AddressNew() {
 
   const fields = (
     <>
-      <Field ref={pinR} returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => line1R.current?.focus()} label="PIN code" value={f.pin} onChangeText={set('pin')} keyboardType="number-pad" autoComplete="postal-code" error={e('pin')} hint="We fill in the state from it." />
+      <Button title={locating === 'busy' ? 'Finding your address' : 'Use my current location'} kind="outlined" disabled={locating === 'busy'} onPress={locate} />
+      {locating === 'failed' ? <Txt v="bodySm">We could not read your location. Please type the address.</Txt> : null}
+      <Field ref={pinR} returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => line1R.current?.focus()} label="PIN code" value={f.pin} onChangeText={set('pin')} keyboardType="number-pad" autoComplete="postal-code" error={e('pin') ?? (f.pin.length === 6 && !isServiceable(f.pin) ? AREA_MESSAGE : undefined)} hint="We fill in the state from it." />
       <Field ref={line1R} returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => localityR.current?.focus()} label="House / flat, street" value={f.line1} onChangeText={set('line1')} autoComplete="address-line1" error={e('line1')} />
       <Field ref={localityR} returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => cityR.current?.focus()} label="Locality / area" value={f.locality} onChangeText={set('locality')} autoComplete="address-line2" error={e('locality')} />
       <View style={{ flexDirection: 'row', gap: S.md }}>

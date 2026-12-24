@@ -246,7 +246,7 @@ export function DemoTag({ text = 'DEMO', style }: { text?: string; style?: ViewS
   );
 }
 
-export function Notice({ tone = 'info', icon = 'information-outline', iconColor, title, children }: { tone?: 'info' | 'danger' | 'warn' | 'success'; icon?: IconName; iconColor?: string; title?: string; children: ReactNode }) {
+export function Notice({ tone = 'info', icon = 'information-outline', iconColor, title, children }: { tone?: 'info' | 'danger' | 'warn' | 'success'; icon?: IconName; iconColor?: string; title?: string; children?: ReactNode }) {
   const map = { info: [C.infoTint, C.info], danger: [C.dangerTint, C.danger], warn: [C.accentTint, C.accentInk], success: [C.successTint, C.success] } as const;
   const [bg, fg] = map[tone];
   return (

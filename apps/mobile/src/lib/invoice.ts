@@ -13,6 +13,7 @@ export type InvoiceData = {
   address: { name: string; phone: string; lines: string };
   items: { name: string; hsn: string; qty: number; price: number; gstRate: number }[];
   total: number;
+  notice?: string;
 };
 
 // Names and addresses are typed by the shopper: never let them become markup.
@@ -40,7 +41,7 @@ export function invoiceHtml(d: InvoiceData) {
   </style></head><body>
   <div class="head">${LOGO}<div><h1>${esc(d.store.name)}</h1>
   <small>${esc(d.store.address ?? 'Registered address not set up yet')}<br>GSTIN: ${esc(d.store.gstin ?? 'not set up yet')}</small></div></div>
-  <div class="demo">DEMO INVOICE. Not a tax invoice. No payment has been taken.</div>
+  <div class="demo">${esc(d.notice ?? 'DEMO INVOICE. Not a tax invoice. No payment has been taken.')}</div>
   <p><b>Invoice for order ${esc(d.number)}</b><br>Placed ${esc(d.placedAt)}<br>Payment: ${esc(d.payment)}</p>
   <div class="status">Order status as of ${esc(d.asOf)}<b>${esc(d.stages[d.stage])}</b><ol>${steps}</ol></div>
   <p><b>Deliver to</b><br>${esc(d.address.name)} · +91 ${esc(d.address.phone)}<br>${esc(d.address.lines)}</p>

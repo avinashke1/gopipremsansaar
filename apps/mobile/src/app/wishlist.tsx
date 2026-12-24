@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { FlatList, Pressable, View } from 'react-native';
 
+import { useCatalogUpdates } from '@/lib/catalogSync';
 import { ProductArt, StampAdd, WishHeart } from '@/components/ProductCard';
 import { Button, card, Divider, EmptyState, Price, AppBar, Txt } from '@/components/ui';
 import type { Product } from '@/data/catalog';
@@ -9,6 +10,8 @@ import { useApp } from '@/store/app';
 import { C, R, S } from '@/theme';
 
 export default function Wishlist() {
+  'use no memo'; // see useCatalogUpdates
+  useCatalogUpdates();
   const ids = useApp((s) => s.wishlist);
   const cart = useApp((s) => s.cart);
   const add = useApp((s) => s.addToCart);

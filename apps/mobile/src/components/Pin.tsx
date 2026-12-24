@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { STORE } from '@/config/store';
 import { ETA, isValidPin, rupees, shippingFor, ZONE_LABEL, zoneFor } from '@/lib/pricing';
+import { AREA_MESSAGE, isServiceable } from '@/lib/serviceArea';
 import { useApp } from '@/store/app';
 import { useLocale, useT } from '@/lib/useT';
 import { C, R, S } from '@/theme';
@@ -24,7 +25,7 @@ export function PinSheet({ visible, onClose }: { visible: boolean; onClose: () =
   const setPin = useApp((s) => s.setPin);
   const [pin, setLocal] = useState(current ?? '');
   const [tried, setTried] = useState(false);
-  const ok = isValidPin(pin);
+  const ok = isValidPin(pin) && isServiceable(pin);
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1, justifyContent: 'flex-end' }}>
@@ -39,7 +40,7 @@ export function PinSheet({ visible, onClose }: { visible: boolean; onClose: () =
             keyboardType="number-pad"
             autoFocus
             placeholder="6-digit PIN"
-            error={tried && !ok ? 'Enter a valid 6-digit PIN code' : null}
+            error={pin.length === 6 && !isServiceable(pin) ? AREA_MESSAGE : tried && !ok ? 'Enter a valid 6-digit PIN code' : null}
             hint="We use your PIN to check delivery and charges."
           />
           <Button
@@ -58,12 +59,12 @@ export function PinSheet({ visible, onClose }: { visible: boolean; onClose: () =
 }
 
 /** Inline serviceability result for the current PIN. */
-export function DeliveryEstimate({ itemTotal }: { itemTotal: number }) {
+export function DeliveryEstimate({ itemTotal, free }: { itemTotal: number; free?: boolean }) {
   const pin = useApp((s) => s.pin);
   const locale = useLocale();
   const [open, setOpen] = useState(false);
-  const zone = pin ? zoneFor(STORE.originPin, pin) : null;
-  const fee = zone ? shippingFor(zone, itemTotal || 1, STORE.shipping) : 0;
+  const zone = pin && isServiceable(pin) ? zoneFor(STORE.originPin, pin) : null;
+  const fee = zone && !free ? shippingFor(zone, itemTotal || 1, STORE.shipping) : 0;
   return (
     <View style={{ borderWidth: 1, borderColor: C.line, borderRadius: R.md, backgroundColor: C.card }}>
       <Pressable android_ripple={{ color: C.ripple }} onPress={() => setOpen(true)} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, padding: S.md, minHeight: 56 }}>
@@ -80,14 +81,14 @@ export function DeliveryEstimate({ itemTotal }: { itemTotal: number }) {
           </View>
         ) : (
           <Txt v="label" style={{ flex: 1 }}>
-            Check delivery to your PIN code
+            {pin ? AREA_MESSAGE : 'Check delivery to your PIN code'}
           </Txt>
         )}
         <Txt v="label" style={{ color: C.accentInk }}>
           {pin ? 'Change' : 'Check'}
         </Txt>
       </Pressable>
-      {pin && (
+      {zone && (
         <View style={{ paddingHorizontal: S.md, paddingBottom: S.sm }}>
           <DemoTag text="MOCK ESTIMATE" />
         </View>

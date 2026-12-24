@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gopi Prem Admin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:#F5F8FC;color:#1F2A3A}
+header{background:#2E4670;color:#fff;padding:12px 20px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}header b{margin-right:16px;font-size:16px}
+header[hidden]{display:none}header button{background:none;color:#fff;border:0;padding:8px 12px;border-radius:20px;cursor:pointer}header button.on{background:#ffffff30}
+main{max-width:1100px;margin:0 auto;padding:20px}
+button,.btn{font:inherit;border:1px solid #2E4670;background:#2E4670;color:#fff;padding:6px 12px;border-radius:8px;cursor:pointer;text-decoration:none;display:inline-block}
+button.alt,.btn.alt{background:#fff;color:#2E4670}button.bad{background:#fff;color:#B3261E;border-color:#B3261E}
+input,select,textarea{font:inherit;padding:7px 9px;border:1px solid #C5D0E0;border-radius:8px;background:#fff;max-width:100%}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.card{background:#fff;border:1px solid #DCE4F0;border-radius:12px;padding:14px;margin-bottom:12px}.big{font-size:26px;font-weight:700;color:#2E4670}.mute{color:#646F85}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.grow{flex:1;min-width:220px}
+table{width:100%;border-collapse:collapse;background:#fff}td,th{border-bottom:1px solid #DCE4F0;padding:8px;text-align:left;vertical-align:top}.wrap{overflow-x:auto}
+#drop,.drop{border:2px dashed #8FA3C4;border-radius:12px;padding:18px;text-align:center;cursor:pointer;background:#fff}.drop.over{background:#E6EDF8;border-color:#2E4670}
+.thumb{position:relative;cursor:grab;text-align:center}.thumb img{width:120px;height:120px}
+img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid #DCE4F0}
+label{display:block;font-weight:600;margin-bottom:3px}.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.wide{grid-column:1/-1}.wide textarea,.wide input{width:100%}
+.form input:not([type=checkbox]),.form select{width:100%}
+#msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1F2A3A;color:#fff;padding:10px 16px;border-radius:10px;display:none;max-width:90%}
+</style></head><body>
+<header hidden><b>Gopi Prem Admin</b></header><main></main><div id="msg" role="status"></div>
+<script>
+const $=(s)=>document.querySelector(s);
+// Text is always added as text, never as HTML: names, addresses and reasons are typed by customers.
+function h(tag,props={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(props)){if(v===undefined||v===false)continue;if(k.startsWith('on'))e[k]=v;else if(k in e&&k!=='list')e[k]=v;else e.setAttribute(k,v)}for(const c of kids.flat())if(c!==null&&c!==undefined&&c!==false)e.append(c);return e}
+const rs=(p)=>'₹'+(p/100).toLocaleString('en-IN',{maximumFractionDigits:2});
+const when=(d)=>new Date(d).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
+let pending=[],search='',filterCat='',token=sessionStorage.token,info=JSON.parse(sessionStorage.info||'{}'),tab='Today',editing;
+let toastTimer;function say(t){const m=$('#msg');m.textContent=t;m.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>m.style.display='none',5000)}
+async function api(path,body){const r=await fetch('/admin/'+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,...(body&&{'Content-Type':'application/json'})},body:body&&JSON.stringify(body)});if(r.status===401&&path!=='login'){token='';sessionStorage.clear();login();throw new Error('Sign in again')}const t=await r.text();const j=t?JSON.parse(t):{};if(!r.ok)throw new Error(j.message||'Something went wrong');return j}
+const act=(label,fn,cls,confirmText)=>h('button',{type:'button',className:cls||'',onclick:async(e)=>{if(confirmText&&!confirm(confirmText))return;e.target.disabled=true;try{const m=await fn();if(m!==false)await render();if(typeof m==='string')say(m)}catch(x){say(x.message)}finally{e.target.disabled=false}}},label);
+
+function login(){$('header').hidden=true;const p=h('input',{type:'password',placeholder:'Admin password',autocomplete:'current-password'});
+$('main').replaceChildren(h('form',{className:'card',style:'max-width:340px;margin:60px auto',onsubmit:async(e)=>{e.preventDefault();try{const r=await api('login',{password:p.value});token=r.token;info=r;sessionStorage.token=token;sessionStorage.info=JSON.stringify(r);render()}catch(x){say(x.message)}}},h('h2',{},'Gopi Prem Admin'),p,h('div',{className:'row'},h('button',{},'Sign in'))))}
+
+const views={
+Today:(d)=>[h('div',{className:'cards'},...[['Sales today',d.sales.today],['This month',d.sales.month],['All time',d.sales.all]].map(([t,s])=>h('div',{className:'card'},h('div',{className:'mute'},t),h('div',{className:'big'},rs(s.amount)),h('div',{},s.orders+' paid orders'))),
+ h('div',{className:'card'},h('div',{className:'mute'},'To pack'),h('div',{className:'big'},String(d.orders.filter(o=>o.status==='CONFIRMED'&&o.stage<2).length))),
+ h('div',{className:'card'},h('div',{className:'mute'},'Out, not delivered'),h('div',{className:'big'},String(d.orders.filter(o=>o.status==='CONFIRMED'&&o.stage>=2&&o.stage<info.stages.length-1).length))),
+ h('div',{className:'card'},h('div',{className:'mute'},'Returns waiting'),h('div',{className:'big'},String(d.returns.filter(r=>r.status==='REQUESTED').length)))),
+ !info.razorpay&&h('p',{className:'card'},'Razorpay keys are not set: payments are simulated and no money moves. '+(d.sales.testOrders?d.sales.testOrders+' of the orders counted above are test orders.':'')),
+ h('div',{className:'card'},h('h3',{},'Low stock (10 or fewer)'),d.lowStock.length?d.lowStock.map(p=>h('div',{},p.name+': '+p.stock)):h('div',{className:'mute'},'Nothing is low'))],
+
+Orders:(d)=>d.orders.length?d.orders.map(o=>{const a=o.address;const stage=h('select',{},...info.stages.map((s,i)=>h('option',{value:i,selected:i===o.stage},s)));const courier=h('input',{placeholder:'Courier',value:o.courier||''});const awb=h('input',{placeholder:'Tracking number',value:o.awb||''});
+ return h('div',{className:'card'},h('b',{},o.number+' · '+rs(o.total)+' · '+(o.status==='CANCELLED'?'CANCELLED':info.stages[o.stage])),h('div',{className:'mute'},when(o.createdAt)+' · '+o.payment),
+ h('div',{},o.customer.name+' · '+o.customer.phone),h('div',{className:'mute'},[a.name,a.phone,a.line1,a.locality,a.city,a.state,a.pin].join(', ')+(a.instructions?' · '+a.instructions:'')),
+ h('ul',{},...o.lines.map(l=>h('li',{},l.qty+' × '+l.name+' ('+rs(l.price)+')'))),
+ o.status==='CONFIRMED'&&h('div',{className:'row'},stage,courier,awb,act('Save status',async()=>{await api('orders/'+o.id+'/stage',{stage:Number(stage.value),courier:courier.value,awb:awb.value});return 'Saved'})),
+ h('div',{className:'row'},act('Print or save invoice',async()=>{const r=await fetch('/admin/orders/'+o.id+'/invoice',{headers:{Authorization:'Bearer '+token}});if(!r.ok)throw new Error('Could not load the invoice');const f=h('iframe',{style:'position:fixed;width:0;height:0;border:0'});f.onload=()=>f.contentWindow.print();f.srcdoc=await r.text();document.body.append(f);return false},'alt'),
+  o.status==='CONFIRMED'&&o.stage<2&&act('Cancel and refund',()=>api('orders/'+o.id+'/cancel',{}),'bad','Cancel '+o.number+' and refund '+rs(o.total)+'? This cannot be undone.')))}):[h('p',{},'No orders yet.')],
+
+Returns:(d)=>d.returns.length?d.returns.map(r=>h('div',{className:'card'},h('b',{},r.number+' · '+(r.type==='refund'?'Refund':'Replacement')+' · '+r.status),h('div',{className:'mute'},when(r.createdAt)),h('div',{},r.reason),
+ r.status==='REQUESTED'&&h('div',{className:'row'},act('Approve',()=>api('returns/'+r.id,{approve:true}),'',r.type==='refund'?'Refund '+rs(r.total)+' for '+r.number+'? This cannot be undone.':'Create a free replacement order for '+r.number+'?'),act('Reject',()=>api('returns/'+r.id,{approve:false}),'bad','Reject this request?')))):[h('p',{},'No return requests.')],
+
+Products:(d,c)=>{if(editing)return[productForm(c)];
+ const q=h('input',{placeholder:'Search products',className:'grow',value:search});const only=h('select',{},h('option',{value:''},'All categories'),...c.categories.map(x=>h('option',{value:x.id,selected:x.id===filterCat},x.name)));const list=h('div');
+ const draw=()=>{search=q.value;filterCat=only.value;const hits=c.products.filter(x=>(!filterCat||x.data.categoryId===filterCat)&&(x.data.name+' '+x.data.sku).toLowerCase().includes(search.toLowerCase()));list.replaceChildren(h('p',{className:'mute'},hits.length+' products'+(hits.length>100?' (showing 100; search to narrow)':'')),...hits.slice(0,100).map(x=>{const stock=h('input',{type:'number',min:0,value:x.stock,style:'width:90px'});
+  return h('div',{className:'card'},h('div',{className:'row'},x.photos[0]?h('img',{src:x.photos[0],alt:''}):h('span',{className:'mute'},'no photo'),h('div',{className:'grow'},h('b',{},x.data.name+(x.data.variant?' · '+x.data.variant.label:x.data.specs?' · size '+x.data.specs.size:'')),h('div',{className:'mute'},rs(x.data.price)+' · '+(c.categories.find(k=>k.id===x.data.categoryId)?.name||x.data.categoryId)+(x.active?'':' · REMOVED from the app'))),
+   h('span',{},'Stock '),stock,act('Set',async()=>{await api('stock/'+x.id,{stock:Number(stock.value)});return 'Stock saved'},'alt'),act('Edit',()=>{editing=x.id;pending=[]},'alt'),
+   x.active?act('Remove',()=>api('products/'+x.id+'/active',{active:false}),'bad','Remove “'+x.data.name+'” from the app? Past orders keep it, and you can restore it.'):act('Restore',()=>api('products/'+x.id+'/active',{active:true}))))}))};
+ q.oninput=draw;only.onchange=draw;draw();
+ return[h('div',{className:'row',style:'margin-bottom:12px'},q,only,act('Add product',()=>{editing='new';pending=[]})),list]},
+
+Categories:(d,c)=>{if(editing)return[categoryForm(c)];
+ return[h('div',{className:'row',style:'margin-bottom:12px'},act('Add category',()=>{editing='new';pending=[]})),...c.categories.map(x=>h('div',{className:'card'},h('div',{className:'row'},x.photo?h('img',{src:x.photo,alt:''}):h('span',{className:'mute'},'drawing'),h('div',{className:'grow'},h('b',{},x.name),h('div',{className:'mute'},x.world+' · '+c.products.filter(p=>p.active&&p.data.categoryId===x.id).length+' products'+(x.active?'':' · REMOVED from the app'))),
+  act('Edit',()=>{editing=x.id;pending=[]},'alt'),x.active?act('Remove',()=>api('categories/'+x.id+'/active',{active:false}),'bad','Remove the category “'+x.name+'”? Its products leave the app too. You can restore it.'):act('Restore',()=>api('categories/'+x.id+'/active',{active:true})))))]},
+
+Customers:(d)=>d.customers.length?[h('div',{className:'wrap'},h('table',{},h('tr',{},...['Photo','Name','Mobile','Paid orders','Joined',''].map(t=>h('th',{},t))),...d.customers.map(c=>h('tr',{},h('td',{},c.photo?h('img',{src:c.photo,alt:''}):'—'),h('td',{},c.name),h('td',{},c.phone),h('td',{},String(c.orders)),h('td',{},when(c.joined)),h('td',{},c.photo&&act('Remove photo',()=>api('customers/'+c.id+'/remove-photo',{}),'bad','Remove this photo?'),' ',
+ act('Reset password',async()=>{const r=await api('customers/'+c.id+'/reset-password',{});alert('New password for '+c.name+' ('+c.phone+'): '+r.password+'\nTell the customer. It is shown only once.');return false},'alt','Reset the password of '+c.phone+'? They are signed out everywhere.'))))))]:[h('p',{},'No customers yet.')],
+};
+
+// Both forms are built from the shared schema, so a new attribute appears here by itself.
+function inputsFor(fields,data,c){const inputs={};const nodes=fields.map(f=>{const[g,k]=f.key.split('.');let v=k?data[g]?.[k]:data[g];if(f.type==='money'&&v!==undefined)v=v/100;if(f.type==='list')v=(v||[]).join(', ');
+ const pick=(options)=>h('select',{},h('option',{value:''},'Choose'),...options.map(([value,label])=>h('option',{value,selected:value===v},label)));let el;
+ if(f.type==='category')el=pick(c.categories.filter(x=>x.active).map(x=>[x.id,x.world+' · '+x.name]));
+ else if(f.type==='form')el=pick(c.schema.forms.map(x=>[x,x]));
+ else if(f.type==='dye')el=pick(c.schema.dyes.map(x=>[x,x]));
+ else if(f.type==='world')el=pick(c.schema.worlds.map(x=>[x,x]));
+ else if(f.type==='bool')el=h('input',{type:'checkbox',checked:!!v});
+ else if(f.type==='long')el=h('textarea',{rows:4,value:v??''});
+ else el=h('input',{type:['money','int','decimal'].includes(f.type)?'number':'text',step:f.type==='money'?'0.01':undefined,value:v??''});
+ inputs[f.key]=el;return h('div',{className:f.type==='long'?'wide':''},h('label',{},f.label+(f.required?' *':'')),el)});
+ const values=()=>Object.fromEntries(fields.map(f=>[f.key,f.type==='bool'?inputs[f.key].checked:inputs[f.key].value]));
+ return{nodes,values,inputs}}
+
+const read64=(file)=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(file)});
+/** A box that takes dragged or chosen pictures. */
+function dropZone(onFiles){const input=h('input',{type:'file',accept:'image/*',multiple:true,hidden:true,onchange:()=>{onFiles([...input.files]);input.value=''}});
+ const take=(e,on)=>{e.preventDefault();box.classList.toggle('over',on)};
+ const box=h('div',{className:'drop',tabIndex:0,role:'button',onclick:()=>input.click(),onkeydown:(e)=>{if(e.key==='Enter')input.click()},ondragover:(e)=>take(e,true),ondragleave:(e)=>take(e,false),ondrop:(e)=>{take(e,false);const files=[...e.dataTransfer.files].filter(f=>f.type.startsWith('image/'));if(files.length)onFiles(files)}},'Drag photos here, or click to choose',input);
+ return box}
+// A file dropped beside the box must not replace the page.
+addEventListener('dragover',(e)=>e.preventDefault());addEventListener('drop',(e)=>e.preventDefault());
+
+const previews=(files)=>files.map((f,i)=>h('div',{className:'thumb'},h('img',{src:URL.createObjectURL(f),alt:f.name}),h('div',{},h('button',{type:'button',className:'bad',onclick:()=>{pending.splice(i,1);render()}},'Remove'))));
+
+function productForm(c){const p=c.products.find(x=>x.id===editing);const data=p?p.data:{categoryId:filterCat,brand:'Gopi Prem Collection',gstRate:5,hsn:'To be supplied',pack:'1 piece',form:'box',sku:'NEW-'+Date.now().toString().slice(-6)};
+ const f=inputsFor(c.schema.fields,data,c);const stock=h('input',{type:'number',min:0,value:p?p.stock:''});
+ const upload=async(id,files)=>{for(const file of files)await api('products/'+id+'/photos',{data:await read64(file)})};
+ const zone=dropZone(async(files)=>{if(!p){pending.push(...files);await render();return}try{await upload(p.id,files);await render();say('Photos saved')}catch(x){await render();say(x.message)}});
+ let dragged;const saveOrder=async(photos)=>{try{await api('products/'+p.id+'/photo-order',{photos});await render()}catch(x){say(x.message)}};
+ const thumbs=p?p.photos.map((u,i)=>h('div',{className:'thumb',draggable:true,ondragstart:()=>{dragged=u},ondragover:(e)=>e.preventDefault(),ondrop:(e)=>{e.preventDefault();e.stopPropagation();if(!dragged||dragged===u)return;const rest=p.photos.filter(x=>x!==dragged);rest.splice(i,0,dragged);saveOrder(rest)}},h('img',{src:u,alt:'Photo '+(i+1),draggable:false}),h('div',{},i===0?'Cover ':'',h('button',{type:'button',className:'bad',onclick:()=>{if(confirm('Delete this photo?'))saveOrder(p.photos.filter(x=>x!==u))}},'Delete')))):previews(pending);
+ return h('div',{},h('div',{className:'row'},act('← Back to list',()=>{editing=undefined;pending=[]},'alt')),
+  h('form',{className:'card',onsubmit:async(e)=>{e.preventDefault();const button=e.submitter;button.disabled=true;try{const saved=await api(p?'products/'+p.id:'products',f.values());editing=saved.id;if(stock.value!=='')await api('stock/'+saved.id,{stock:Number(stock.value)});const files=pending;pending=[];await upload(saved.id,files);await render();say('Saved. The app shows it the next time it opens.')}catch(x){say(x.message)}finally{button.disabled=false}}},
+   h('h3',{},p?'Edit '+data.name:'New product'),zone,h('p',{className:'mute'},'The first photo is the cover. Drag photos to change the order.'),h('div',{className:'row'},...thumbs),
+   h('div',{className:'form',style:'margin-top:14px'},...f.nodes,h('div',{},h('label',{},'Stock'),stock)),h('div',{className:'row'},h('button',{},'Save'))))}
+
+function categoryForm(c){const x=c.categories.find(k=>k.id===editing);const f=inputsFor(c.schema.categoryFields,x||{dye:'leaf',form:'box',featured:true},c);
+ const send=async(id,file)=>api('categories/'+id+'/photo',{data:file?await read64(file):null});
+ const zone=dropZone(async(files)=>{if(!x){pending=[files[0]];await render();return}try{await send(x.id,files[0]);await render();say('Photo saved')}catch(err){say(err.message)}});
+ return h('div',{},h('div',{className:'row'},act('← Back to list',()=>{editing=undefined;pending=[]},'alt')),
+  h('form',{className:'card',onsubmit:async(e)=>{e.preventDefault();const button=e.submitter;button.disabled=true;try{const saved=await api(x?'categories/'+x.id:'categories',f.values());editing=saved.id;const file=pending[0];pending=[];if(file)await send(saved.id,file);await render();say('Saved. Add products to it from the Products tab.')}catch(err){say(err.message)}finally{button.disabled=false}}},
+   h('h3',{},x?'Edit '+x.name:'New category'),zone,h('div',{className:'row'},...(x?.photo?[h('div',{className:'thumb'},h('img',{src:x.photo,alt:x.name}),h('div',{},act('Delete',()=>send(x.id,null),'bad','Delete this photo?')))]:previews(pending))),
+   h('div',{className:'form',style:'margin-top:14px'},...f.nodes),h('div',{className:'row'},h('button',{},'Save'))))}
+
+async function render(){if(!token)return login();const d=await api('data');const c=tab==='Products'||tab==='Categories'?await api('catalog'):undefined;
+ const head=$('header');head.hidden=false;head.replaceChildren(h('b',{},'Gopi Prem Admin'),...Object.keys(views).map(t=>h('button',{className:t===tab?'on':'',onclick:()=>{tab=t;editing=undefined;pending=[];render().catch(x=>say(x.message))}},t)),h('button',{onclick:()=>render().catch(x=>say(x.message))},'⟳'),h('button',{onclick:()=>{token='';sessionStorage.clear();login()}},'Sign out'));
+ $('main').replaceChildren(...[views[tab](d,c)].flat().filter(Boolean))}
+render().catch(x=>say(x.message));
+</script></body></html>

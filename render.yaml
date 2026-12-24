@@ -1,0 +1,19 @@
+# Free test hosting: Render runs the server, Neon holds the database. See docs/RUNNING.md.
+services:
+  - type: web
+    name: gopi-prem-shop
+    runtime: node
+    plan: free
+    region: singapore
+    # Tables are updated while building, so waking from sleep only starts the server.
+    buildCommand: cd services/api && npm ci && npm run build && node node_modules/prisma/build/index.js db push --skip-generate
+    # NODE_ENV here because Render sets "production", which would refuse the simulated test payment.
+    # No health check path: a photo check keeps the small server busy for up to 45 seconds.
+    startCommand: cd services/api && NODE_ENV=demo node dist/services/api/src/main.js
+    envVars:
+      - { key: DATABASE_URL, sync: false }
+      - { key: ADMIN_PASSWORD, sync: false }
+      - { key: HOST, value: 0.0.0.0 }
+      - { key: TRUST_PROXY, value: "1" }
+      - { key: TEST_PRODUCT, value: "1" }
+      - { key: NODE_VERSION, value: "22" }

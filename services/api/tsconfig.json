@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "module": "commonjs", "moduleResolution": "node10",
+    "strict": true, "skipLibCheck": true, "esModuleInterop": true,
+    "experimentalDecorators": true, "emitDecoratorMetadata": true,
+    "rewriteRelativeImportExtensions": true,
+    "rootDir": "../..", "outDir": "dist",
+    "paths": { "@/theme": ["./src/theme-types.d.ts"] }
+  },
+  "include": ["src/**/*.ts"]
+}

@@ -12,7 +12,6 @@ const base = {
   dangerTint: '#FBE7E5',
   info: '#2E5A6E',
   infoTint: '#E5EEF2',
-  whatsapp: '#25D366', // brand green, WhatsApp icon only
 };
 
 const neutral = {

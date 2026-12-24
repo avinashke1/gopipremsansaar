@@ -1,4 +1,4 @@
-// Client state, persisted on device. Server-owned data (orders, addresses, auth) moves to the API in the backend milestone.
+// Client state, persisted on device. Accounts and orders are owned by the server; `orders` is a copy of its answer.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { useShallow } from 'zustand/react/shallow';
@@ -7,11 +7,11 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { PRODUCTS, type World } from '@/data/catalog';
 import { emptyPersonal, mergePersonal, ownOrders, stampOrders, type Personal } from '@/lib/account';
 import { isClean } from '@/lib/profanity';
+import { TRACKING_STAGES } from '@/lib/stages';
 import { hasBought, reviewKey, validStars, type Review } from '@/lib/reviews';
 
-export type Payment = 'phonepe' | 'qr';
 export type Gender = 'female' | 'male';
-export type User = { name: string; phone: string; email?: string; photo?: string; payment?: Payment; gender?: Gender };
+export type User = { name: string; phone: string; email?: string; photo?: string; gender?: Gender };
 export type Address = {
   id: string;
   label: string;
@@ -24,24 +24,28 @@ export type Address = {
   pin: string;
   instructions?: string;
 };
-export type OrderLine = { productId: string; name: string; qty: number; price: number; mrp: number; gstRate: number };
+export type OrderLine = { productId: string; name: string; qty: number; price: number; mrp: number; gstRate: number; hsn: string };
 export type Order = {
   id: string;
   number: string;
   createdAt: string;
+  status: 'PENDING_PAYMENT' | 'CONFIRMED' | 'CANCELLED' | 'EXPIRED';
+  stage: number;
   lines: OrderLine[];
   total: number;
-  payment: 'phonepe' | 'qr';
+  shipping: number;
+  payment: string; // what the server says was paid, in words
+  paymentMode: 'razorpay' | 'simulated' | 'replacement';
+  courier?: string | null;
+  awb?: string | null;
+  returns: { id: string; type: 'replace' | 'refund'; reason: string; status: 'REQUESTED' | 'REJECTED' | 'DONE' }[];
+  payPath?: string;
   phone?: string; // the account that bought it
   address: Address;
-  demo: true;
 };
 
-// Mock courier: advances one stage every 2 minutes so demos show movement.
-export const mockStage = (o: Order, now = Date.now()) =>
-  Math.min(TRACKING_STAGES.length - 1, Math.floor((now - Date.parse(o.createdAt)) / 120000));
-
-export const TRACKING_STAGES = ['Order confirmed', 'Preparing order', 'Packed', 'Picked up', 'In transit', 'Destination hub', 'Out for delivery', 'Delivered'];
+export const stageName = (o: Order) => (o.status === 'CANCELLED' ? 'Cancelled' : TRACKING_STAGES[o.stage]);
+export const isDelivered = (o: Order) => o.status === 'CONFIRMED' && o.stage === TRACKING_STAGES.length - 1;
 
 type State = {
   onboarded: boolean;
@@ -58,7 +62,6 @@ type State = {
   addresses: Address[];
   defaultAddressId: string | null;
   orders: Order[];
-  whatsappOptIn: boolean;
   reviews: Review[];
 
   setOnboarded: () => void;
@@ -78,8 +81,8 @@ type State = {
   saveAddress: (a: Address) => void;
   removeAddress: (id: string) => void;
   setDefaultAddress: (id: string) => void;
-  placeOrder: (o: Omit<Order, 'id' | 'number' | 'createdAt' | 'demo'>) => Order;
-  setWhatsapp: (v: boolean) => void;
+  setOrders: (orders: Order[]) => void;
+  forgetAccount: (phone: string) => void;
   lang: 'en' | 'hi'; // screens only; stored data and the invoice stay English
   setLang: (lang: 'en' | 'hi') => void;
   addReview: (productId: string, stars: number, text: string) => boolean; // false when not allowed
@@ -105,7 +108,6 @@ export const useApp = create<State>()(
       addresses: [],
       defaultAddressId: null,
       orders: [],
-      whatsappOptIn: false,
       reviews: [],
 
       setOnboarded: () => set({ onboarded: true }),
@@ -162,26 +164,19 @@ export const useApp = create<State>()(
           return { addresses, defaultAddressId: s.defaultAddressId === id ? (addresses[0]?.id ?? null) : s.defaultAddressId };
         }),
       setDefaultAddress: (id) => set((s) => ({ defaultAddressId: id, pin: s.addresses.find((a) => a.id === id)?.pin ?? s.pin })),
-      placeOrder: (o) => {
-        const now = new Date();
-        const order: Order = {
-          ...o,
-          phone: get().user?.phone,
-          id: String(now.getTime()),
-          number: `GPS-DEMO-${String(now.getTime()).slice(-6)}`,
-          createdAt: now.toISOString(),
-          demo: true,
-        };
-        set((s) => ({ orders: [order, ...s.orders], cart: {} }));
-        return order;
-      },
+      setOrders: (orders) => set({ orders }),
+      forgetAccount: (phone) => set((s) => {
+        const profiles = { ...s.profiles }, saved = { ...s.saved };
+        delete profiles[phone];
+        delete saved[phone];
+        return { profiles, saved, orders: [], reviews: s.reviews.filter((r) => r.phone !== phone) };
+      }),
       lang: 'en',
       setLang: (lang) => set({ lang }),
-      setWhatsapp: (whatsappOptIn) => set({ whatsappOptIn }),
       addReview: (productId, stars, text) => {
         const { user, orders, reviews } = get();
         const key = reviewKey(productId);
-        if (!user || !validStars(stars) || !isClean(text) || !hasBought(orders, user.phone, key, (o) => mockStage(o) === TRACKING_STAGES.length - 1)) return false;
+        if (!user || !validStars(stars) || !isClean(text) || !hasBought(orders, user.phone, key, isDelivered)) return false;
         const review: Review = { key, phone: user.phone, name: isClean(user.name) ? user.name : '', stars, text: text.trim().slice(0, 500), createdAt: new Date().toISOString() };
         // One review per buyer and product; posting again replaces it.
         set({ reviews: [review, ...reviews.filter((r) => !(r.key === key && r.phone === user.phone))] });
@@ -192,6 +187,7 @@ export const useApp = create<State>()(
   ),
 );
 
+export { TRACKING_STAGES };
 export const cartCount = (cart: Record<string, number>) => Object.values(cart).reduce((a, b) => a + b, 0);
 
 /** The signed-in account's orders; none when signed out. */

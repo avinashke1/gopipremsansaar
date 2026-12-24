@@ -4,24 +4,32 @@ import { Pressable, type TextInputInstance } from 'react-native';
 
 import { AuthShell, validPhone } from '@/components/AuthShell';
 import { Button, Field, Notice, Txt } from '@/components/ui';
-import { useApp } from '@/store/app';
+import { login } from '@/lib/actions';
 import { C } from '@/theme';
 
 export default function Login() {
   const { next } = useLocalSearchParams<{ next?: string }>();
-  const signIn = useApp((s) => s.signIn);
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [tried, setTried] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
   const pass = useRef<TextInputInstance>(null);
   const phoneErr = tried && !validPhone(phone) ? 'Enter a 10-digit Indian mobile number' : null;
   const passErr = tried && password.length < 6 ? 'Password must be at least 6 characters' : null;
 
-  const submit = () => {
+  const submit = async () => {
     setTried(true);
-    if (!validPhone(phone) || password.length < 6) return;
-    signIn({ name: '', phone });
-    router.replace((next as '/checkout') ?? '/home');
+    if (!validPhone(phone) || password.length < 6 || busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      await login(phone, password);
+      router.replace((next as '/checkout') ?? '/home');
+    } catch (e) {
+      setError((e as Error).message);
+      setBusy(false);
+    }
   };
 
   return (
@@ -35,10 +43,10 @@ export default function Login() {
           </Txt>
         </Pressable>
       </Link>
-      <Button title="Sign in" onPress={submit} />
+      {error ? <Notice tone="warn" icon="alert-circle-outline" title={error} /> : null}
+      <Button title="Sign in" loading={busy} onPress={submit} />
       <Button title="Create an account" kind="outlined" onPress={() => router.push({ pathname: '/register', params: next ? { next } : {} })} />
       <Button title="Continue as guest" kind="text" onPress={() => router.replace('/home')} />
-      <Notice title="Demo sign-in">Accounts are stored only on this phone until the Gopi Prem server is connected. Any number and password of 6+ characters works.</Notice>
     </AuthShell>
   );
 }

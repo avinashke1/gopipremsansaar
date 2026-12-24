@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useCatalogUpdates } from '@/lib/catalogSync';
 import { AddedPop } from '@/components/AddedPop';
 import { ProductGallery } from '@/components/ProductGallery';
 import { Reviews } from '@/components/Reviews';
@@ -16,6 +17,8 @@ import { cartCount, useApp } from '@/store/app';
 import { Pal, PALETTES, R, S, shadow, usePal } from '@/theme';
 
 export default function ProductRoute() {
+  'use no memo'; // see useCatalogUpdates
+  useCatalogUpdates();
   const { id } = useLocalSearchParams<{ id: string }>();
   // The page wears the product's own shop colours.
   return (
@@ -26,6 +29,8 @@ export default function ProductRoute() {
 }
 
 function ProductScreen({ id }: { id: string }) {
+  'use no memo'; // see useCatalogUpdates
+  useCatalogUpdates();
   const C = usePal();
   const insets = useSafeAreaInsets();
   // Local lookup, so switching idol size does not flash a loading screen.
@@ -85,7 +90,7 @@ function ProductScreen({ id }: { id: string }) {
             <Txt v="bodySm">
               {p.brand} · {cat?.name} · {p.pack}
             </Txt>
-            <DemoTag />
+            {!p.id.startsWith('p-') && <DemoTag />}
           </View>
 
           <View style={{ gap: 2 }}>
@@ -100,7 +105,7 @@ function ProductScreen({ id }: { id: string }) {
               <Txt v="titleSm">Choose by your Laddu Gopal&apos;s size</Txt>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: S.sm }}>
                 {sizesOf(swing.model).map((v) => (
-                  <Chip key={v.id} label={`No. ${v.specs!.size} · up to ${v.specs!.idolUpTo}`} selected={v.id === p.id} onPress={() => router.setParams({ id: v.id })} />
+                  <Chip key={v.id} label={v.specs ? `No. ${v.specs.size} · up to ${v.specs.idolUpTo}` : v.pack} selected={v.id === p.id} onPress={() => router.setParams({ id: v.id })} />
                 ))}
               </View>
               <Txt v="bodySm">
@@ -114,7 +119,7 @@ function ProductScreen({ id }: { id: string }) {
               <Txt v="titleSm">{variant.group === 'kanthi' ? 'Choose rounds' : 'Choose a size'}</Txt>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: S.sm }}>
                 {sizesOf(variant.group).map((v) => (
-                  <Chip key={v.id} label={v.variant!.label} selected={v.id === p.id} onPress={() => router.setParams({ id: v.id })} />
+                  <Chip key={v.id} label={v.variant?.label ?? v.pack} selected={v.id === p.id} onPress={() => router.setParams({ id: v.id })} />
                 ))}
               </View>
             </View>
@@ -143,7 +148,7 @@ function ProductScreen({ id }: { id: string }) {
             </Notice>
           )}
 
-          <DeliveryEstimate itemTotal={p.price * qty} />
+          <DeliveryEstimate itemTotal={p.price * qty} free={p.freeShipping} />
         </View>
 
         <Divider style={{ marginHorizontal: S.lg }} />
@@ -225,9 +230,9 @@ function ProductScreen({ id }: { id: string }) {
           </Pressable>
         </View>
       )}
-      {/* The feather rises over the Add button, not the picture: the picture is often scrolled out of sight. */}
-      <View pointerEvents="none" style={{ position: 'absolute', left: S.lg, width: '45%', bottom: insets.bottom + 140, height: 100 }}>
-        <AddedPop key={`pop-${p.id}`} id={p.id} size={96} />
+      {/* The feather rises above the buttons, not the picture: the picture is often scrolled out of sight. */}
+      <View pointerEvents="none" collapsable={false} style={{ position: 'absolute', alignSelf: 'center', bottom: insets.bottom + 140, width: 104, height: 104, zIndex: 10, elevation: 30 }}>
+        <AddedPop key={`pop-${p.id}`} id={p.id} size={104} />
       </View>
       <View style={[{ position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: C.card, padding: S.lg, paddingBottom: insets.bottom + S.md, flexDirection: 'row', gap: S.md, borderTopLeftRadius: R.xl, borderTopRightRadius: R.xl }, shadow]}>
         {out ? (

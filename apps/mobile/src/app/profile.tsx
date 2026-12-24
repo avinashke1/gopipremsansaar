@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 import { router, type Href } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, Switch, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { BrandMark } from '@/components/Motif';
@@ -9,7 +9,8 @@ import { Button, card, Chip, Divider, Icon, type IconName, AppBar, Txt } from '@
 import { STORE } from '@/config/store';
 import { rupees } from '@/lib/pricing';
 import { realName } from '@/lib/userName';
-import { mockStage, TRACKING_STAGES, useApp, useMyOrders } from '@/store/app';
+import { stageName, useApp, useMyOrders } from '@/store/app';
+import { logout } from '@/lib/actions';
 import { C, R, S } from '@/theme';
 
 export default function Profile() {
@@ -17,9 +18,6 @@ export default function Profile() {
   const orders = useMyOrders();
   const addresses = useApp((s) => s.addresses.length);
   const wishes = useApp((s) => s.wishlist.length);
-  const wa = useApp((s) => s.whatsappOptIn);
-  const setWa = useApp((s) => s.setWhatsapp);
-  const signOut = useApp((s) => s.signOut);
   const lang = useApp((s) => s.lang);
   const setLang = useApp((s) => s.setLang);
   return (
@@ -55,29 +53,19 @@ export default function Profile() {
         {orders.length > 0 && (
           <Group title="Latest orders">
             {orders.slice(0, 3).map((o, i) => (
-              <Row key={o.id} icon="truck-fast-outline" label={`${rupees(o.total)} · ${TRACKING_STAGES[mockStage(o)]}`} to={`/order/${o.id}`} last={i === Math.min(orders.length, 3) - 1} />
+              <Row key={o.id} icon="truck-fast-outline" label={`${rupees(o.total)} · ${stageName(o)}`} to={`/order/${o.id}`} last={i === Math.min(orders.length, 3) - 1} />
             ))}
           </Group>
         )}
 
         <Group title="Your account">
           {user && <Row icon="account-edit-outline" label="Edit profile and photo" to="/account-edit" />}
-          {user && <Row icon="credit-card-outline" label="Payment preference" value={user.payment === 'qr' ? 'UPI QR' : 'PhonePe'} to="/account-edit" />}
           <Row icon="package-variant" label="My orders" value={orders.length ? String(orders.length) : undefined} to="/orders" />
           <Row icon="map-marker-outline" label="Saved addresses" value={addresses ? String(addresses) : undefined} to="/addresses" />
           <Row icon="heart-outline" label="Wishlist" value={wishes ? String(wishes) : undefined} to="/wishlist" last />
         </Group>
 
         <Group title="Settings">
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.lg, paddingHorizontal: S.lg, minHeight: 68 }}>
-            <Icon name="whatsapp" color={C.whatsapp} />
-            <View style={{ flex: 1 }}>
-              <Txt v="label">WhatsApp order updates</Txt>
-              <Txt v="bodySm">Confirmation, dispatch and delivery</Txt>
-            </View>
-            <Switch value={wa} onValueChange={setWa} trackColor={{ true: C.whatsapp, false: C.line }} thumbColor={C.card} accessibilityLabel="WhatsApp order updates" />
-          </View>
-          <Divider style={{ marginLeft: 58 }} />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm, paddingHorizontal: S.lg, minHeight: 68 }}>
             <Icon name="translate" color={C.primary} />
             <Txt v="label" style={{ flex: 1 }}>
@@ -95,7 +83,7 @@ export default function Profile() {
         </Group>
 
         {user && (
-          <Pressable onPress={signOut} accessibilityRole="button" android_ripple={{ color: C.dangerTint }} style={[card, { flexDirection: 'row', alignItems: 'center', gap: S.lg, paddingHorizontal: S.lg, minHeight: 56, overflow: 'hidden' }]}>
+          <Pressable onPress={logout} accessibilityRole="button" android_ripple={{ color: C.dangerTint }} style={[card, { flexDirection: 'row', alignItems: 'center', gap: S.lg, paddingHorizontal: S.lg, minHeight: 56, overflow: 'hidden' }]}>
             <Icon name="logout" color={C.danger} />
             <Txt v="label" style={{ color: C.danger }}>
               Sign out
@@ -103,7 +91,7 @@ export default function Profile() {
           </Pressable>
         )}
         <Txt v="bodySm" style={{ textAlign: 'center', color: C.inkMute }}>
-          {STORE.name} · version {Constants.expoConfig?.version} · Preview build with demo data
+          {STORE.name} · version {Constants.expoConfig?.version}
         </Txt>
       </ScrollView>
     </View>

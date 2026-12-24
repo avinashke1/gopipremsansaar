@@ -2,6 +2,7 @@
 import { router } from 'expo-router';
 import { FlatList, Pressable, useWindowDimensions, View } from 'react-native';
 
+import { useCatalogUpdates } from '@/lib/catalogSync';
 import type { Product } from '@/data/catalog';
 import { productById, useProducts } from '@/services/api';
 import { useApp } from '@/store/app';
@@ -19,6 +20,8 @@ const ROUTINE: [string, string][] = [
 ];
 
 export function ProductRails() {
+  'use no memo'; // see useCatalogUpdates
+  useCatalogUpdates();
   const { width } = useWindowDimensions();
   const recent = useApp((s) => s.recent);
   const care = useProducts({ world: 'care', flag: 'bestseller', inStock: true });

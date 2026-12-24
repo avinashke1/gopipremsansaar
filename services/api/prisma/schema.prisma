@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Money is always integer paise.
+model User {
+  id            String    @id @default(uuid())
+  phone         String    @unique // not verified: no SMS provider yet
+  name          String
+  email         String?
+  gender        String?
+  passwordHash  String
+  photo         String? // JPEG data URI, only ever set after the safety check
+  createdAt     DateTime  @default(now())
+  deletedAt     DateTime?
+  orders        Order[]
+  sessions      Session[]
+}
+
+model Session {
+  hash      String   @id
+  userId    String
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model Category {
+  id        String   @id
+  data      Json // CATEGORY_FIELDS in apps/mobile/src/lib/productSchema.ts
+  photo     String?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+// `data` follows FIELDS in apps/mobile/src/lib/productSchema.ts, the schema app and admin share.
+model Product {
+  id        String   @id
+  data      Json
+  photos    String[]
+  stock     Int
+  active    Boolean  @default(true) // removed products are hidden, so old orders still make sense
+  createdAt DateTime @default(now())
+}
+
+model Order {
+  id              String    @id @default(uuid())
+  number          Int       @unique @default(autoincrement())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id])
+  requestKey      String // stops a double tap from ordering twice
+  status          String // PENDING_PAYMENT | CONFIRMED | CANCELLED | EXPIRED
+  stage           Int       @default(0)
+  lines           Json
+  address         Json
+  total           Int
+  shipping        Int
+  payToken        String    @unique
+  paymentMode     String // razorpay | simulated | replacement
+  gatewayOrderId  String?   @unique
+  paymentId       String?
+  refundId        String?
+  paidAt          DateTime?
+  courier         String?
+  awb             String?
+  replacesOrderId String?
+  createdAt       DateTime  @default(now())
+  returns         Return[]
+
+  @@unique([userId, requestKey])
+}
+
+model Return {
+  id        String   @id @default(uuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id])
+  type      String // replace | refund
+  reason    String
+  status    String   @default("REQUESTED") // REQUESTED | REJECTED | DONE
+  createdAt DateTime @default(now())
+}
+
+// Product and category photos. In the database because a free host's disk is wiped on every restart.
+model Photo {
+  name  String @id
+  bytes Bytes
+}

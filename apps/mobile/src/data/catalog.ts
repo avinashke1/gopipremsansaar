@@ -18,6 +18,7 @@ export type Category = {
   form: Form;
   featured: boolean;
   world: World;
+  photo?: string | null; // from the server
 };
 
 export type Product = {
@@ -44,6 +45,8 @@ export type Product = {
   weightGrams: number;
   world: World;
   specs?: JhulaSpecs;
+  freeShipping?: boolean;
+  photos?: string[]; // from the server; [] means none, undefined means the bundled seed
   /** One size of a product sold in several; `group` ties them together. Swings use `specs` instead. */
   variant?: { group: string; label: string };
 };

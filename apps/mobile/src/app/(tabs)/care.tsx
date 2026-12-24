@@ -5,6 +5,7 @@ import { useCallback } from 'react';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useCatalogUpdates } from '@/lib/catalogSync';
 import { CARE_SLIDES, Carousel } from '@/components/Carousel';
 import { ProductCard } from '@/components/ProductCard';
 import { SearchPill } from '@/components/SearchPill';
@@ -18,6 +19,8 @@ import { Pal, PALETTES, S } from '@/theme';
 const C = PALETTES.care;
 
 export default function Care() {
+  'use no memo'; // see useCatalogUpdates
+  useCatalogUpdates();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const cardW = (width - S.lg * 2 - S.md) / 2;

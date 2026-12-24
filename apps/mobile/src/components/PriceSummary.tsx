@@ -18,7 +18,7 @@ export const cartLines = (cart: Record<string, number>): Line[] =>
 export const quoteFor = (lines: Line[], pin: string | null) =>
   quote(
     lines.map((l) => ({ price: l.product.price, mrp: l.product.mrp, qty: l.qty, gstRate: l.product.gstRate })),
-    { origin: STORE.originPin, dest: pin, inclusive: STORE.pricesIncludeGst, rates: STORE.shipping },
+    { origin: STORE.originPin, dest: pin, inclusive: STORE.pricesIncludeGst, rates: lines.every((l) => l.product.freeShipping) ? { local: 0, sameState: 0, otherState: 0, freeAbove: 0 } : STORE.shipping },
   );
 
 export function PriceSummary({ q }: { q: ReturnType<typeof quote> }) {
