@@ -21,6 +21,7 @@ import { card, Icon, IconButton, Txt } from '@/components/ui';
 import { STORE, WORLDS } from '@/config/store';
 import type { Form, World } from '@/data/catalog';
 import { stateForPin } from '@/lib/pinState';
+import { useT } from '@/lib/useT';
 import { cartCount, useApp } from '@/store/app';
 import { C, PALETTES, R, S, type Dye } from '@/theme';
 
@@ -34,15 +35,16 @@ const SHORTCUTS: [string, Form, Dye, Href, World][] = [
   ['Poshak', 'poshak', 'madder', '/category/poshak-winter', 'collection'],
   ['Mala', 'mala', 'leaf', '/category/kanthi-mala', 'collection'],
   ['Dhoop', 'incense', 'gold', '/category/dhoop', 'collection'],
-  ['Itra', 'dropper', 'madder', '/category/itra', 'collection'],
+  ['Ittar', 'dropper', 'madder', '/category/itra', 'collection'],
 ];
 
 function Door({ world, sub, bg, fg, muted, height, children }: { world: World; sub: string; bg: string; fg: string; muted: string; height: number; children: ReactNode }) {
+  const t = useT();
   return (
     <Pressable
       onPress={() => router.navigate(`/${world}`)}
       accessibilityRole="button"
-      accessibilityLabel={`${WORLDS[world].name}. ${sub}`}
+      accessibilityLabel={`${WORLDS[world].name}. ${t(sub)}`}
       android_ripple={{ color: C.ripple }}
       style={({ pressed }) => ({ minHeight: height, borderRadius: R.xl, backgroundColor: bg, flexDirection: 'row', alignItems: 'center', paddingLeft: S.xl, overflow: 'hidden', transform: [{ scale: pressed ? 0.99 : 1 }] })}>
       <View style={{ flex: 1, gap: S.sm, paddingVertical: S.xl }}>

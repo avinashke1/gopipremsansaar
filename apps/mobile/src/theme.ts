@@ -116,6 +116,14 @@ export const F = {
   bold: 'Manrope_800ExtraBold',
 };
 
+// Sora and Manrope have no Devanagari. Android then measures with the wrong font and cuts the last
+// word off, so Hindi is set in the system font at the matching weight.
+// Only regular and bold: with 500/600 Android still measured short and dropped the last word.
+const BOLD: string[] = [F.display, F.displayBold, F.semibold, F.bold];
+
+export const hindiFont = (shown: unknown, fontFamily?: string) =>
+  /[\u0900-\u097F]/.test(String(shown)) ? ({ fontFamily: 'sans-serif', letterSpacing: 0, fontWeight: BOLD.includes(fontFamily ?? F.body) ? '700' : '400' } as const) : null;
+
 const head = { fontFamily: F.display, color: C.ink, includeFontPadding: false } as const;
 
 // Sora for headings, Manrope for everything people read and tap.

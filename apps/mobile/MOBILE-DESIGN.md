@@ -42,3 +42,10 @@ Shoppers see "Matki" everywhere, with `MatkiIcon` (`Icon name="matki"`). The pot
 
 - Logo shapes live in `src/lib/logo.ts`; the app and the invoice both draw from it. Launcher and splash PNGs are separate files.
 - Orders, addresses, wishlist and recently viewed belong to one account and are put away on sign-out (`src/lib/account.ts`). The cart and PIN code stay with the phone.
+
+## Language (English / हिन्दी)
+
+- Switch: Account → Settings. Data stays English; `Txt` translates at draw time (`content/hi.ts`, `hiCatalog.ts`). Raw `<Text>`, placeholders and labels need `useT()`.
+- Gopi Prem names are translated; gender reads गोपी / ग्वाला.
+- The invoice and legal policy text are English only. Never pass translated text into them.
+- Devanagari uses the system font (`hindiFont` in `theme.ts`) plus a trailing space in `Txt`, or Android drops the last word.

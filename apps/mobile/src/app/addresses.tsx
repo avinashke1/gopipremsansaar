@@ -34,10 +34,10 @@ export default function Addresses() {
                     </Txt>
                   )}
                 </View>
-                <Txt v="bodySm" style={{ color: C.ink }}>
+                <Txt v="bodySm" raw style={{ color: C.ink }}>
                   {a.name} · {a.phone}
                 </Txt>
-                <Txt v="bodySm">
+                <Txt v="bodySm" raw>
                   {a.line1}, {a.locality}, {a.city}, {a.state} {a.pin}
                 </Txt>
                 {!isDef && (

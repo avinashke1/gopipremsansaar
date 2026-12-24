@@ -9,6 +9,7 @@ import { cartLines, PriceSummary, quoteFor } from '@/components/PriceSummary';
 import { AppBar, card, DemoTag, Icon, type IconName, Notice, Txt } from '@/components/ui';
 import { STORE } from '@/config/store';
 import { rupees } from '@/lib/pricing';
+import { useLocale, useT } from '@/lib/useT';
 import { useApp } from '@/store/app';
 import { C, R, S, shadow } from '@/theme';
 
@@ -16,6 +17,8 @@ type Pay = 'phonepe' | 'qr';
 
 export default function Checkout() {
   const insets = useSafeAreaInsets();
+  const locale = useLocale();
+  const t = useT();
   const user = useApp((s) => s.user);
   const cart = useApp((s) => s.cart);
   const addresses = useApp((s) => s.addresses);
@@ -57,10 +60,10 @@ export default function Checkout() {
             <View style={{ gap: S.sm }}>
               {addresses.map((a) => (
                 <Option key={a.id} on={a.id === address.id} onPress={() => setDefault(a.id)} icon={a.label === 'Work' ? 'briefcase-outline' : 'home-outline'}>
-                  <Txt v="label">
-                    {a.label} · {a.name}
+                  <Txt v="label" raw>
+                    {t(a.label)} · {a.name}
                   </Txt>
-                  <Txt v="bodySm">
+                  <Txt v="bodySm" raw>
                     {a.line1}, {a.locality}, {a.city}, {a.state} {a.pin}
                   </Txt>
                   <Txt v="bodySm">+91 {a.phone}</Txt>
@@ -69,7 +72,7 @@ export default function Checkout() {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: S.xs }}>
                 <Icon name="truck-delivery-outline" size={18} color={C.primary} />
                 <Txt v="labelMd" style={{ color: C.primary }}>
-                  Arrives {etaText(address.pin)}
+                  Arrives {etaText(address.pin, locale)}
                 </Txt>
                 <DemoTag text="MOCK ESTIMATE" />
               </View>

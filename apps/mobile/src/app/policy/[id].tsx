@@ -19,8 +19,8 @@ export default function PolicyScreen() {
           <View style={[card, { padding: S.lg, gap: S.md }]}>
             {p.now.map(([k, v]) => (
               <View key={k} style={{ gap: 2 }}>
-                <Txt v="label">{k}</Txt>
-                <Txt v="body" style={{ color: C.inkSoft }}>
+                <Txt v="label" raw>{k}</Txt>
+                <Txt v="body" raw style={{ color: C.inkSoft }}>
                   {v}
                 </Txt>
               </View>
@@ -30,7 +30,7 @@ export default function PolicyScreen() {
         <View style={[card, { padding: S.lg, gap: S.sm }]}>
           <Txt v="titleSm">The full policy will cover</Txt>
           {p.pending.map((line) => (
-            <Txt key={line} v="body">
+            <Txt key={line} v="body" raw>
               • {line}
             </Txt>
           ))}

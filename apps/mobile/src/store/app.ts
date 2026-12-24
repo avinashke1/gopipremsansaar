@@ -80,6 +80,8 @@ type State = {
   setDefaultAddress: (id: string) => void;
   placeOrder: (o: Omit<Order, 'id' | 'number' | 'createdAt' | 'demo'>) => Order;
   setWhatsapp: (v: boolean) => void;
+  lang: 'en' | 'hi'; // screens only; stored data and the invoice stay English
+  setLang: (lang: 'en' | 'hi') => void;
   addReview: (productId: string, stars: number, text: string) => boolean; // false when not allowed
 };
 
@@ -173,6 +175,8 @@ export const useApp = create<State>()(
         set((s) => ({ orders: [order, ...s.orders], cart: {} }));
         return order;
       },
+      lang: 'en',
+      setLang: (lang) => set({ lang }),
       setWhatsapp: (whatsappOptIn) => set({ whatsappOptIn }),
       addReview: (productId, stars, text) => {
         const { user, orders, reviews } = get();

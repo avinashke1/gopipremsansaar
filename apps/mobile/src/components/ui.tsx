@@ -7,7 +7,8 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View, type P
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { rupees } from '@/lib/pricing';
-import { C, F, lift, type Palette, R, S, T, usePal, CLAY_DEEP } from '@/theme';
+import { useT } from '@/lib/useT';
+import { C, F, hindiFont, lift, type Palette, R, S, T, usePal, CLAY_DEEP } from '@/theme';
 
 import { BrandMark, Grow, MatkiIcon, Motif, type MotifKind } from './Motif';
 
@@ -17,8 +18,29 @@ export const Icon = ({ name, size = 22, color = C.ink }: { name: IconName; size?
   name === 'matki' ? <MatkiIcon size={size} /> : <MaterialCommunityIcons name={name} size={size} color={color} />
 );
 
-export function Txt({ v = 'body', style, ...p }: TextProps & { v?: keyof typeof T; style?: StyleProp<TextStyle> }) {
-  return <Text maxFontSizeMultiplier={1.4} {...p} style={[T[v], style]} />;
+// false and null print nothing, so they don't stop a phrase from being joined
+const isWords = (c: ReactNode) => c == null || typeof c === 'boolean' || typeof c === 'string' || typeof c === 'number';
+
+/** `raw` leaves the text as it is: what a person typed, and English-only legal text. */
+export function Txt({ v = 'body', style, children, raw, ...p }: TextProps & { v?: keyof typeof T; style?: StyleProp<TextStyle>; raw?: boolean }) {
+  const translate = useT();
+  const t = raw ? (text: string) => text : translate;
+  // "{count} items" arrives as pieces: join them so the whole phrase can be looked up.
+  const shown = Array.isArray(children)
+    ? children.every(isWords)
+      ? t(children.filter((c) => typeof c !== 'boolean').join(''))
+      : children.map((c) => (typeof c === 'string' ? t(c) : c))
+    : typeof children === 'string'
+      ? t(children)
+      : children;
+  const flat: TextStyle = StyleSheet.flatten([T[v], style]) ?? {};
+  return (
+    <Text maxFontSizeMultiplier={1.4} textBreakStrategy={hindiFont(shown) ? 'simple' : undefined} {...p} style={[flat, hindiFont(shown, flat.fontFamily)]}>
+      {shown}
+      {/* Android measures Devanagari a little short and drops the last word; a trailing space is the slack. */}
+      {hindiFont(shown) ? ' ' : null}
+    </Text>
+  );
 }
 
 type BtnKind = 'filled' | 'tonal' | 'outlined' | 'text';
@@ -66,8 +88,9 @@ export function Button({ title, kind = 'filled', icon, loading, disabled, style,
 }
 
 export function IconButton({ name, onPress, color = C.ink, label, badge, size = 24 }: { name: IconName; onPress?: () => void; color?: string; label: string; badge?: number; size?: number }) {
+  const t = useT();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={4} android_ripple={{ color: C.ripple, borderless: true, radius: 22 }} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
+    <Pressable accessibilityRole="button" accessibilityLabel={t(label)} onPress={onPress} hitSlop={4} android_ripple={{ color: C.ripple, borderless: true, radius: 22 }} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
       <Icon name={name} size={size} color={color} />
       {!!badge && <Badge n={badge} style={{ position: 'absolute', top: 0, right: 0, ...(name === 'matki' && { backgroundColor: CLAY_DEEP }) }} />}
     </Pressable>
@@ -168,6 +191,7 @@ export function Price({ price, mrp, size = 'md', pct = true }: { price: number; 
 
 export function Field({ label, error, hint, prefix, ...p }: ComponentProps<typeof TextInput> & { label: string; error?: string | null; hint?: string; prefix?: string }) {
   const C = usePal();
+  const t = useT();
   const [focus, setFocus] = useState(false);
   const box = { minHeight: 50, borderWidth: 1.5, borderColor: error ? C.danger : focus ? C.primary : C.line, borderRadius: R.md, backgroundColor: C.card };
   return (
@@ -187,6 +211,8 @@ export function Field({ label, error, hint, prefix, ...p }: ComponentProps<typeo
           selectionColor={C.primaryTint}
           maxFontSizeMultiplier={1.4}
           {...p}
+          placeholder={p.placeholder && t(p.placeholder)}
+          accessibilityLabel={t(label)}
           onFocus={(e) => {
             setFocus(true);
             p.onFocus?.(e);
@@ -195,7 +221,7 @@ export function Field({ label, error, hint, prefix, ...p }: ComponentProps<typeo
             setFocus(false);
             p.onBlur?.(e);
           }}
-          style={[T.body, prefix ? { flex: 1, minHeight: 50, paddingHorizontal: S.sm, paddingVertical: 10 } : { ...box, paddingHorizontal: S.md, paddingVertical: 10 }, p.style]}
+          style={[T.body, prefix ? { flex: 1, minHeight: 50, paddingHorizontal: S.sm, paddingVertical: 10 } : { ...box, paddingHorizontal: S.md, paddingVertical: 10 }, p.style, p.placeholder ? hindiFont(t(p.placeholder), T.body.fontFamily) : null]}
         />
       </View>
       {error ? (
@@ -210,10 +236,11 @@ export function Field({ label, error, hint, prefix, ...p }: ComponentProps<typeo
 }
 
 export function DemoTag({ text = 'DEMO', style }: { text?: string; style?: ViewStyle }) {
+  const t = useT();
   return (
     <View style={[{ alignSelf: 'flex-start', borderRadius: R.xs, borderWidth: 1, borderColor: C.line, paddingHorizontal: 6, paddingVertical: 1 }, style]}>
-      <Text style={T.tag} maxFontSizeMultiplier={1.2}>
-        {text}
+      <Text style={[T.tag, hindiFont(t(text), T.tag.fontFamily)]} maxFontSizeMultiplier={1.2}>
+        {t(text)}
       </Text>
     </View>
   );

@@ -3,8 +3,9 @@ import { router } from 'expo-router';
 import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useT } from '@/lib/useT';
 import { cartCount, useApp } from '@/store/app';
-import { CLAY_DEEP, PALETTES, R, S, shadow, T, type Palette } from '@/theme';
+import { CLAY_DEEP, hindiFont, PALETTES, R, S, shadow, T, type Palette } from '@/theme';
 
 import { SwingIcon } from './Motif';
 import { Badge, Icon, type IconName } from './ui';
@@ -13,6 +14,7 @@ type Item = { key: string; label: string; icon: IconName | 'swing'; tone: Palett
 
 export function Dock({ route }: { route: string }) {
   const insets = useSafeAreaInsets();
+  const t = useT();
   const count = useApp((s) => cartCount(s.cart));
   // Six items leave no room for a name on narrow phones; the accessibility label stays.
   const roomForLabel = useWindowDimensions().width >= 400;
@@ -40,7 +42,7 @@ export function Dock({ route }: { route: string }) {
               onPress={i.go}
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}
-              accessibilityLabel={i.key === 'cart' && count ? `Matki, ${count} ${count === 1 ? 'item' : 'items'}` : i.label}
+              accessibilityLabel={t(i.key === 'cart' && count ? `Matki, ${count} ${count === 1 ? 'item' : 'items'}` : i.label)}
               android_ripple={{ color: on ? i.tone.rippleOnDark : i.tone.ripple }}
               style={{ minHeight: 48, minWidth: 48, paddingHorizontal: roomForLabel ? S.md : 0, borderRadius: R.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, overflow: 'hidden', backgroundColor: clay ? CLAY_DEEP : on ? i.tone.primary : 'transparent' }}>
               {/* The badge hangs off the icon, so it never covers the label. */}
@@ -49,8 +51,8 @@ export function Dock({ route }: { route: string }) {
                 {i.key === 'cart' && count > 0 && <Badge n={count} style={{ position: 'absolute', top: -10, right: -10, backgroundColor: CLAY_DEEP, ...(on && { borderWidth: 1.5, borderColor: '#FFFFFF' }) }} />}
               </View>
               {on && roomForLabel && (
-                <Text maxFontSizeMultiplier={1.15} style={[T.label, { color: fg }]}>
-                  {i.label}
+                <Text maxFontSizeMultiplier={1.15} style={[T.label, { color: fg }, hindiFont(t(i.label), T.label.fontFamily)]}>
+                  {t(i.label)}
                 </Text>
               )}
             </Pressable>

@@ -9,8 +9,10 @@ import { C, R, S, shadow } from '@/theme';
 
 import { Avatar } from './Avatar';
 import { Txt } from './ui';
+import { useT } from '@/lib/useT';
 
 export function WelcomeToast() {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const [who, setWho] = useState<{ name: string; photo?: string; gender?: Gender } | null>(null);
 
@@ -37,8 +39,8 @@ export function WelcomeToast() {
       exiting={FadeOutUp.duration(260).reduceMotion(ReduceMotion.System)}
       style={[{ position: 'absolute', top: insets.top + S.sm, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: S.md, maxWidth: '92%', backgroundColor: C.card, borderWidth: 1, borderColor: C.line, borderRadius: R.pill, paddingVertical: S.sm, paddingLeft: S.sm, paddingRight: S.xl }, shadow]}>
       <Avatar name={who.name} photo={who.photo} gender={who.gender} size={40} />
-      <Txt v="titleSm" numberOfLines={1} style={{ flexShrink: 1 }}>
-        {name ? `Radhe Radhe, ${name}!` : 'Radhe Radhe!'}
+      <Txt v="titleSm" numberOfLines={1} raw style={{ flexShrink: 1 }}>
+        {name ? `${t('Radhe Radhe')}, ${name}!` : t('Radhe Radhe!')}
       </Txt>
     </Animated.View>
   );

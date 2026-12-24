@@ -7,6 +7,7 @@ import { isClean } from '@/lib/profanity';
 import { hasBought, reviewKey, summary } from '@/lib/reviews';
 import { firstName } from '@/lib/userName';
 import { mockStage, TRACKING_STAGES, useApp, type Order } from '@/store/app';
+import { useLocale } from '@/lib/useT';
 import { R, S, usePal } from '@/theme';
 
 import { Avatar } from './Avatar';
@@ -30,6 +31,7 @@ export function Reviews({ productId }: { productId: string }) {
   const C = usePal();
   const key = reviewKey(productId);
   const all = useApp((s) => s.reviews);
+  const locale = useLocale();
   const user = useApp((s) => s.user);
   const orders = useApp((s) => s.orders);
   const add = useApp((s) => s.addReview);
@@ -112,7 +114,7 @@ export function Reviews({ productId }: { productId: string }) {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
             <Avatar name={r.name} size={36} />
             <View style={{ flex: 1 }}>
-              <Txt v="label">{firstName(r.name) || 'Customer'}</Txt>
+              <Txt v="label" raw={!!firstName(r.name)}>{firstName(r.name) || 'Customer'}</Txt>
               <Stars value={r.stars} />
             </View>
             <View style={{ backgroundColor: C.successTint, borderRadius: R.pill, paddingHorizontal: S.sm, paddingVertical: 2 }}>
@@ -121,9 +123,9 @@ export function Reviews({ productId }: { productId: string }) {
               </Txt>
             </View>
           </View>
-          {!!r.text && <Txt v="body">{r.text}</Txt>}
+          {!!r.text && <Txt v="body" raw>{r.text}</Txt>}
           <Txt v="bodySm" style={{ color: C.inkMute }}>
-            {new Date(r.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+            {new Date(r.createdAt).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })}
           </Txt>
         </View>
       ))}

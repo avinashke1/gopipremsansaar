@@ -5,7 +5,7 @@ import { Pressable, ScrollView, Switch, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { BrandMark } from '@/components/Motif';
-import { Button, card, Divider, Icon, type IconName, AppBar, Txt } from '@/components/ui';
+import { Button, card, Chip, Divider, Icon, type IconName, AppBar, Txt } from '@/components/ui';
 import { STORE } from '@/config/store';
 import { rupees } from '@/lib/pricing';
 import { realName } from '@/lib/userName';
@@ -20,6 +20,8 @@ export default function Profile() {
   const wa = useApp((s) => s.whatsappOptIn);
   const setWa = useApp((s) => s.setWhatsapp);
   const signOut = useApp((s) => s.signOut);
+  const lang = useApp((s) => s.lang);
+  const setLang = useApp((s) => s.setLang);
   return (
     <View style={{ flex: 1, backgroundColor: C.ground }}>
       <AppBar title="Account" />
@@ -28,9 +30,9 @@ export default function Profile() {
           <Pressable onPress={() => router.push('/account-edit')} accessibilityRole="button" accessibilityLabel="Edit profile" android_ripple={{ color: C.ripple }} style={[card, { padding: S.lg, flexDirection: 'row', alignItems: 'center', gap: S.lg, overflow: 'hidden' }]}>
             <Avatar name={user.name} photo={user.photo} gender={user.gender} />
             <View style={{ flex: 1, gap: 2 }}>
-              <Txt v="title">{realName(user.name) || 'Add your name'}</Txt>
+              <Txt v="title" raw={!!realName(user.name)}>{realName(user.name) || 'Add your name'}</Txt>
               <Txt v="bodySm">+91 {user.phone}</Txt>
-              {user.email && <Txt v="bodySm">{user.email}</Txt>}
+              {user.email && <Txt v="bodySm" raw>{user.email}</Txt>}
             </View>
             <Icon name="pencil-outline" color={C.primary} />
           </Pressable>
@@ -76,12 +78,14 @@ export default function Profile() {
             <Switch value={wa} onValueChange={setWa} trackColor={{ true: C.whatsapp, false: C.line }} thumbColor={C.card} accessibilityLabel="WhatsApp order updates" />
           </View>
           <Divider style={{ marginLeft: 58 }} />
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.lg, paddingHorizontal: S.lg, minHeight: 56 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm, paddingHorizontal: S.lg, minHeight: 68 }}>
             <Icon name="translate" color={C.primary} />
             <Txt v="label" style={{ flex: 1 }}>
               Language
             </Txt>
-            <Txt v="bodySm">English · हिन्दी soon</Txt>
+            {/* Each option is named in its own script, so it can be found in either language. */}
+            <Chip label="English" selected={lang === 'en'} onPress={() => setLang('en')} />
+            <Chip label="हिन्दी" selected={lang === 'hi'} onPress={() => setLang('hi')} />
           </View>
         </Group>
 

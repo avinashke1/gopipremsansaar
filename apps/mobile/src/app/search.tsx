@@ -9,8 +9,9 @@ import { ProductGrid } from '@/components/ProductGrid';
 import { Chip, Divider, Icon, IconButton, Txt } from '@/components/ui';
 import { suggestions } from '@/services/api';
 import { useApp } from '@/store/app';
+import { useT } from '@/lib/useT';
 import type { World } from '@/data/catalog';
-import { Pal, PALETTES, R, S, T } from '@/theme';
+import { hindiFont, Pal, PALETTES, R, S, T } from '@/theme';
 
 const POPULAR = {
   care: ['Ashwagandha', 'Triphala', 'Hair oil', 'Herbal tea', 'Amla', 'Neem'],
@@ -21,6 +22,7 @@ const POPULAR = {
 
 export default function Search() {
   const insets = useSafeAreaInsets();
+  const t = useT();
   const params = useLocalSearchParams<{ q?: string; world?: World }>();
   const world = params.world;
   const C = PALETTES[world ?? 'sansaar'];
@@ -54,12 +56,12 @@ export default function Search() {
               onChangeText={setText}
               onSubmitEditing={() => run(text)}
               returnKeyType="search"
-              placeholder={world === 'jhula' ? 'Search jhulas' : world === 'care' ? 'Search by herb or concern' : world === 'collection' ? 'Search the Collection' : 'Search all shops'}
+              placeholder={t(world === 'jhula' ? 'Search jhulas' : world === 'care' ? 'Search by herb or concern' : world === 'collection' ? 'Search the Collection' : 'Search all shops')}
               placeholderTextColor={C.inkMute}
               cursorColor={C.primary}
-              accessibilityLabel="Search"
+              accessibilityLabel={t('Search')}
               maxFontSizeMultiplier={1.4}
-              style={[T.body, { flex: 1, paddingHorizontal: S.sm, height: 48 }]}
+              style={[T.body, { flex: 1, paddingHorizontal: S.sm, height: 48 }, hindiFont(t('Search'), T.body.fontFamily)]}
             />
             {!!text && <IconButton name="close" size={20} label="Clear search" onPress={() => { setText(''); setQuery(''); }} />}
           </View>

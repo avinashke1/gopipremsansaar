@@ -1,8 +1,12 @@
 // Catalogue API used by every screen. Today it serves the bundled DEMO seed;
 // shortcut: in-memory mock, swap the fetchers for HTTP calls to the NestJS API in the backend milestone (hooks stay the same).
+import { HI_CATALOG } from '@/content/hiCatalog';
 import { useQuery } from '@tanstack/react-query';
 
 import { CATEGORIES, groupOf, onePerModel, PRODUCTS, type Product, type World } from '@/data/catalog';
+
+/** English and Hindi together, so either spelling finds it. */
+const names = (name: string) => `${name} ${HI_CATALOG[name] ?? ''}`.toLowerCase();
 
 export type Sort = 'popular' | 'priceAsc' | 'priceDesc' | 'trending';
 export type ProductQuery = {
@@ -21,14 +25,14 @@ const delay = <T,>(v: T) => new Promise<T>((r) => setTimeout(() => r(v), 180));
 
 function listProducts(p: ProductQuery): Product[] {
   const q = p.q?.trim().toLowerCase();
-  const cats = q ? CATEGORIES.filter((c) => c.name.toLowerCase().includes(q)).map((c) => c.id) : [];
+  const cats = q ? CATEGORIES.filter((c) => names(c.name).includes(q)).map((c) => c.id) : [];
   let out = PRODUCTS.filter(
     (x) =>
       (!p.world || x.world === p.world) &&
       (p.size == null || x.specs?.size === p.size) &&
       (!p.categoryId || x.categoryId === p.categoryId) &&
       (!p.ids || p.ids.includes(x.id)) &&
-      (!q || x.name.toLowerCase().includes(q) || x.brand.toLowerCase().includes(q) || cats.includes(x.categoryId) || x.ingredients.some((i) => i.toLowerCase().includes(q))) &&
+      (!q || names(x.name).includes(q) || x.brand.toLowerCase().includes(q) || cats.includes(x.categoryId) || x.ingredients.some((i) => i.toLowerCase().includes(q))) &&
       (!p.inStock || x.stock > 0) &&
       (!p.price || (x.price >= p.price[0] && x.price <= p.price[1])) &&
       (p.flag !== 'new' || x.isNew),
@@ -59,7 +63,7 @@ export function suggestions(q: string, world?: World) {
   const s = q.trim().toLowerCase();
   if (!s) return [];
   return [
-    ...CATEGORIES.filter((c) => (!world || c.world === world) && c.name.toLowerCase().includes(s)).map((c) => ({ kind: 'category' as const, id: c.id, label: c.name })),
-    ...onePerModel(PRODUCTS).filter((p) => (!world || p.world === world) && p.name.toLowerCase().includes(s)).map((p) => ({ kind: 'product' as const, id: p.id, label: p.name })),
+    ...CATEGORIES.filter((c) => (!world || c.world === world) && names(c.name).includes(s)).map((c) => ({ kind: 'category' as const, id: c.id, label: c.name })),
+    ...onePerModel(PRODUCTS).filter((p) => (!world || p.world === world) && names(p.name).includes(s)).map((p) => ({ kind: 'product' as const, id: p.id, label: p.name })),
   ].slice(0, 8);
 }

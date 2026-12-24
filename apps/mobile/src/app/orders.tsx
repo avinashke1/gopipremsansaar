@@ -8,6 +8,7 @@ import { AppBar, Button, card, Chip, EmptyState, Txt } from '@/components/ui';
 import { rupees } from '@/lib/pricing';
 import { productById } from '@/services/api';
 import { mockStage, TRACKING_STAGES, useApp, useMyOrders } from '@/store/app';
+import { useLocale } from '@/lib/useT';
 import { C, R, S } from '@/theme';
 
 const FILTERS = ['All', 'In progress', 'Delivered'] as const;
@@ -16,6 +17,7 @@ const itemCount = (lines: { qty: number }[]) => lines.reduce((a, l) => a + l.qty
 
 export default function Orders() {
   const insets = useSafeAreaInsets();
+  const locale = useLocale();
   const orders = useMyOrders();
   const reorder = useApp((s) => s.reorder);
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('All');
@@ -54,7 +56,7 @@ export default function Orders() {
                   <View style={{ flex: 1 }}>
                     <Txt v="titleSm">{o.number}</Txt>
                     <Txt v="bodySm">
-                      {new Date(o.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} · {itemCount(o.lines)} {itemCount(o.lines) === 1 ? 'item' : 'items'}
+                      {new Date(o.createdAt).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })} · {itemCount(o.lines)} {itemCount(o.lines) === 1 ? 'item' : 'items'}
                     </Txt>
                   </View>
                   <View style={{ backgroundColor: delivered ? C.successTint : C.accentTint, borderRadius: R.pill, paddingHorizontal: S.sm, paddingVertical: 2 }}>

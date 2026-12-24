@@ -14,11 +14,14 @@ import { rupees } from '@/lib/pricing';
 import { etaText } from '@/components/Pin';
 import { ProductArt } from '@/components/ProductCard';
 import { mockStage, TRACKING_STAGES, useApp, useMyOrders } from '@/store/app';
+import { useLocale, useT } from '@/lib/useT';
 import { productById } from '@/services/api';
 import { C, R, S } from '@/theme';
 
 export default function OrderScreen() {
   const insets = useSafeAreaInsets();
+  const locale = useLocale();
+  const t = useT();
   const { id, placed } = useLocalSearchParams<{ id: string; placed?: string }>();
   const order = useMyOrders().find((o) => o.id === id);
   const whatsapp = useApp((s) => s.whatsappOptIn);
@@ -105,10 +108,10 @@ export default function OrderScreen() {
             </View>
             <View style={{ flex: 1 }}>
               <Txt v="title" style={{ fontSize: 17 }}>
-                {stage === TRACKING_STAGES.length - 1 ? 'Delivered' : `Arriving ${etaText(order.address.pin)}`}
+                {stage === TRACKING_STAGES.length - 1 ? 'Delivered' : `Arriving ${etaText(order.address.pin, locale)}`}
               </Txt>
               <Txt v="bodySm">
-                {order.number} · Placed {created.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                {order.number} · Placed {created.toLocaleDateString(locale, { day: 'numeric', month: 'short' })}
               </Txt>
             </View>
             <DemoTag text="MOCK" />
@@ -138,7 +141,7 @@ export default function OrderScreen() {
                   <Txt v={current ? 'label' : 'body'} style={{ color: done ? C.ink : C.inkMute }}>
                     {s}
                   </Txt>
-                  {current && <Txt v="bodySm">Latest update · {new Date(Math.min(now, Date.parse(order.createdAt) + stage * 120000)).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}</Txt>}
+                  {current && <Txt v="bodySm">Latest update · {new Date(Math.min(now, Date.parse(order.createdAt) + stage * 120000)).toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' })}</Txt>}
                 </View>
               </View>
             );
@@ -161,7 +164,7 @@ export default function OrderScreen() {
                 {p && <ProductArt product={p} width={48} height={56} radius={R.sm} />}
                 <View style={{ flex: 1 }}>
                   <Txt v="labelMd" numberOfLines={1}>
-                    {l.name}
+                    {l.name.split(', ').map(t).join(', ')}
                   </Txt>
                   <Txt v="bodySm">Qty {l.qty}</Txt>
                 </View>
@@ -189,10 +192,10 @@ export default function OrderScreen() {
           </View>
           <View style={{ flex: 1, gap: 2 }}>
             <Txt v="titleSm">Delivery address</Txt>
-            <Txt v="bodySm" style={{ color: C.ink }}>
+            <Txt raw v="bodySm" style={{ color: C.ink }}>
               {order.address.name} · +91 {order.address.phone}
             </Txt>
-            <Txt v="bodySm">
+            <Txt raw v="bodySm">
               {order.address.line1}, {order.address.locality}, {order.address.city}, {order.address.state} {order.address.pin}
             </Txt>
           </View>

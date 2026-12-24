@@ -329,11 +329,11 @@ const DEVOTIONAL: DevotionalCat[] = [
     ['dhoop-loban', 'Loban Dhoop Batti', 'box', 85, '20 sticks', 'Loban-fragrance dhoop batti.'],
     ['dhoop-cone', 'Guggal Dhoop Cones', 'box', 90, '40 cones', 'Guggal dhoop cones with a small stand.'],
   ]],
-  ['itra', 'Itra', 'Mild attar for your Thakur ji’s seva.', 'madder', 'dropper', 18, [
-    ['itra-chandan', 'Chandan Itra', 'dropper', [['3 ml', 79], ['8 ml', 149], ['12 ml', 199]], '', 'Sandal-fragrance attar.'],
-    ['itra-gulab', 'Gulab Itra', 'dropper', [['3 ml', 79], ['8 ml', 149], ['12 ml', 199]], '', 'Rose-fragrance attar.'],
-    ['itra-mogra', 'Mogra Itra', 'dropper', [['3 ml', 79], ['8 ml', 149], ['12 ml', 199]], '', 'Jasmine-fragrance attar.'],
-    ['itra-kesar', 'Kesar Itra', 'dropper', [['3 ml', 99], ['8 ml', 189], ['12 ml', 249]], '', 'Saffron-fragrance attar.'],
+  ['itra', 'Ittar', 'Mild ittar for your Thakur ji’s seva.', 'madder', 'dropper', 18, [
+    ['itra-chandan', 'Chandan Ittar', 'dropper', [['3 ml', 79], ['8 ml', 149], ['12 ml', 199]], '', 'Sandal-fragrance ittar.'],
+    ['itra-gulab', 'Gulab Ittar', 'dropper', [['3 ml', 79], ['8 ml', 149], ['12 ml', 199]], '', 'Rose-fragrance ittar.'],
+    ['itra-mogra', 'Mogra Ittar', 'dropper', [['3 ml', 79], ['8 ml', 149], ['12 ml', 199]], '', 'Jasmine-fragrance ittar.'],
+    ['itra-kesar', 'Kesar Ittar', 'dropper', [['3 ml', 99], ['8 ml', 189], ['12 ml', 249]], '', 'Saffron-fragrance ittar.'],
   ]],
   ['laddu-gopal', 'Laddu Gopal', 'Brass Laddu Gopal idols. Choose the size number that suits your seva.', 'gold', 'idol', 5, [
     ['gopal', 'Brass Laddu Gopal', 'idol', sizes(0, 6, 299, 180), '', 'A brass Laddu Gopal idol. Poshak and jhulas are also chosen by size number.'],
