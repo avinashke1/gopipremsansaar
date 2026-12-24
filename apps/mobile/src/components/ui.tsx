@@ -7,13 +7,14 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View, type P
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { rupees } from '@/lib/pricing';
-import { C, F, lift, type Palette, R, S, T, usePal } from '@/theme';
+import { C, F, lift, type Palette, R, S, T, usePal, CLAY_DEEP } from '@/theme';
 
-import { BrandMark, Grow, Motif, type MotifKind } from './Motif';
+import { BrandMark, Grow, MatkiIcon, Motif, type MotifKind } from './Motif';
 
-export type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
+/** `matki` is the cart. */
+export type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'] | 'matki';
 export const Icon = ({ name, size = 22, color = C.ink }: { name: IconName; size?: number; color?: string }) => (
-  <MaterialCommunityIcons name={name} size={size} color={color} />
+  name === 'matki' ? <MatkiIcon size={size} /> : <MaterialCommunityIcons name={name} size={size} color={color} />
 );
 
 export function Txt({ v = 'body', style, ...p }: TextProps & { v?: keyof typeof T; style?: StyleProp<TextStyle> }) {
@@ -68,7 +69,7 @@ export function IconButton({ name, onPress, color = C.ink, label, badge, size = 
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={4} android_ripple={{ color: C.ripple, borderless: true, radius: 22 }} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
       <Icon name={name} size={size} color={color} />
-      {!!badge && <Badge n={badge} style={{ position: 'absolute', top: 6, right: 4 }} />}
+      {!!badge && <Badge n={badge} style={{ position: 'absolute', top: 0, right: 0, ...(name === 'matki' && { backgroundColor: CLAY_DEEP }) }} />}
     </Pressable>
   );
 }
@@ -102,7 +103,7 @@ export function Chip({ label, selected, onPress, icon }: { label: string; select
         overflow: 'hidden',
       }}>
       {selected ? <Icon name="check" size={16} color={C.onPrimary} /> : icon ? <Icon name={icon} size={16} color={C.inkSoft} /> : null}
-      <Txt v="labelMd" style={{ color: selected ? C.onPrimary : C.inkSoft }}>
+      <Txt v="labelMd" numberOfLines={1} textBreakStrategy="simple" style={{ color: selected ? C.onPrimary : C.inkSoft }}>
         {label}
       </Txt>
     </Pressable>
@@ -238,11 +239,11 @@ export function Notice({ tone = 'info', icon = 'information-outline', iconColor,
   );
 }
 
-export function EmptyState({ motif, title, body, action }: { motif?: MotifKind; title: string; body: string; action?: ReactNode }) {
+export function EmptyState({ motif, art, title, body, action }: { motif?: MotifKind; art?: ReactNode; title: string; body: string; action?: ReactNode }) {
   return (
     <View style={{ alignItems: 'center', paddingHorizontal: S.xxl, paddingVertical: 56, gap: S.md }}>
       <Grow height={76}>
-        {motif ? <Motif kind={motif} size={76} /> : <BrandMark size={76} />}
+        {art ?? (motif ? <Motif kind={motif} size={76} /> : <BrandMark size={76} />)}
       </Grow>
       <Txt v="title" style={{ textAlign: 'center' }}>
         {title}

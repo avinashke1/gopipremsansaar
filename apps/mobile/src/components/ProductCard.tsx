@@ -1,9 +1,10 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 
 import type { Product } from '@/data/catalog';
+import { photosOf } from '@/data/photos';
 import { rupees } from '@/lib/pricing';
 import { categoryById } from '@/services/api';
 import { useApp } from '@/store/app';
@@ -16,7 +17,7 @@ import { Icon, IconButton, Txt } from './ui';
 const ease = Easing.out(Easing.exp);
 const pill = { backgroundColor: '#FFFFFF', borderRadius: 999, ...lift } as const;
 
-/** Add-to-cart: the + dips (a matki pops on the picture); becomes a stepper once in the cart. */
+/** Add-to-cart: the + dips (a mor pankh pops on the picture); becomes a stepper once in the Matki. */
 export function StampAdd({ product, size = 44 }: { product: Product; size?: number }) {
   const C = PALETTES[product.world];
   const qty = useApp((s) => s.cart[product.id] ?? 0);
@@ -55,7 +56,7 @@ export function StampAdd({ product, size = 44 }: { product: Product; size?: numb
     <Animated.View style={btn}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Add ${product.name} to cart`}
+        accessibilityLabel={`Add ${product.name} to Matki`}
         onPress={onPress}
         hitSlop={4}
         android_ripple={{ color: C.rippleOnDark }}
@@ -133,9 +134,10 @@ function CardPrice({ product }: { product: Product }) {
 /** Art on its world's tint. Shared by cards, rows and thumbnails. */
 export function ProductArt({ product, width, height, radius = R.lg }: { product: Product; width: number; height: number; radius?: number }) {
   const dye = categoryById(product.categoryId)?.dye ?? 'leaf';
+  const photo = photosOf(product)?.[0];
   return (
     <View style={{ width, height, borderRadius: radius, backgroundColor: PALETTES[product.world].stage, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-      <Packshot form={product.form} dye={dye} size={Math.min(width * 0.8, height / 1.3)} />
+      {photo ? <Image source={photo} style={{ width, height }} resizeMode="cover" /> : <Packshot form={product.form} dye={dye} size={Math.min(width * 0.8, height / 1.3)} />}
       <AddedPop id={product.id} size={Math.min(72, width * 0.7)} />
     </View>
   );
@@ -169,7 +171,8 @@ export function ProductCard({ product, width }: { product: Product; width: numbe
         <View style={{ position: 'absolute', right: S.sm + S.xs, top: S.sm + art * 1.02 - 40 - S.xs }}>
           <StampAdd product={product} size={40} />
         </View>
-        <View style={{ position: 'absolute', top: S.xs, right: S.xs }}>
+        {/* A white disc keeps the heart visible on a photo. */}
+        <View style={[{ position: 'absolute', top: S.xs, right: S.xs }, photosOf(product) && { backgroundColor: '#FFFFFFD9', borderRadius: R.pill }]}>
           <WishHeart id={product.id} size={20} />
         </View>
       </View>

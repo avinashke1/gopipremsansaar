@@ -3,14 +3,14 @@ import { View } from 'react-native';
 
 import { ProductGrid } from '@/components/ProductGrid';
 import { AppBar, IconButton, Notice, Txt } from '@/components/ui';
-import { useCategory } from '@/services/api';
+import { categoryById, useCategory } from '@/services/api';
 import { Pal, PALETTES, S } from '@/theme';
 
 export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const cat = useCategory(id).data;
   const sensitive = id === 'diabetes' || id === 'heart';
-  const world = cat?.world ?? (id.startsWith('jhula-') ? 'jhula' : 'care');
+  const world = cat?.world ?? categoryById(id)?.world ?? 'care';
   const C = PALETTES[world];
   return (
     <Pal value={C}>

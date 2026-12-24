@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react';
 import { TextStyle } from 'react-native';
 
-// Three palettes with identical keys: Mor Pankh (Care), Sindoor (Jhula) and a neutral one for the shared
+// Four palettes with identical keys: Mor Pankh (Care), Sindoor (Jhula) Haldi (Collection) and a neutral one for the shared
 // Sansaar screens (cart, checkout, account). Screens pick one with <Pal value={...}>; parts read it with usePal().
 const base = {
   card: '#FFFFFF',
@@ -17,7 +17,7 @@ const base = {
 
 const neutral = {
   ...base,
-  // "Yamuna": a soft, calm blue for everything outside the two shops.
+  // "Yamuna": a soft, calm blue for everything outside the shops.
   ground: '#F5F8FC',
   sunk: '#E9EFF8',
   line: '#DCE4F0',
@@ -41,7 +41,7 @@ export type Palette = typeof neutral;
 
 export const C: Palette = neutral;
 
-export const PALETTES: { sansaar: Palette; care: Palette; jhula: Palette } = {
+export const PALETTES: { sansaar: Palette; care: Palette; jhula: Palette; collection: Palette } = {
   sansaar: neutral,
   care: {
     ...neutral,
@@ -71,12 +71,31 @@ export const PALETTES: { sansaar: Palette; care: Palette; jhula: Palette } = {
     accentTint: '#FFF0DB',
     stage: '#F8E7DC',
   },
+  // "Pitambar": the haldi ochre of Krishna's dress.
+  collection: {
+    ...neutral,
+    ground: '#FDF9EE',
+    sunk: '#F6ECCF',
+    line: '#EDE0BA',
+    primary: '#85590A',
+    primaryDeep: '#5F3F05',
+    primaryTint: '#F8EDCB',
+    accent: '#FFE08A',
+    onAccent: '#4A3103',
+    accentInk: '#7A5208',
+    accentTint: '#FFF4CF',
+    stage: '#F6ECCF',
+  },
 };
 
 export const Pal = createContext<Palette>(neutral);
 export const usePal = () => useContext(Pal);
 
 // Category stages. Keys are catalogue data; values are sacred-herb tints.
+/** Matki clay, and its darker shade for filled surfaces. */
+export const CLAY = '#A4623A';
+export const CLAY_DEEP = '#6B3A20';
+
 export type Dye = 'leaf' | 'gold' | 'madder' | 'indigo' | 'bark' | 'neem';
 
 export const DYES: Record<Dye, { ink: string; tint: string; deep: string }> = {

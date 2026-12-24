@@ -38,7 +38,7 @@ export default function Checkout() {
     // shortcut: order is created on-device; backend milestone moves this to POST /orders + PhonePe initiate with server-side totals.
     setTimeout(() => {
       const o = placeOrder({
-        lines: lines.map((l) => ({ productId: l.product.id, name: l.product.name, qty: l.qty, price: l.product.price, mrp: l.product.mrp, gstRate: l.product.gstRate })),
+        lines: lines.map((l) => ({ productId: l.product.id, name: l.product.variant ? `${l.product.name}, ${l.product.variant.label}` : l.product.name, qty: l.qty, price: l.product.price, mrp: l.product.mrp, gstRate: l.product.gstRate })),
         total: q.total,
         payment: pay,
         address: address!,

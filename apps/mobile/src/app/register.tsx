@@ -3,8 +3,9 @@ import { useRef, useState } from 'react';
 import { Switch, type TextInputInstance, View } from 'react-native';
 
 import { AuthShell, validPhone } from '@/components/AuthShell';
+import { GenderChips } from '@/components/Avatar';
 import { Button, Field, Icon, Txt } from '@/components/ui';
-import { useApp } from '@/store/app';
+import { useApp, type Gender } from '@/store/app';
 import { C, S } from '@/theme';
 
 export default function Register() {
@@ -13,6 +14,7 @@ export default function Register() {
   const setWhatsapp = useApp((s) => s.setWhatsapp);
   const [f, setF] = useState({ name: '', phone: '', email: '', password: '' });
   const [wa, setWa] = useState(true);
+  const [gender, setGender] = useState<Gender>();
   const [tried, setTried] = useState(false);
   const phoneR = useRef<TextInputInstance>(null);
   const emailR = useRef<TextInputInstance>(null);
@@ -28,7 +30,7 @@ export default function Register() {
   const submit = () => {
     setTried(true);
     if (Object.values(errs).some(Boolean)) return;
-    signIn({ name: f.name.trim(), phone: f.phone, email: f.email || undefined });
+    signIn({ name: f.name.trim(), phone: f.phone, email: f.email || undefined, ...(gender && { gender }) });
     setWhatsapp(wa);
     // New accounts save a delivery address next (skippable), then continue where they were headed.
     router.replace({ pathname: '/address-new', params: { next: next ?? '/home' } });
@@ -36,8 +38,9 @@ export default function Register() {
   const e = (k: keyof typeof errs) => (tried ? errs[k] : null);
 
   return (
-    <AuthShell title="Create your account" sub="Takes a minute. We only ask for what delivery needs." step={[1, 2]}>
+    <AuthShell title="Create your account" sub="Takes a minute. Only your name, mobile number and password are required." step={[1, 2]}>
       <Field returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => phoneR.current?.focus()} label="Full name" value={f.name} onChangeText={set('name')} autoComplete="name" error={e('name')} />
+      <GenderChips value={gender} onChange={setGender} />
       <Field ref={phoneR} returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => emailR.current?.focus()} label="Mobile number" value={f.phone} onChangeText={set('phone')} keyboardType="phone-pad" prefix="+91" autoComplete="tel" error={e('phone')} />
       <Field ref={emailR} returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => passR.current?.focus()} label="Email (optional)" value={f.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" autoComplete="email" error={e('email')} hint="For invoices and password reset" />
       <Field ref={passR} returnKeyType="done" label="Password" value={f.password} onChangeText={set('password')} secureTextEntry autoComplete="new-password" error={e('password')} />

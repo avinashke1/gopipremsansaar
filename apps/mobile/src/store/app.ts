@@ -10,7 +10,8 @@ import { isClean } from '@/lib/profanity';
 import { hasBought, reviewKey, validStars, type Review } from '@/lib/reviews';
 
 export type Payment = 'phonepe' | 'qr';
-export type User = { name: string; phone: string; email?: string; photo?: string; payment?: Payment };
+export type Gender = 'female' | 'male';
+export type User = { name: string; phone: string; email?: string; photo?: string; payment?: Payment; gender?: Gender };
 export type Address = {
   id: string;
   label: string;

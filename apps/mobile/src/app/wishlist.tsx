@@ -50,7 +50,7 @@ export default function Wishlist() {
         ListFooterComponent={
           addable.length > 1 ? (
             <View style={[card, { marginTop: S.lg, padding: S.md }]}>
-              <Button title={`Add all ${addable.length} to cart`} icon="cart-plus" onPress={() => addable.forEach((p) => add(p.id))} />
+              <Button title={`Add all ${addable.length} to Matki`} icon="matki" onPress={() => addable.forEach((p) => add(p.id))} />
             </View>
           ) : undefined
         }

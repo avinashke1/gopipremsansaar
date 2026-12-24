@@ -1,6 +1,6 @@
 // Illustrated DEMO packshots. Every form shares one 100x120 frame and one ground line, so products sit at the same scale.
-import { View } from 'react-native';
-import Svg, { Ellipse, G, Line, Path, Rect } from 'react-native-svg';
+import { Image, View } from 'react-native';
+import Svg, { Circle, Ellipse, G, Line, Path, Rect } from 'react-native-svg';
 
 import type { Form } from '@/data/catalog';
 import { C, DYES, PALETTES, type Dye } from '@/theme';
@@ -22,6 +22,13 @@ export function Packshot({ form, dye, size = 120, motif = 'sprig' }: { form: For
     return (
       <View style={{ width: size, height: size * 1.2, justifyContent: 'flex-end' }}>
         <Jhula shape={form.slice(5).toLowerCase() as 'arch' | 'beam' | 'round'} width={size} seat={PALETTES.jhula.primary} />
+      </View>
+    );
+  // The owner's Laddu Gopal photo (300 x 365).
+  if (form === 'idol')
+    return (
+      <View style={{ width: size, height: size * 1.2, justifyContent: 'flex-end' }}>
+        <Image source={require('../../assets/images/laddu-gopal.png')} style={{ width: size, height: (size * 365) / 300 }} />
       </View>
     );
   return (
@@ -96,6 +103,65 @@ export function Packshot({ form, dye, size = 120, motif = 'sprig' }: { form: For
           <Rect x={33} y={36} width={34} height={6} fill={d.ink} />
           <MotifG kind={motif} color={d.ink} tip={d.ink} x={50} y={63} s={0.42} />
           <Rect x={40} y={95} width={20} height={13} rx={2} fill={d.deep} />
+        </G>
+      )}
+      {form === 'mala' && (
+        <G>
+          {Array.from({ length: 24 }, (_, i) => {
+            const a = (i / 24) * Math.PI * 2;
+            return <Circle key={i} cx={50 + 28 * Math.sin(a)} cy={62 - 36 * Math.cos(a)} r={4.4} fill={i % 2 ? KRAFT : KRAFT_DEEP} />;
+          })}
+          <Circle cx={50} cy={101} r={6} fill={d.ink} />
+          <Path d="M47 105 L44 113 M50 106 L50 114 M53 105 L56 113" stroke={d.ink} strokeWidth={1.8} strokeLinecap="round" />
+        </G>
+      )}
+      {form === 'counter' && (
+        <G>
+          <Rect x={24} y={46} width={52} height={62} rx={18} fill={d.ink} />
+          <Rect x={33} y={56} width={34} height={20} rx={3} fill="#DDE8D2" />
+          <Path d="M38 61 h6 v10 M50 61 h6 v5 h-6 v5 h6 M60 61 v10" stroke={AMBER_DEEP} strokeWidth={1.8} fill="none" />
+          <Circle cx={50} cy={91} r={9} fill={C.card} />
+        </G>
+      )}
+      {form === 'incense' && (
+        <G>
+          {[-14, -5, 4, 13].map((r) => (
+            <G key={r} rotation={r} origin="50, 100">
+              <Line x1={50} y1={70} x2={50} y2={20} stroke={AMBER_DEEP} strokeWidth={2.4} strokeLinecap="round" />
+              <Circle cx={50} cy={18} r={2.4} fill="#E4632A" />
+            </G>
+          ))}
+          <Rect x={30} y={64} width={40} height={44} rx={5} fill={d.ink} />
+          <MotifG kind={motif} color={C.card} tip={C.card} x={50} y={86} s={0.42} />
+        </G>
+      )}
+      {form === 'poshak' && (
+        <G>
+          <Path d="M38 34 Q50 42 62 34 L70 40 L64 56 L58 52 L60 62 L84 102 Q50 116 16 102 L40 62 L42 52 L36 56 L30 40 Z" fill={d.ink} />
+          <Path d="M22 96 Q50 108 78 96" stroke="#F4D57A" strokeWidth={3} fill="none" />
+          <Path d="M40 62 Q50 67 60 62" stroke="#F4D57A" strokeWidth={4} fill="none" />
+          {[34, 50, 66].map((x) => (
+            <Circle key={x} cx={x} cy={84} r={2.6} fill={C.card} />
+          ))}
+        </G>
+      )}
+      {form === 'mukut' && (
+        <G>
+          <Path d="M50 44 C36 30 40 10 52 8 C66 12 62 32 50 44 Z" fill="#2F6B4A" />
+          <Circle cx={51} cy={22} r={6} fill="#2E5A6E" />
+          <Path d="M18 104 L24 56 L36 74 L50 42 L64 74 L76 56 L82 104 Z" fill="#D9A62E" />
+          <Rect x={18} y={98} width={64} height={11} rx={3} fill="#A8780F" />
+          {[32, 50, 68].map((x) => (
+            <Circle key={x} cx={x} cy={90} r={4} fill={d.ink} />
+          ))}
+        </G>
+      )}
+      {form === 'diya' && (
+        <G>
+          <Path d="M50 38 C38 56 42 70 50 72 C58 70 62 56 50 38 Z" fill="#F29A2E" />
+          <Path d="M50 54 C45 63 46 69 50 70 C54 69 55 63 50 54 Z" fill="#FFE08A" />
+          <Path d="M16 74 Q50 82 84 74 Q78 100 50 100 Q22 100 16 74 Z" fill="#D9A62E" />
+          <Path d="M36 98 L64 98 L70 109 L30 109 Z" fill="#A8780F" />
         </G>
       )}
       {form === 'bar' && (

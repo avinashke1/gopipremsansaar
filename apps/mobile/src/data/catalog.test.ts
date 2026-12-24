@@ -14,4 +14,8 @@ const swings = PRODUCTS.filter((p) => p.world === 'jhula');
 assert.equal(onePerModel(swings).length, 6, 'one card per swing model');
 assert.equal(onePerModel(swings).find((p) => p.specs?.model === 'vrindavan')?.specs?.size, 3, 'the middle size represents it');
 assert.equal(onePerModel(swings.filter((p) => p.specs?.size === 4)).every((p) => p.specs?.size === 4), true, 'a size filter is respected');
+const sized = PRODUCTS.filter((p) => p.world === 'collection' && p.variant);
+const cards = onePerModel(sized);
+assert.equal(cards.length, new Set(sized.map((p) => p.variant!.group)).size, 'one card per sized product');
+assert.deepEqual(onePerModel([...sized].reverse()).map((p) => p.id).sort(), cards.map((p) => p.id).sort(), 'sorting does not change which size is shown');
 console.log('catalog ok');

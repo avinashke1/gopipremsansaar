@@ -5,16 +5,18 @@ import { FlatList, Pressable, useWindowDimensions, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { STORE } from '@/config/store';
-import type { Form } from '@/data/catalog';
+import type { Form, Product } from '@/data/catalog';
 import { rupees } from '@/lib/pricing';
+import { productById } from '@/services/api';
 import { PALETTES, R, S, usePal, type Dye } from '@/theme';
 
 import { Herbs } from './Herbs';
 import { Packshot } from './Packshot';
+import { ProductArt } from './ProductCard';
 import { Icon, Txt } from './ui';
 
 const C = PALETTES.care;
-type Slide = { title: string; text: string; cta: string; to: Href; bg: string; fg: string; art: [Form, Dye] | null };
+type Slide = { title: string; text: string; cta: string; to: Href; bg: string; fg: string; art: [Form, Dye] | null; product?: Product };
 const FREE = `Free delivery above ${rupees(STORE.shipping.freeAbove)}`;
 
 export const CARE_SLIDES: Slide[] = [
@@ -29,8 +31,16 @@ export const HOME_SLIDES: Slide[] = [
   { title: 'A jhula for your Laddu Gopal', text: 'Gold plated swings in arch, beam and round frames.', cta: 'See jhulas', to: '/jhula', bg: J.primary, fg: J.onPrimary, art: ['jhulaArch', 'gold'] },
   { title: 'Choose the right size', text: 'Match the swing to your Laddu Gopal’s size number. Each page shows the height it fits.', cta: 'Browse swings', to: '/category/jhula-beam', bg: J.stage, fg: J.primaryDeep, art: ['jhulaBeam', 'gold'] },
   { title: 'Ayurveda for every day', text: 'Teas, oils, churna and more.', cta: 'Visit Ayurveda', to: '/care', bg: C.primary, fg: C.onPrimary, art: null },
-  { title: FREE, text: 'On Ayurveda and Jhula together.', cta: 'Start shopping', to: '/search', bg: C.card, fg: C.primaryDeep, art: ['jar', 'leaf'] },
+  { title: FREE, text: 'Across all three shops together.', cta: 'Start shopping', to: '/search', bg: C.card, fg: C.primaryDeep, art: ['jar', 'leaf'] },
 ];
+
+// The Collection's highlights, hand-picked.
+const TOP = ['gc-gopal-v3', 'gc-shringar-set', 'gc-kanthi-v1', 'gc-winter-gota-v3', 'gc-winter-wool-v3'];
+const B = PALETTES.collection;
+export const TOP_SLIDES: Slide[] = TOP.flatMap((id) => {
+  const p = productById(id);
+  return p ? [{ title: p.name, text: `${p.pack} · ${rupees(p.price)}`, cta: 'View', to: `/product/${id}` as Href, bg: B.stage, fg: B.primaryDeep, art: null, product: p }] : [];
+});
 
 export function Carousel({ slides }: { slides: Slide[] }) {
   const pal = usePal();
@@ -83,7 +93,7 @@ export function Carousel({ slides }: { slides: Slide[] }) {
               </View>
             </View>
             <View style={{ width: 128, alignItems: 'center' }}>
-              {item.art ? <Packshot form={item.art[0]} dye={item.art[1]} size={104} /> : <Herbs width={118} sway leaf="#BFE6A8" tip="#F4D57A" />}
+              {item.product ? <ProductArt product={item.product} width={120} height={136} /> : item.art ? <Packshot form={item.art[0]} dye={item.art[1]} size={104} /> : <Herbs width={118} sway leaf="#BFE6A8" tip="#F4D57A" />}
             </View>
           </Pressable>
         )}

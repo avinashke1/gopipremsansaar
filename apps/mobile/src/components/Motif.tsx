@@ -4,7 +4,8 @@ import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, w
 import Svg, { Circle, Ellipse, G, Line, Path, Rect } from 'react-native-svg';
 
 import { brandShapes, MATKI_SHAPES, PANKH_SHAPES, type Shape } from '@/lib/logo';
-import { C } from '@/theme';
+import { useApp } from '@/store/app';
+import { C, CLAY } from '@/theme';
 
 export type MotifKind = 'sprig' | 'leaf' | 'seed';
 
@@ -90,6 +91,25 @@ export function BrandMark({ size = 40, ground = C.primaryDeep }: { size?: number
   return (
     <Svg width={size} height={size} viewBox="0 0 100 100">
       {draw(brandShapes(ground))}
+    </Svg>
+  );
+}
+
+/** The cart: a clay matki, heaped with makhan when something is in it and open and dark when empty. */
+export function MatkiIcon({ size = 22 }: { size?: number }) {
+  const full = useApp((s) => Object.keys(s.cart).length > 0);
+  // The pale edge keeps the pot visible on the dark clay dock pill.
+  const edge = { stroke: '#F2D3B5', strokeWidth: 3, strokeLinejoin: 'round' } as const;
+  return (
+    <Svg width={size} height={size} viewBox="16 18 68 74">
+      <Path d="M36 46h28C76 52 82 62 79 73C76 85 63 89 50 89C37 89 24 85 21 73C18 62 24 52 36 46Z" fill={CLAY} {...edge} />
+      <Path d="M30 68q20 7 40 0" stroke="#F2D3B5" strokeWidth={2.5} strokeLinecap="round" fill="none" />
+      <Rect x={27} y={39} width={46} height={10} rx={5} fill={CLAY} {...edge} />
+      {full ? (
+        <Path d="M31 40C27 31 36 28 41 30C41 21 53 19 58 26C65 23 72 29 68 34C74 34 74 39 69 40Z" fill="#FFF6DC" stroke="#C99A2E" strokeWidth={3} strokeLinejoin="round" />
+      ) : (
+        <Ellipse cx={50} cy={43.5} rx={17} ry={2.8} fill="#3B2012" />
+      )}
     </Svg>
   );
 }

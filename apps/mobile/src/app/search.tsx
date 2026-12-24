@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Carousel, TOP_SLIDES } from '@/components/Carousel';
 import { ProductGrid } from '@/components/ProductGrid';
 import { Chip, Divider, Icon, IconButton, Txt } from '@/components/ui';
 import { suggestions } from '@/services/api';
@@ -14,6 +15,7 @@ import { Pal, PALETTES, R, S, T } from '@/theme';
 const POPULAR = {
   care: ['Ashwagandha', 'Triphala', 'Hair oil', 'Herbal tea', 'Amla', 'Neem'],
   jhula: ['Arch', 'Beam', 'Round', 'Vrindavan'],
+  collection: [], // shows top products only
   all: ['Ashwagandha', 'Arch', 'Triphala', 'Beam', 'Amla'],
 };
 
@@ -52,7 +54,7 @@ export default function Search() {
               onChangeText={setText}
               onSubmitEditing={() => run(text)}
               returnKeyType="search"
-              placeholder={world === 'jhula' ? 'Search jhulas' : world === 'care' ? 'Search by herb or concern' : 'Search Ayurveda and Jhula'}
+              placeholder={world === 'jhula' ? 'Search jhulas' : world === 'care' ? 'Search by herb or concern' : world === 'collection' ? 'Search the Collection' : 'Search all shops'}
               placeholderTextColor={C.inkMute}
               cursorColor={C.primary}
               accessibilityLabel="Search"
@@ -92,7 +94,12 @@ export default function Search() {
         <ProductGrid query={{ q: query, world }} />
       ) : (
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: S.lg, gap: S.xl, paddingBottom: insets.bottom + S.lg }}>
-          {searches.length > 0 && (
+          {/* The Collection shows its top products here instead of past searches. */}
+          {world === 'collection' ? (
+            <View style={{ marginHorizontal: -S.lg }}>
+              <Carousel slides={TOP_SLIDES} />
+            </View>
+          ) : searches.length > 0 && (
             <View style={{ gap: S.sm }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Txt v="titleSm">Recent searches</Txt>
@@ -110,14 +117,14 @@ export default function Search() {
               ))}
             </View>
           )}
-          <View style={{ gap: S.md }}>
+          {world !== 'collection' && <View style={{ gap: S.md }}>
             <Txt v="titleSm">Popular searches</Txt>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: S.sm }}>
               {POPULAR[world ?? 'all'].map((p) => (
                 <Chip key={p} label={p} icon="trending-up" onPress={() => run(p)} />
               ))}
             </View>
-          </View>
+          </View>}
         </ScrollView>
       )}
     </View>

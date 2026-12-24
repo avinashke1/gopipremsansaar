@@ -19,4 +19,6 @@ assert.equal(validStars(4.5), false);
 assert.equal(validStars(5), true);
 assert.deepEqual(summary([{ stars: 5 }, { stars: 2 }]), { count: 2, average: 3.5 });
 assert.deepEqual(summary([]), { count: 0, average: 0 });
+assert.equal(reviewKey('gc-summer-net-v3'), 'gc-summer-net');
+assert.equal(reviewKey('gc-raj'), 'gc-raj');
 console.log('reviews ok');

@@ -26,7 +26,7 @@ export default function Profile() {
       <ScrollView contentContainerStyle={{ padding: S.lg, gap: S.lg, paddingBottom: S.xxl + S.xl }}>
         {user ? (
           <Pressable onPress={() => router.push('/account-edit')} accessibilityRole="button" accessibilityLabel="Edit profile" android_ripple={{ color: C.ripple }} style={[card, { padding: S.lg, flexDirection: 'row', alignItems: 'center', gap: S.lg, overflow: 'hidden' }]}>
-            <Avatar name={user.name} photo={user.photo} />
+            <Avatar name={user.name} photo={user.photo} gender={user.gender} />
             <View style={{ flex: 1, gap: 2 }}>
               <Txt v="title">{realName(user.name) || 'Add your name'}</Txt>
               <Txt v="bodySm">+91 {user.phone}</Txt>

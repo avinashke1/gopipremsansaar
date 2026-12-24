@@ -1,4 +1,4 @@
-// Sansaar: the Vrindavan sky, the two doors, then shortcuts.
+// Sansaar: the Vrindavan sky, the three doors, then shortcuts.
 import { router, type Href } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState, type ReactNode } from 'react';
@@ -6,6 +6,7 @@ import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/Avatar';
+import { GopiFront } from '@/components/GopiFront';
 import { Herbs } from '@/components/Herbs';
 import { Jhula } from '@/components/Jhula';
 import { Carousel, HOME_SLIDES } from '@/components/Carousel';
@@ -23,13 +24,17 @@ import { stateForPin } from '@/lib/pinState';
 import { cartCount, useApp } from '@/store/app';
 import { C, PALETTES, R, S, type Dye } from '@/theme';
 
-const SHORTCUTS: [string, Form, Dye, Href][] = [
-  ['Teas', 'box', 'gold', '/category/teas'],
-  ['Oils', 'bottle', 'bark', '/category/oils'],
-  ['Immunity', 'jar', 'leaf', '/category/immunity'],
-  ['Arch', 'jhulaArch', 'gold', '/category/jhula-arch'],
-  ['Beam', 'jhulaBeam', 'gold', '/category/jhula-beam'],
-  ['Round', 'jhulaRound', 'gold', '/category/jhula-round'],
+const SHORTCUTS: [string, Form, Dye, Href, World][] = [
+  ['Teas', 'box', 'gold', '/category/teas', 'care'],
+  ['Oils', 'bottle', 'bark', '/category/oils', 'care'],
+  ['Immunity', 'jar', 'leaf', '/category/immunity', 'care'],
+  ['Arch', 'jhulaArch', 'gold', '/category/jhula-arch', 'jhula'],
+  ['Beam', 'jhulaBeam', 'gold', '/category/jhula-beam', 'jhula'],
+  ['Round', 'jhulaRound', 'gold', '/category/jhula-round', 'jhula'],
+  ['Poshak', 'poshak', 'madder', '/category/poshak-winter', 'collection'],
+  ['Mala', 'mala', 'leaf', '/category/kanthi-mala', 'collection'],
+  ['Dhoop', 'incense', 'gold', '/category/dhoop', 'collection'],
+  ['Itra', 'dropper', 'madder', '/category/itra', 'collection'],
 ];
 
 function Door({ world, sub, bg, fg, muted, height, children }: { world: World; sub: string; bg: string; fg: string; muted: string; height: number; children: ReactNode }) {
@@ -86,9 +91,9 @@ export default function Sansaar() {
             <Txt v="titleSm" numberOfLines={1} style={{ flex: 1, color: C.primaryDeep, marginLeft: S.sm }}>
               {STORE.name}
             </Txt>
-            <IconButton name="shopping-outline" label="Cart" badge={count} onPress={() => router.navigate('/cart')} />
+            <IconButton name="matki" label="Matki" badge={count} onPress={() => router.navigate('/cart')} />
             <Pressable onPress={() => router.push('/profile')} accessibilityRole="button" accessibilityLabel="Account, orders and wishlist" style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
-              <Avatar name={user?.name} photo={user?.photo} size={34} />
+              <Avatar name={user?.name} photo={user?.photo} gender={user?.gender} size={34} />
             </Pressable>
           </View>
           <View style={{ paddingHorizontal: S.lg, paddingTop: S.lg, gap: S.xs }}>
@@ -110,10 +115,13 @@ export default function Sansaar() {
           <Door world="jhula" sub="Swings for your Laddu Gopal" bg={PALETTES.jhula.primary} fg="#FFFFFF" muted="#FFE1D5" height={248}>
             <Jhula width={art} seat={PALETTES.jhula.primaryDeep} sway gopal gopi />
           </Door>
+          <Door world="collection" sub="Braj and Krishna seva essentials" bg={PALETTES.collection.primary} fg="#FFFFFF" muted="#FFF0C2" height={248}>
+            <GopiFront width={art * 0.85} pose="aarti" />
+          </Door>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -S.lg }} contentContainerStyle={{ paddingHorizontal: S.lg, gap: S.md, paddingVertical: S.xs }}>
-            {SHORTCUTS.map(([label, form, dye, to]) => (
+            {SHORTCUTS.map(([label, form, dye, to, world]) => (
               <Pressable key={label} onPress={() => router.push(to)} accessibilityRole="link" accessibilityLabel={label} style={({ pressed }) => ({ width: 72, alignItems: 'center', gap: 6, opacity: pressed ? 0.7 : 1 })}>
-                <View style={{ width: 68, height: 68, borderRadius: 34, borderWidth: 2, borderColor: PALETTES[form.startsWith('jhula') ? 'jhula' : 'care'].primary, backgroundColor: PALETTES[form.startsWith('jhula') ? 'jhula' : 'care'].stage, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+                <View style={{ width: 68, height: 68, borderRadius: 34, borderWidth: 2, borderColor: PALETTES[world].primary, backgroundColor: PALETTES[world].stage, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
                   <Packshot form={form} dye={dye} size={form.startsWith('jhula') ? 44 : 50} />
                 </View>
                 <Txt v="labelSm" numberOfLines={1} style={{ textAlign: 'center', alignSelf: 'stretch' }}>
@@ -122,7 +130,7 @@ export default function Sansaar() {
               </Pressable>
             ))}
           </ScrollView>
-          <SearchPill label="Search Ayurveda and Jhula" />
+          <SearchPill label="Search all shops" />
           <Pressable android_ripple={{ color: C.ripple }} onPress={() => setPinOpen(true)} accessibilityRole="button" accessibilityLabel={pin ? `Delivering to ${pin}. Change` : 'Set delivery PIN code'} style={[card, { flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 60, paddingHorizontal: S.lg, overflow: 'hidden' }]}>
             <Icon name="map-marker-outline" />
             <View style={{ flex: 1 }}>

@@ -29,7 +29,7 @@ export default function Onboarding() {
         <Txt v="display" accessibilityRole="header">
           {STORE.name}
         </Txt>
-        <Txt v="bodyLg">Ayurvedic care and swings for your Laddu Gopal, in one cart.</Txt>
+        <Txt v="bodyLg">Ayurvedic care and swings for your Laddu Gopal, in one Matki.</Txt>
         <Button title="Look around" onPress={() => finish('/home')} />
         <Button title="Sign in or create account" kind="text" onPress={() => finish('/login')} />
       </View>

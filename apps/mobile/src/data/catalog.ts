@@ -2,9 +2,10 @@
 // Mirrors the backend seed; the UI reads it only through src/services/api.ts.
 import type { Dye } from '@/theme';
 
-export type World = 'care' | 'jhula';
+export type World = 'care' | 'jhula' | 'collection';
 export type JhulaForm = 'jhulaArch' | 'jhulaBeam' | 'jhulaRound';
-export type Form = 'bottle' | 'dropper' | 'jar' | 'pouch' | 'box' | 'tube' | 'bar' | JhulaForm;
+export type DevotionalForm = 'mala' | 'counter' | 'incense' | 'idol' | 'poshak' | 'mukut' | 'diya';
+export type Form = 'bottle' | 'dropper' | 'jar' | 'pouch' | 'box' | 'tube' | 'bar' | JhulaForm | DevotionalForm;
 
 /** DEMO swing details. Each idol size is its own product; `model` groups the sizes. */
 export type JhulaSpecs = { model: string; size: number; idolUpTo: string; dimensions: string; seat: string; finish: string; inBox: string; care: string };
@@ -43,6 +44,8 @@ export type Product = {
   weightGrams: number;
   world: World;
   specs?: JhulaSpecs;
+  /** One size of a product sold in several; `group` ties them together. Swings use `specs` instead. */
+  variant?: { group: string; label: string };
 };
 
 type Seed = [name: string, form: Form, pack: string, mrp: number, off: number, ingredients: string];
@@ -292,15 +295,117 @@ const JHULA_PRODUCTS: Product[] = SWINGS.flatMap(([model, name, shape, sizes, ba
   }),
 );
 
-export const CATEGORIES: Category[] = [...CARE_CATEGORIES, ...JHULA_CATEGORIES];
-export const PRODUCTS: Product[] = [...CARE_PRODUCTS, ...JHULA_PRODUCTS];
+// DEMO Gopi Prem Collection. Prices, sizes, weights and tax rates are placeholders until the supplier confirms them.
+// A product is sold either as one item (rupees) or in sizes ([label, rupees] pairs).
+type Devotional = [slug: string, name: string, form: Form, price: number | [string, number][], pack: string, description: string];
+type DevotionalCat = [id: string, name: string, description: string, dye: Dye, form: Form, gstRate: number, products: Devotional[]];
 
-/** Listings show a swing once, not once per idol size: keeps the middle size of each model, in list order. */
+const sizes = (first: number, last: number, base: number, step: number) =>
+  Array.from({ length: last - first + 1 }, (_, i): [string, number] => [`Size No. ${first + i}`, base + i * step]);
+
+const DEVOTIONAL: DevotionalCat[] = [
+  ['braj-raj', 'Braj Raj & Yamuna Jal', 'Sacred dust of Braj and Yamuna water, for puja and tilak.', 'bark', 'pouch', 5, [
+    ['raj', 'Braj Raj', 'pouch', 99, '100 g', 'Braj raj in a cloth-lined pouch, for tilak and puja. Not for eating.'],
+    ['yamuna-jal', 'Yamuna Jal', 'bottle', [['100 ml', 79], ['500 ml', 199]], '', 'Yamuna water in a sealed bottle, for puja and abhishek. Not for drinking.'],
+  ]],
+  ['kanthi-mala', 'Tulsi Kanthi Mala', 'Tulsi neck beads and japa malas.', 'leaf', 'mala', 5, [
+    ['kanthi', 'Tulsi Kanthi Mala', 'mala', [['1 Round', 149], ['2 Rounds', 249]], '', 'Tulsi wood beads strung as a neck mala.'],
+    ['japa', 'Tulsi Japa Mala', 'mala', 299, '108 beads', 'A 108-bead tulsi mala with a sumeru bead, for naam jap.'],
+  ]],
+  ['gopi-chandan', 'Gopi Chandan', 'Gopi chandan for daily tilak.', 'bark', 'jar', 5, [
+    ['chandan', 'Gopi Chandan Tilak', 'jar', 89, '100 g', 'Gopi chandan for tilak. Mix a little with water before use.'],
+  ]],
+  ['jap', 'Naam Jap Counters', 'Finger and hand counters to keep your daily count.', 'indigo', 'counter', 18, [
+    ['counter-ring', 'Digital Finger Counter', 'counter', 99, '1 piece', 'A small counter worn on the finger, with a count and reset button.'],
+    ['counter-hand', 'Metal Hand Tally Counter', 'counter', 179, '1 piece', 'A hand-held click counter with a metal body.'],
+  ]],
+  ['agarbatti', 'Agarbatti', 'Incense sticks for the daily aarti.', 'gold', 'incense', 5, [
+    ['agarbatti-chandan', 'Chandan Agarbatti', 'incense', 120, '100 g', 'Sandal-fragrance incense sticks.'],
+    ['agarbatti-mogra', 'Mogra Agarbatti', 'incense', 110, '100 g', 'Jasmine-fragrance incense sticks.'],
+  ]],
+  ['dhoop', 'Dhoop Batti', 'Thick dhoop sticks and cones, for aarti and the home mandir.', 'bark', 'incense', 5, [
+    ['dhoop-guggal', 'Guggal Dhoop Batti', 'incense', 80, '20 sticks', 'Guggal-fragrance dhoop batti.'],
+    ['dhoop-chandan', 'Chandan Dhoop Batti', 'incense', 90, '20 sticks', 'Sandal-fragrance dhoop batti.'],
+    ['dhoop-loban', 'Loban Dhoop Batti', 'box', 85, '20 sticks', 'Loban-fragrance dhoop batti.'],
+    ['dhoop-cone', 'Guggal Dhoop Cones', 'box', 90, '40 cones', 'Guggal dhoop cones with a small stand.'],
+  ]],
+  ['itra', 'Itra', 'Mild attar for your Thakur ji’s seva.', 'madder', 'dropper', 18, [
+    ['itra-chandan', 'Chandan Itra', 'dropper', [['3 ml', 79], ['8 ml', 149], ['12 ml', 199]], '', 'Sandal-fragrance attar.'],
+    ['itra-gulab', 'Gulab Itra', 'dropper', [['3 ml', 79], ['8 ml', 149], ['12 ml', 199]], '', 'Rose-fragrance attar.'],
+    ['itra-mogra', 'Mogra Itra', 'dropper', [['3 ml', 79], ['8 ml', 149], ['12 ml', 199]], '', 'Jasmine-fragrance attar.'],
+    ['itra-kesar', 'Kesar Itra', 'dropper', [['3 ml', 99], ['8 ml', 189], ['12 ml', 249]], '', 'Saffron-fragrance attar.'],
+  ]],
+  ['laddu-gopal', 'Laddu Gopal', 'Brass Laddu Gopal idols. Choose the size number that suits your seva.', 'gold', 'idol', 5, [
+    ['gopal', 'Brass Laddu Gopal', 'idol', sizes(0, 6, 299, 180), '', 'A brass Laddu Gopal idol. Poshak and jhulas are also chosen by size number.'],
+  ]],
+  ['poshak-summer', 'Summer Poshak', 'Light cotton and net dresses for the warm months.', 'madder', 'poshak', 5, [
+    ['summer-cotton', 'Cotton Phool Poshak', 'poshak', sizes(0, 6, 99, 30), '', 'A light cotton dress with a flower print, for Laddu Gopal in summer.'],
+    ['summer-net', 'Moti Net Poshak', 'poshak', sizes(0, 6, 149, 40), '', 'A net dress with bead work, with matching pagdi.'],
+  ]],
+  ['poshak-winter', 'Winter Poshak', 'Woollen and gota dresses for the cold months.', 'indigo', 'poshak', 5, [
+    ['winter-wool', 'Woollen Sweater Poshak', 'poshak', sizes(0, 6, 129, 35), '', 'A knitted woollen dress with a cap, for Laddu Gopal in winter. The idol is not included.'],
+    ['winter-gota', 'Gulabi Gota Winter Poshak', 'poshak', sizes(0, 6, 179, 45), '', 'A pink flared dress with gota border and a flower pagdi. The idol is not included.'],
+  ]],
+  ['shringar', 'Shringar & Accessories', 'Mukut, mala and the small things of daily shringar.', 'madder', 'mukut', 5, [
+    ['mukut', 'Mor Pankh Mukut', 'mukut', [['Small', 129], ['Medium', 179], ['Large', 249]], '', 'A small crown with a peacock-feather motif. Small suits idol sizes 0 to 2, medium 3 to 4, large 5 to 6.'],
+    ['bansuri-shringar', 'Mukut and Bansuri Set', 'mukut', 199, '2 pieces', 'A matching mukut and tiny bansuri for daily shringar.'],
+    ['shringar-set', 'Laddu Gopal Shringar Set', 'mukut', 899, '1 set', 'Beaded poshak, pagdi and ornaments for a full shringar. The idol is not included.'],
+    ['moti-mala', 'Moti Mala Set', 'mala', 99, '3 malas', 'Three small bead malas for your Laddu Gopal.'],
+  ]],
+  ['braj-seva', 'Braj Puja Essentials', 'Other things for the home mandir.', 'neem', 'jar', 5, [
+    ['diya', 'Brass Diya', 'diya', 199, '1 piece', 'A small brass lamp for the daily aarti.'],
+    ['puja-thali', 'Puja Seva Box', 'box', 349, '1 set', 'Roli, akshat, chandan and cotton wicks in one box.'],
+  ]],
+];
+
+const DEVOTIONAL_CATEGORIES: Category[] = DEVOTIONAL.map(([id, name, description, dye, form]) => ({ id, name, description, dye, form, featured: true, world: 'collection' }));
+
+const DEVOTIONAL_PRODUCTS: Product[] = DEVOTIONAL.flatMap(([categoryId, , , , , gstRate, items]) =>
+  items.flatMap(([slug, name, form, price, pack, shortDescription]): Product[] => {
+    const h = hash(name);
+    const options: [string, number][] = typeof price === 'number' ? [[pack, price]] : price;
+    return options.map(([label, rupeePrice], k): Product => ({
+      id: typeof price === 'number' ? `gc-${slug}` : `gc-${slug}-v${k}`,
+      sku: `GPB-${slug.toUpperCase()}${typeof price === 'number' ? '' : `-${k}`}`,
+      categoryId,
+      name,
+      brand: 'Gopi Prem Collection',
+      form,
+      pack: label,
+      mrp: rupeePrice * 100,
+      price: rupeePrice * 100,
+      stock: 5 + ((h + k) % 30),
+      gstRate,
+      hsn: 'To be supplied',
+      ingredients: [],
+      shortDescription,
+      rating: 4.2 + ((h % 7) / 10),
+      ratingCount: 15 + (h % 200),
+      popularity: h % 1000,
+      isNew: h % 4 === 0,
+      prescriptionRequired: false,
+      medicalSupervision: false,
+      weightGrams: 80 + (h % 400) + k * 40,
+      world: 'collection',
+      ...(typeof price === 'number' ? {} : { variant: { group: slug, label } }),
+    }));
+  }),
+);
+
+export const CATEGORIES: Category[] = [...CARE_CATEGORIES, ...JHULA_CATEGORIES, ...DEVOTIONAL_CATEGORIES];
+export const PRODUCTS: Product[] = [...CARE_PRODUCTS, ...JHULA_PRODUCTS, ...DEVOTIONAL_PRODUCTS];
+
+/** What ties the sizes of one product together: the swing model, or the variant group. */
+export const groupOf = (p: Product) => p.specs?.model ?? p.variant?.group;
+
+/** Listings show a sized product once: the middle size (in catalogue order) among those in the list. */
 export function onePerModel(list: Product[]): Product[] {
-  const middle = new Map<string, string>();
-  for (const [model, , , sizes] of SWINGS) {
-    const have = sizes.filter((n) => list.some((p) => p.id === `jh-${model}-${n}`));
-    if (have.length) middle.set(model, `jh-${model}-${have[Math.floor(have.length / 2)]}`);
+  const inList = new Set(list.map((p) => p.id));
+  const groups = new Map<string, string[]>();
+  for (const p of PRODUCTS) {
+    const g = groupOf(p);
+    if (g && inList.has(p.id)) groups.set(g, [...(groups.get(g) ?? []), p.id]);
   }
-  return list.filter((p) => !p.specs || middle.get(p.specs.model) === p.id);
+  const shown = new Set([...groups.values()].map((ids) => ids[Math.floor(ids.length / 2)]));
+  return list.filter((p) => !groupOf(p) || shown.has(p.id));
 }

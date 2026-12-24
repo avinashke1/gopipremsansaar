@@ -18,4 +18,5 @@ export const STORE = {
 export const WORLDS = {
   care: { name: 'Gopi Prem Ayurveda', short: 'Ayurveda', tagline: 'Wellness for every day' },
   jhula: { name: 'Gopi Prem Jhula', short: 'Jhula', tagline: 'Swings for your Laddu Gopal' },
+  collection: { name: 'Gopi Prem Collection', short: 'Collection', tagline: 'From Braj, for your seva' },
 } as const;

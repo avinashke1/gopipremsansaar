@@ -21,7 +21,7 @@ const band = (lo: number, hi: number): [string, [number, number]][] => [
   [`${rupees(lo)} – ${rupees(hi)}`, [lo, hi]],
   [`Over ${rupees(hi)}`, [hi + 1, 1e9]],
 ];
-const PRICES = { care: band(29900, 49900), jhula: band(250000, 400000) };
+const PRICES = { care: band(29900, 49900), jhula: band(250000, 400000), collection: band(14900, 39900) };
 
 /** Filterable, sortable 2-column product list. */
 export function ProductGrid({ query, header }: { query: ProductQuery; header?: ReactElement }) {
@@ -81,7 +81,7 @@ export function ProductGrid({ query, header }: { query: ProductQuery; header?: R
                   }}
                 />
               ) : query.world && query.q ? (
-                <Chip label="Search Ayurveda and Jhula" icon="magnify" onPress={() => router.setParams({ world: undefined })} />
+                <Chip label="Search all shops" icon="magnify" onPress={() => router.setParams({ world: undefined })} />
               ) : undefined
             }
           />

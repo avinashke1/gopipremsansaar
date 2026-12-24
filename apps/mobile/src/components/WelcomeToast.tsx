@@ -4,7 +4,7 @@ import Animated, { FadeInUp, FadeOutUp, ReduceMotion } from 'react-native-reanim
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { firstName } from '@/lib/userName';
-import { useApp } from '@/store/app';
+import { useApp, type Gender } from '@/store/app';
 import { C, R, S, shadow } from '@/theme';
 
 import { Avatar } from './Avatar';
@@ -12,12 +12,12 @@ import { Txt } from './ui';
 
 export function WelcomeToast() {
   const insets = useSafeAreaInsets();
-  const [who, setWho] = useState<{ name: string; photo?: string } | null>(null);
+  const [who, setWho] = useState<{ name: string; photo?: string; gender?: Gender } | null>(null);
 
   useEffect(
     () =>
       useApp.subscribe((s, prev) => {
-        if (s.user && !prev.user) setWho({ name: s.user.name, photo: s.user.photo });
+        if (s.user && !prev.user) setWho({ name: s.user.name, photo: s.user.photo, gender: s.user.gender });
       }),
     [],
   );
@@ -36,7 +36,7 @@ export function WelcomeToast() {
       entering={FadeInUp.duration(380).reduceMotion(ReduceMotion.System)}
       exiting={FadeOutUp.duration(260).reduceMotion(ReduceMotion.System)}
       style={[{ position: 'absolute', top: insets.top + S.sm, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: S.md, maxWidth: '92%', backgroundColor: C.card, borderWidth: 1, borderColor: C.line, borderRadius: R.pill, paddingVertical: S.sm, paddingLeft: S.sm, paddingRight: S.xl }, shadow]}>
-      <Avatar name={who.name} photo={who.photo} size={40} />
+      <Avatar name={who.name} photo={who.photo} gender={who.gender} size={40} />
       <Txt v="titleSm" numberOfLines={1} style={{ flexShrink: 1 }}>
         {name ? `Radhe Radhe, ${name}!` : 'Radhe Radhe!'}
       </Txt>

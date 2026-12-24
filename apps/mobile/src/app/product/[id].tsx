@@ -11,6 +11,7 @@ import { ProductCard, QtyStepper, WishHeart } from '@/components/ProductCard';
 import { AppBar, Button, Chip, DemoTag, Divider, EmptyState, Icon, IconButton, Notice, Price, SectionTitle, Txt } from '@/components/ui';
 import { rupees } from '@/lib/pricing';
 import { categoryById, productById, sizesOf, useProducts } from '@/services/api';
+import { groupOf } from '@/data/catalog';
 import { cartCount, useApp } from '@/store/app';
 import { Pal, PALETTES, R, S, shadow, usePal } from '@/theme';
 
@@ -47,11 +48,12 @@ function ProductScreen({ id }: { id: string }) {
     if (p) viewed(p.id);
   }, [p, viewed]);
 
-  const cartAction = <IconButton name="shopping-outline" label="Cart" badge={count} onPress={() => router.push('/cart')} />;
+  const cartAction = <IconButton name="matki" label="Matki" badge={count} onPress={() => router.push('/cart')} />;
   if (!p) return (<View style={{ flex: 1, backgroundColor: C.ground }}><AppBar /><EmptyState title="Product not found" body="It may have been removed from the catalogue." /></View>);
 
   const cat = categoryById(p.categoryId);
   const swing = p.specs;
+  const variant = p.variant;
   const out = p.stock <= 0;
   const max = Math.min(10, p.stock);
   const left = max - inCart; // how many more can be added
@@ -67,10 +69,7 @@ function ProductScreen({ id }: { id: string }) {
     <View style={{ flex: 1, backgroundColor: C.ground }}>
       <AppBar right={cartAction} />
       <ScrollView contentContainerStyle={{ paddingBottom: 120 + insets.bottom }}>
-        <View>
-          <ProductGallery key={p.id} product={p} />
-          <AddedPop key={`pop-${p.id}`} id={p.id} size={88} />
-        </View>
+        <ProductGallery key={p.id} product={p} />
 
         <View style={{ padding: S.lg, gap: S.md }}>
           <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: S.sm }}>
@@ -92,7 +91,7 @@ function ProductScreen({ id }: { id: string }) {
           <View style={{ gap: 2 }}>
             <Price price={p.price} mrp={p.mrp} size="lg" />
             <Txt v="bodySm">
-              Inclusive of all taxes · You save {rupees(p.mrp - p.price)}
+              Inclusive of all taxes{p.mrp > p.price ? ` · You save ${rupees(p.mrp - p.price)}` : ''}
             </Txt>
           </View>
 
@@ -110,6 +109,17 @@ function ProductScreen({ id }: { id: string }) {
             </View>
           )}
 
+          {variant && (
+            <View style={{ gap: S.sm }}>
+              <Txt v="titleSm">{variant.group === 'kanthi' ? 'Choose rounds' : 'Choose a size'}</Txt>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: S.sm }}>
+                {sizesOf(variant.group).map((v) => (
+                  <Chip key={v.id} label={v.variant!.label} selected={v.id === p.id} onPress={() => router.setParams({ id: v.id })} />
+                ))}
+              </View>
+            </View>
+          )}
+
           <Txt v="label" style={{ color: out ? C.danger : p.stock <= 3 ? C.accentInk : C.success }}>
             {out ? 'Out of stock' : p.stock <= 3 ? `Only ${p.stock} left in stock` : 'In stock'}
           </Txt>
@@ -118,7 +128,7 @@ function ProductScreen({ id }: { id: string }) {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
               <Txt v="label">Quantity</Txt>
               <QtyStepper value={adding} min={1} max={Math.max(1, left)} h={44} onChange={setLocalQty} />
-              {inCart > 0 && <Txt v="bodySm">{inCart} in cart</Txt>}
+              {inCart > 0 && <Txt v="bodySm">{inCart} in Matki</Txt>}
             </View>
           )}
 
@@ -158,6 +168,13 @@ function ProductScreen({ id }: { id: string }) {
                 <Specs rows={[['SKU', p.sku], ['HSN code', p.hsn], ['GST rate', `${p.gstRate}%`]]} />
               </Fold>
             </>
+          ) : p.world === 'collection' ? (
+            <>
+              <Fold title="About this product" open>{`${p.shortDescription} These details are placeholders until the supplier confirms them.`}</Fold>
+              <Fold title="Product details">
+                <Specs rows={[['SKU', p.sku], [variant ? 'Size' : 'Pack', p.pack], ['HSN code', p.hsn], ['GST rate', `${p.gstRate}%`]]} />
+              </Fold>
+            </>
           ) : (
             <>
               <Fold title="About this product" open>
@@ -187,7 +204,7 @@ function ProductScreen({ id }: { id: string }) {
 
         <SectionTitle title={swing ? 'More swings like this' : 'More from this range'} />
         <FlatList
-          data={related.data?.filter((x) => x.id !== p.id && (!swing || x.specs?.model !== swing.model))}
+          data={related.data?.filter((x) => x.id !== p.id && (!groupOf(p) || groupOf(x) !== groupOf(p)))}
           horizontal
           showsHorizontalScrollIndicator={false}
           keyExtractor={(x) => x.id}
@@ -199,21 +216,25 @@ function ProductScreen({ id }: { id: string }) {
       {snack && (
         <View accessibilityLiveRegion="polite" style={{ position: 'absolute', left: S.lg, right: S.lg, bottom: insets.bottom + 92, backgroundColor: C.ink, borderRadius: R.md, flexDirection: 'row', alignItems: 'center', paddingLeft: S.lg, minHeight: 52 }}>
           <Txt v="body" style={{ color: C.card, flex: 1 }}>
-            Added to cart
+            Added to Matki
           </Txt>
           <Pressable android_ripple={{ color: C.ripple }} onPress={() => router.push('/cart')} style={{ minHeight: 48, paddingHorizontal: S.lg, justifyContent: 'center' }} accessibilityRole="button">
             <Txt v="label" style={{ color: '#FFD9A8' }}>
-              View cart
+              View Matki
             </Txt>
           </Pressable>
         </View>
       )}
+      {/* The feather rises over the Add button, not the picture: the picture is often scrolled out of sight. */}
+      <View pointerEvents="none" style={{ position: 'absolute', left: S.lg, width: '45%', bottom: insets.bottom + 140, height: 100 }}>
+        <AddedPop key={`pop-${p.id}`} id={p.id} size={96} />
+      </View>
       <View style={[{ position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: C.card, padding: S.lg, paddingBottom: insets.bottom + S.md, flexDirection: 'row', gap: S.md, borderTopLeftRadius: R.xl, borderTopRightRadius: R.xl }, shadow]}>
         {out ? (
           <Button title="Out of stock" disabled style={{ flex: 1 }} />
         ) : (
           <>
-            <Button title={full ? 'Limit reached' : inCart ? 'Add more' : 'Add to cart'} disabled={full} kind="outlined" icon="shopping-outline" style={{ flex: 1 }} onPress={() => addThen()} />
+            <Button title={full ? 'Limit reached' : inCart ? 'Add more' : 'Add to Matki'} disabled={full} kind="outlined" icon="matki" style={{ flex: 1 }} onPress={() => addThen()} />
             <Button title="Buy now" style={{ flex: 1 }} onPress={() => addThen(true)} />
           </>
         )}

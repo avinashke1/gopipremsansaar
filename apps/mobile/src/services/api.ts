@@ -2,7 +2,7 @@
 // shortcut: in-memory mock, swap the fetchers for HTTP calls to the NestJS API in the backend milestone (hooks stay the same).
 import { useQuery } from '@tanstack/react-query';
 
-import { CATEGORIES, onePerModel, PRODUCTS, type Product, type World } from '@/data/catalog';
+import { CATEGORIES, groupOf, onePerModel, PRODUCTS, type Product, type World } from '@/data/catalog';
 
 export type Sort = 'popular' | 'priceAsc' | 'priceDesc' | 'trending';
 export type ProductQuery = {
@@ -44,7 +44,7 @@ function listProducts(p: ProductQuery): Product[] {
 }
 
 export const productCount = (categoryId: string) => onePerModel(PRODUCTS.filter((p) => p.categoryId === categoryId)).length;
-export const sizesOf = (model: string) => PRODUCTS.filter((p) => p.specs?.model === model);
+export const sizesOf = (group: string) => PRODUCTS.filter((p) => groupOf(p) === group);
 
 export const useCategories = (world: World) => useQuery({ queryKey: ['categories', world], queryFn: () => delay(CATEGORIES.filter((c) => c.world === world)) });
 export const useCategory = (id: string) => useQuery({ queryKey: ['category', id], queryFn: () => delay(CATEGORIES.find((c) => c.id === id) ?? null) });

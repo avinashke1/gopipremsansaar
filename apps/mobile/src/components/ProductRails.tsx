@@ -23,6 +23,7 @@ export function ProductRails() {
   const recent = useApp((s) => s.recent);
   const care = useProducts({ world: 'care', flag: 'bestseller', inStock: true });
   const jhula = useProducts({ world: 'jhula', flag: 'bestseller', inStock: true });
+  const collection = useProducts({ world: 'collection', flag: 'bestseller', inStock: true });
   const fresh = useProducts({ flag: 'new', inStock: true });
   const seen = recent.map(productById).filter((p): p is Product => !!p);
 
@@ -30,6 +31,7 @@ export function ProductRails() {
     <>
       <Rail title="Best sellers in Ayurveda" data={care.data} onAll={() => router.navigate('/care')} />
       <Rail title="Best selling jhulas" data={jhula.data} onAll={() => router.navigate('/jhula')} />
+      <Rail title="Loved from the Collection" data={collection.data} onAll={() => router.navigate('/collection')} />
       <OrderAgain />
       <SectionTitle title="A daily routine" />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: S.lg, gap: S.md }}>

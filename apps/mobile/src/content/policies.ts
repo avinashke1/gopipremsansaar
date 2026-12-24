@@ -23,7 +23,7 @@ export const POLICIES: Policy[] = [
     title: 'Returns & refunds',
     icon: 'backup-restore',
     now: [],
-    pending: ['Return window for medicines and for jhulas', 'Items that cannot be returned', 'How and when refunds are paid'],
+    pending: ['Return window for medicines, jhulas and devotional items', 'Items that cannot be returned', 'How and when refunds are paid'],
   },
   {
     id: 'privacy',

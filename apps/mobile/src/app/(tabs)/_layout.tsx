@@ -2,7 +2,7 @@ import { Tabs } from 'expo-router';
 
 import { Dock } from '@/components/Dock';
 
-/** Sansaar is the two doors (no dock); Care, Jhula and Cart sit on the floating dock. */
+/** Sansaar is the three doors (no dock); Care, Jhula, Collection and Cart sit on the floating dock. */
 export default function TabLayout() {
   return (
     <Tabs
@@ -15,6 +15,7 @@ export default function TabLayout() {
       <Tabs.Screen name="home" />
       <Tabs.Screen name="care" />
       <Tabs.Screen name="jhula" />
+      <Tabs.Screen name="collection" />
       <Tabs.Screen name="cart" />
     </Tabs>
   );

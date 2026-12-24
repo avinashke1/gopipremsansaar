@@ -25,15 +25,15 @@ export default function Cart() {
   if (!lines.length)
     return (
       <View style={{ flex: 1, backgroundColor: C.ground }}>
-        <TabHeader title="My cart" />
-        <EmptyState title="Your cart is empty" body="Add from Ayurveda or Jhula, it will wait here." action={<Button title="Start shopping" kind="tonal" onPress={() => router.push('/home')} />} />
+        <TabHeader title="My Matki" />
+        <EmptyState art={<Icon name="matki" size={76} />} title="Your Matki is empty" body="Add from any of our shops, it will wait here." action={<Button title="Start shopping" kind="tonal" onPress={() => router.push('/home')} />} />
       </View>
     );
 
   const progress = Math.min(1, q.itemTotal / STORE.shipping.freeAbove);
   return (
     <View style={{ flex: 1, backgroundColor: C.ground }}>
-      <TabHeader title="My cart">
+      <TabHeader title="My Matki">
         <Txt v="bodySm">
           {n} {n === 1 ? 'item' : 'items'}
         </Txt>
@@ -51,7 +51,7 @@ export default function Cart() {
           </View>
         </View>
 
-        {(['care', 'jhula'] as const).map((world) => {
+        {(['care', 'jhula', 'collection'] as const).map((world) => {
           const group = lines.filter((l) => l.product.world === world);
           if (!group.length) return null;
           return (
